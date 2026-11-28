@@ -39,7 +39,7 @@
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
         "sams-provider-events": "^0.5.0",
-        "ts-ics": "^2.4.7",
+        "ts-ics": "^2.4.9",
         "varlock": "^1.23.0",
         "zod": "^4.6.7",
       },
@@ -1123,7 +1123,7 @@
 
     "totalist": ["totalist@3.0.1", "", {}, "sha512-sf4i37nQ2LBx4m3wB74y+ubopq6W/dIzXg0FDGjsYnZHVa1Da8FH853wlL2gtUhg+xJXjfk3kUZS3BRoQeoQBQ=="],
 
-    "ts-ics": ["ts-ics@2.4.7", "", { "dependencies": { "@standard-schema/spec": "^1.0.0" } }, "sha512-Xw+gfyY3K36yue+EQ3s9zMH1R5oai9dbbdKcpGdWBGcU0pee+BcfX1aRgvdysyVP3qauQi3Y/qR9p/Z2e6CKxA=="],
+    "ts-ics": ["ts-ics@2.4.9", "", { "dependencies": { "@standard-schema/spec": "^1.0.0" } }, "sha512-TVQROj0f2J8ZbonxQnUeIFeWt3evAoX6ZABryLUCWLOrIycGdba/csEJC4tRjqaATUcwGybymFnQEY4fxPI2qA=="],
 
     "tslib": ["tslib@2.8.1", "", {}, "sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w=="],
 
