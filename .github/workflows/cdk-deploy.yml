@@ -41,12 +41,14 @@ jobs:
         run: vp install
 
       - name: Configure AWS credentials
+        if: github.actor != 'dependabot[bot]'
         uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ github.ref == 'refs/heads/main' && secrets.AWS_ROLE_ARN_PROD || secrets.AWS_ROLE_ARN_DEV }}
           aws-region: eu-central-1
 
       - name: Load environment variables
+        if: github.actor != 'dependabot[bot]'
         uses: dmno-dev/varlock-action@v1.0.1
 
       - name: Lint check
@@ -60,26 +62,35 @@ jobs:
           vp build
           bun ./scripts/verify-webapp-lambda-output.ts
 
+      - name: CDK synth
+        if: github.actor == 'dependabot[bot]'
+        env:
+          VARLOCK_ENV: test
+        run: vp exec cdk synth --all
+
       - name: CDK Diff
+        if: github.actor != 'dependabot[bot]'
         run: vp exec cdk diff --all
 
       - name: CDK Deploy
+        if: github.actor != 'dependabot[bot]'
         run: |
           vp exec cdk deploy --require-approval never --all --outputs-file cdk-outputs.json --concurrency 4
 
       - name: Seed content database
-        if: github.ref != 'refs/heads/main'
+        if: github.actor != 'dependabot[bot]' && github.ref != 'refs/heads/main'
         env:
           CDK_BRANCH_OVERWRITE: ${{ github.ref_name }}
         run: vp run db:seed
 
       - name: Seed SAMS provider events
-        if: github.ref != 'refs/heads/main'
+        if: github.actor != 'dependabot[bot]' && github.ref != 'refs/heads/main'
         env:
           CDK_BRANCH_OVERWRITE: ${{ github.ref_name }}
         run: vp run db:seed:sams
 
       - name: Resolve deployed web app URL
+        if: github.actor != 'dependabot[bot]'
         id: resolve-webapp-url
         env:
           CDK_BRANCH_OVERWRITE: ${{ github.ref_name }}
@@ -96,7 +107,16 @@ jobs:
           echo "webapp_url=$WEBAPP_URL" >> "$GITHUB_OUTPUT"
           echo "Using computed URL: $WEBAPP_URL"
 
+      - name: Add Dependabot verification summary
+        if: github.actor == 'dependabot[bot]'
+        run: |
+          echo "## Dependabot verification" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Ran lint, tests, webapp build, and CDK synth with \`VARLOCK_ENV=test\` (no AWS credentials)." >> $GITHUB_STEP_SUMMARY
+          echo "Deploy, seeding, and E2E were skipped." >> $GITHUB_STEP_SUMMARY
+
       - name: Add deployment summary
+        if: github.actor != 'dependabot[bot]'
         run: |
           echo "## ${{ github.ref == 'refs/heads/main' && '🚀' || '🔧' }} CDK Deployment Summary" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
@@ -134,6 +154,7 @@ jobs:
 
   e2e-tests:
     name: E2E Tests
+    if: github.actor != 'dependabot[bot]'
     needs: deploy
     runs-on: ubuntu-latest
     steps:
@@ -179,7 +200,7 @@ jobs:
           echo "| **Result** | ${RESULT} |" >> $GITHUB_STEP_SUMMARY
 
   comment-on-deployment:
-    if: always() && (needs.deploy.result == 'failure' || needs.e2e-tests.result == 'failure')
+    if: always() && github.actor != 'dependabot[bot]' && (needs.deploy.result == 'failure' || needs.e2e-tests.result == 'failure')
     needs: [deploy, e2e-tests]
     runs-on: ubuntu-latest
     steps:
