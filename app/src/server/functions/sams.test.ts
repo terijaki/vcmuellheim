@@ -1,9 +1,15 @@
 import type { ClubResponse, TeamResponse } from "@/lib/db/schemas";
 import type { LeagueMatch } from "@/lambda/sams/types";
 import dayjs from "dayjs";
+import timezone from "dayjs/plugin/timezone";
+import utc from "dayjs/plugin/utc";
+
+dayjs.extend(utc);
+dayjs.extend(timezone);
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import {
   buildLiveMatchesFromRaw,
+  normalizeTickerMatchDate,
   clearSamsTickerCacheForTests,
   handleGetCurrentTabelle,
   handleGetCurrentTermine,
@@ -355,6 +361,18 @@ describe("handleServeTeamLogo", () => {
 describe("buildLiveMatchesFromRaw", () => {
   it("returns empty without states", () => {
     expect(buildLiveMatchesFromRaw({ matchDays: [], matchStates: {} })).toHaveLength(0);
+  });
+});
+
+describe("normalizeTickerMatchDate", () => {
+  it("returns undefined when the feed omits a date", () => {
+    expect(normalizeTickerMatchDate(undefined)).toBeUndefined();
+    expect(normalizeTickerMatchDate("")).toBeUndefined();
+  });
+
+  it("formats epoch milliseconds using Europe/Berlin", () => {
+    const millis = dayjs.tz("2026-12-05 01:30", "Europe/Berlin").valueOf();
+    expect(normalizeTickerMatchDate(millis)).toBe("2026-12-05");
   });
 });
 

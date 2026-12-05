@@ -3,13 +3,20 @@ import { Flex, Image } from "@mantine/core";
 import { FaVolleyball as Ball } from "@webapp/components/icons";
 import { clubLogoProxyUrl, teamLogoProxyUrl } from "@webapp/utils/club-logo";
 
+/** True when `logoUrl` is a string that should be rendered (present and not failed). */
+export function hasRenderableClubLogoSrc(
+  logoUrl: string | null | undefined,
+  failedLogoUrl: string | null,
+): logoUrl is string {
+  return Boolean(logoUrl) && failedLogoUrl !== logoUrl;
+}
+
 /** Missing URL or failed load for the current `logoUrl` (a new URL clears a prior failure). */
 export function shouldUseClubLogoFallback(
   logoUrl: string | null | undefined,
   failedLogoUrl: string | null,
 ): boolean {
-  const imageFailed = Boolean(logoUrl) && failedLogoUrl === logoUrl;
-  return !logoUrl || imageFailed;
+  return !hasRenderableClubLogoSrc(logoUrl, failedLogoUrl);
 }
 
 type ClubLogoProps = (
@@ -42,18 +49,16 @@ export default function ClubLogo({
 
   const [failedLogoUrl, setFailedLogoUrl] = useState<string | null>(null);
 
-  if (shouldUseClubLogoFallback(logoUrl, failedLogoUrl) || !logoUrl) {
+  if (!hasRenderableClubLogoSrc(logoUrl, failedLogoUrl)) {
     return <ClubLogoFallback size={size} />;
   }
-
-  const src = logoUrl;
 
   return (
     <Flex justify="center" align="center" w={size} h={size} style={{ flexShrink: 0 }}>
       <Image
-        src={src}
+        src={logoUrl}
         alt={`Logo: ${label || "Vereinlogo"}`}
-        onError={() => setFailedLogoUrl(src)}
+        onError={() => setFailedLogoUrl(logoUrl)}
         style={{
           width: "100%",
           height: "100%",

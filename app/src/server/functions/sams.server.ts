@@ -7,6 +7,30 @@
 
 import { createCacheKey, createExpiringCache, getOrSetExpiringCacheValue } from "@utils/cache";
 import dayjs from "dayjs";
+import timezone from "dayjs/plugin/timezone";
+import utc from "dayjs/plugin/utc";
+
+dayjs.extend(utc);
+dayjs.extend(timezone);
+
+const TICKER_MATCH_TIMEZONE = "Europe/Berlin";
+
+/** Normalise ticker feed match day to `YYYY-MM-DD` in Europe/Berlin; undefined when missing/invalid. */
+export function normalizeTickerMatchDate(
+  matchDate: string | number | undefined,
+): string | undefined {
+  if (matchDate === undefined || matchDate === "") {
+    return undefined;
+  }
+
+  const parsed =
+    typeof matchDate === "number" ? dayjs(matchDate).tz(TICKER_MATCH_TIMEZONE) : dayjs(matchDate);
+  if (!parsed.isValid()) {
+    return undefined;
+  }
+
+  return parsed.tz(TICKER_MATCH_TIMEZONE).format("YYYY-MM-DD");
+}
 import { SAMS_API_TIMEOUT_MS } from "@utils/sams-api";
 import { z } from "zod";
 import {
@@ -750,7 +774,7 @@ export function buildLiveMatchesFromRaw(raw: z.infer<typeof RawTickerResponseSch
     }
   }
 
-  const today = dayjs();
+  const todayBerlin = dayjs().tz(TICKER_MATCH_TIMEZONE).format("YYYY-MM-DD");
 
   // Only include started matches from today that have team metadata
   const liveMatches: LiveMatch[] = [];
@@ -758,19 +782,15 @@ export function buildLiveMatchesFromRaw(raw: z.infer<typeof RawTickerResponseSch
     if (!state.started) continue;
     const teams = matchTeamMap.get(matchUuid);
     if (!teams) continue;
-    if (
-      !teams.matchDate ||
-      !dayjs(teams.matchDate).isValid() ||
-      !dayjs(teams.matchDate).isSame(today, "day")
-    )
-      continue;
+    const matchDate = normalizeTickerMatchDate(teams.matchDate);
+    if (!matchDate || matchDate !== todayBerlin) continue;
     liveMatches.push({
       matchUuid,
       team1Uuid: teams.team1Uuid,
       team2Uuid: teams.team2Uuid,
       team1Name: teams.team1Name,
       team2Name: teams.team2Name,
-      matchDate: dayjs(teams.matchDate).format("YYYY-MM-DD"),
+      matchDate,
       matchTime: teams.matchTime,
       state: {
         started: state.started,
