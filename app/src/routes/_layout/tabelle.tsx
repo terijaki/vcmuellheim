@@ -78,6 +78,7 @@ function RouteComponent() {
                 initialData={rankingsByLeagueUuid[leagueUuid]}
                 linkToTeamPage={true}
                 clubsTeams={teams}
+                ownedTeamUuids={ownedTeamUuids}
               />
             ))}
           </SimpleGrid>
