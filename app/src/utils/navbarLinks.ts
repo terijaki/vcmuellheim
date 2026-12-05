@@ -13,5 +13,5 @@ export const navbarLinks = [
   { name: "Kontakt", href: "/#kontakt" as const },
 ];
 
-/** Mobile-only nav entry — omitted from desktop header due to space constraints. */
-export const mobileOnlyNavbarLinks = [{ name: "Live", href: "/live" as const }] as const;
+/** Shown in the header when {@link shouldShowLiveLink} is true (match day). */
+export const liveNavbarLink = { name: "Live", href: "/live" as const };

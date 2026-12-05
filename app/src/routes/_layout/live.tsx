@@ -1,4 +1,4 @@
-import { Center, Stack, Text, Title } from "@mantine/core";
+import { Card, Stack, Text, Title } from "@mantine/core";
 import { createFileRoute } from "@tanstack/react-router";
 import { getOwnedSamsTeamUuids } from "@/utils/sams";
 import CenteredLoader from "@webapp/components/CenteredLoader";
@@ -39,32 +39,28 @@ function LivePage() {
         {isPending ? (
           <CenteredLoader text="Lade Live-Ergebnisse…" />
         ) : !hasMatchesToday ? (
-          <Center py="xl">
-            <Stack gap="xs" align="center">
+          <Card>
+            <Stack gap="xs" align="center" py="xl">
               <Text ta="center" fw={500}>
                 Aktuell keine Live-Spiele
               </Text>
               <Text ta="center" c="dimmed" size="sm">
-                Hier erscheinen Ergebnisse, sobald unsere Mannschaften heute spielen.
+                Der Live-Ticker bzw. die Ergebnisse werden hier angezeigt, sobald das Spiel
+                angefangen hat.
               </Text>
             </Stack>
-          </Center>
+          </Card>
         ) : (
           <HomeLiveTicker matches={ourMatches} embedded />
         )}
 
         {hasUpcomingToday && (
-          <Stack gap="sm">
-            <Stack gap={4}>
-              <Title order={2} c="blumine">
-                Heute anstehend
-              </Title>
-              <Text c="dimmed" size="sm">
-                Geplante Spiele unserer Mannschaften
-              </Text>
-            </Stack>
+          <Card>
+            <Title order={2} c="blumine" mb="sm">
+              Heute anstehend
+            </Title>
             <Matches matches={upcomingToday} type="future" ownedTeamUuids={ownedTeamUuids} />
-          </Stack>
+          </Card>
         )}
       </Stack>
     </PageWithHeading>
