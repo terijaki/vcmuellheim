@@ -2,6 +2,7 @@ import { Center, Container, Skeleton, Stack, Tabs } from "@mantine/core";
 import { Await } from "@tanstack/react-router";
 import type { BeholdPost } from "@/lambda/social/types";
 import { useHomeLiveTickerData } from "@webapp/hooks/useHomeLiveTicker";
+import { useShowLiveLink } from "@webapp/hooks/useShowLiveLink";
 import type { getHomeNewsFn } from "@webapp/server/functions/news";
 import { useState } from "react";
 import HomeInstagram from "./HomeInstagram";
@@ -53,9 +54,9 @@ export default function HomeContentTabs({ news, instagramPosts }: HomeContentTab
 }
 
 function TabsShell({ initialNews, posts }: { initialNews: HomeNewsData; posts?: BeholdPost[] }) {
-  const { ourMatches, hasMatchesToday, isPending } = useHomeLiveTickerData();
+  const { ourMatches } = useHomeLiveTickerData();
+  const { showLiveLink: showLive } = useShowLiveLink();
   const showInstagram = (posts?.length ?? 0) > 0;
-  const showLive = !isPending && hasMatchesToday;
 
   const [activeTab, setActiveTab] = useState<HomeContentTab>("news");
   const resolvedTab: HomeContentTab =

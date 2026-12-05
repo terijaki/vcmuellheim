@@ -12,12 +12,13 @@ import { useDisclosure } from "@mantine/hooks";
 import { Link } from "@tanstack/react-router";
 import { FaVolleyball as Logo } from "@webapp/components/icons";
 import { Club } from "@project.config";
-import { mobileOnlyNavbarLinks, navbarLinks } from "../../utils/navbarLinks";
+import { useShowLiveLink } from "@webapp/hooks/useShowLiveLink";
+import { liveNavbarLink, navbarLinks } from "../../utils/navbarLinks";
 import Socials from "../layout/Socials";
 
 export const HEADER_HEIGHT = 60;
 
-type NavbarLinkItem = (typeof navbarLinks)[number] | (typeof mobileOnlyNavbarLinks)[number];
+type NavbarLinkItem = (typeof navbarLinks)[number] | typeof liveNavbarLink;
 
 function HeaderNavLink({
   item,
@@ -80,6 +81,7 @@ function HeaderNavLink({
 
 export default function Header() {
   const [opened, { toggle, close }] = useDisclosure();
+  const { showLiveLink } = useShowLiveLink();
 
   return (
     <AppShell.Header c="white" bg="onyx">
@@ -107,9 +109,7 @@ export default function Header() {
             {navbarLinks.map((item) => (
               <HeaderNavLink key={item.name} item={item} onClick={close} mobile />
             ))}
-            {mobileOnlyNavbarLinks.map((item) => (
-              <HeaderNavLink key={item.name} item={item} onClick={close} mobile />
-            ))}
+            {showLiveLink && <HeaderNavLink item={liveNavbarLink} onClick={close} mobile />}
           </Stack>
           <Stack gap="xs">
             {Socials().map((socialItem) => (

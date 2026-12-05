@@ -10,7 +10,7 @@ import HomeMembers from "@webapp/components/homepage/HomeMembers";
 import HomeSectionFallback from "@webapp/components/homepage/HomeSectionFallback";
 import HomeSponsors from "@webapp/components/homepage/HomeSponsors";
 import HomeTeams from "@webapp/components/homepage/HomeTeams";
-import { useHomeLiveTickerData } from "@webapp/hooks/useHomeLiveTicker";
+import { useShowLiveLink } from "@webapp/hooks/useShowLiveLink";
 import { getUpcomingEventsFn } from "@webapp/server/functions/events";
 import { getHomeIntroBackgroundImageFn } from "@webapp/server/functions/home";
 import { getHomeMembersFn } from "@webapp/server/functions/members";
@@ -46,8 +46,7 @@ export const Route = createFileRoute("/_layout/")({
 
 function HomePage() {
   const data = Route.useLoaderData();
-  const { hasMatchesToday, isPending } = useHomeLiveTickerData();
-  const showLiveLink = !isPending && hasMatchesToday;
+  const { showLiveLink } = useShowLiveLink();
 
   return (
     <Stack gap={0} align="stretch">
