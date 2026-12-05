@@ -685,6 +685,7 @@ const RawTickerMatchSchema = z
   .object({
     id: z.string(),
     date: z.union([z.string(), z.number()]).optional(),
+    time: z.string().optional(),
     teamDescription1: z.string().optional(),
     team1: z.string(),
     teamDescription2: z.string().optional(),
@@ -733,6 +734,7 @@ export function buildLiveMatchesFromRaw(raw: z.infer<typeof RawTickerResponseSch
       team1Name: string;
       team2Name: string;
       matchDate?: string | number;
+      matchTime?: string;
     }
   >();
   for (const day of raw.matchDays) {
@@ -743,6 +745,7 @@ export function buildLiveMatchesFromRaw(raw: z.infer<typeof RawTickerResponseSch
         team1Name: match.teamDescription1 ?? match.team1,
         team2Name: match.teamDescription2 ?? match.team2,
         matchDate: match.date ?? day.date,
+        matchTime: match.time,
       });
     }
   }
@@ -767,6 +770,8 @@ export function buildLiveMatchesFromRaw(raw: z.infer<typeof RawTickerResponseSch
       team2Uuid: teams.team2Uuid,
       team1Name: teams.team1Name,
       team2Name: teams.team2Name,
+      matchDate: dayjs(teams.matchDate).format("YYYY-MM-DD"),
+      matchTime: teams.matchTime,
       state: {
         started: state.started,
         finished: state.finished,

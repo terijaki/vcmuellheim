@@ -1,5 +1,6 @@
 import { getOwnedSamsTeamUuids } from "@/utils/sams";
 import { toLiveTickerDisplayMatches } from "../utils/liveTicker";
+import { sortLiveTickerMatches } from "../utils/liveTickerSort";
 import { useLiveTicker, useSamsTeams } from "./dataQueries";
 
 export function useHomeLiveTickerData() {
@@ -10,7 +11,9 @@ export function useHomeLiveTickerData() {
 
   const ourTeamUuids = getOwnedSamsTeamUuids(teams);
 
-  const ourMatches = toLiveTickerDisplayMatches({ liveMatches, ourTeamUuids });
+  const ourMatches = sortLiveTickerMatches(
+    toLiveTickerDisplayMatches({ liveMatches, ourTeamUuids }),
+  );
   const hasMatchesToday = ourMatches.length > 0;
   const hasOpenMatches = ourMatches.some((match) => !match.isFinished);
 

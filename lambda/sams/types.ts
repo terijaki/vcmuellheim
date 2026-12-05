@@ -68,6 +68,10 @@ export const LiveMatchSchema = z.object({
   team2Uuid: z.string(),
   team1Name: z.string(),
   team2Name: z.string(),
+  /** Scheduled match day (`YYYY-MM-DD`) from the ticker match day. */
+  matchDate: z.string().optional(),
+  /** Scheduled start time from the ticker feed when present (e.g. `HH:mm`). */
+  matchTime: z.string().optional(),
   state: TickerMatchStateSchema,
 });
 
