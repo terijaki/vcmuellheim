@@ -6,8 +6,11 @@
  */
 
 import { createCacheKey, createExpiringCache, getOrSetExpiringCacheValue } from "@utils/cache";
+import { isBerlinCalendarDay, normalizeTickerMatchDate } from "@webapp/utils/berlinCalendarDay";
 import dayjs from "dayjs";
 import { SAMS_API_TIMEOUT_MS } from "@utils/sams-api";
+
+export { normalizeTickerMatchDate } from "@webapp/utils/berlinCalendarDay";
 import { z } from "zod";
 import {
   type LeagueMatch,
@@ -685,6 +688,7 @@ const RawTickerMatchSchema = z
   .object({
     id: z.string(),
     date: z.union([z.string(), z.number()]).optional(),
+    time: z.string().optional(),
     teamDescription1: z.string().optional(),
     team1: z.string(),
     teamDescription2: z.string().optional(),
@@ -733,6 +737,7 @@ export function buildLiveMatchesFromRaw(raw: z.infer<typeof RawTickerResponseSch
       team1Name: string;
       team2Name: string;
       matchDate?: string | number;
+      matchTime?: string;
     }
   >();
   for (const day of raw.matchDays) {
@@ -743,11 +748,10 @@ export function buildLiveMatchesFromRaw(raw: z.infer<typeof RawTickerResponseSch
         team1Name: match.teamDescription1 ?? match.team1,
         team2Name: match.teamDescription2 ?? match.team2,
         matchDate: match.date ?? day.date,
+        matchTime: match.time,
       });
     }
   }
-
-  const today = dayjs();
 
   // Only include started matches from today that have team metadata
   const liveMatches: LiveMatch[] = [];
@@ -755,18 +759,17 @@ export function buildLiveMatchesFromRaw(raw: z.infer<typeof RawTickerResponseSch
     if (!state.started) continue;
     const teams = matchTeamMap.get(matchUuid);
     if (!teams) continue;
-    if (
-      !teams.matchDate ||
-      !dayjs(teams.matchDate).isValid() ||
-      !dayjs(teams.matchDate).isSame(today, "day")
-    )
-      continue;
+    if (!isBerlinCalendarDay(teams.matchDate)) continue;
+    const matchDate = normalizeTickerMatchDate(teams.matchDate);
+    if (!matchDate) continue;
     liveMatches.push({
       matchUuid,
       team1Uuid: teams.team1Uuid,
       team2Uuid: teams.team2Uuid,
       team1Name: teams.team1Name,
       team2Name: teams.team2Name,
+      matchDate,
+      matchTime: teams.matchTime,
       state: {
         started: state.started,
         finished: state.finished,

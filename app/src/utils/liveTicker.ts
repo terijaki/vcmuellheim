@@ -4,6 +4,8 @@ type TeamSide = "team1" | "team2";
 
 export type LiveTickerDisplayMatch = {
   matchUuid: string;
+  matchDate?: string;
+  matchTime?: string;
   team1Uuid: string;
   team2Uuid: string;
   team1Name: string;
@@ -77,6 +79,8 @@ export function toLiveTickerDisplayMatches(args: {
     const team2Name = match.team2Name;
     result.push({
       matchUuid: match.matchUuid,
+      matchDate: match.matchDate,
+      matchTime: match.matchTime,
       team1Uuid: match.team1Uuid,
       team2Uuid: match.team2Uuid,
       team1Name,

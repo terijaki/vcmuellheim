@@ -1,3 +1,4 @@
+import { isBerlinCalendarDay } from "@webapp/utils/berlinCalendarDay";
 import dayjs, { type Dayjs } from "dayjs";
 
 export type LiveTodayPreviewMatch = {
@@ -15,8 +16,7 @@ export function filterTodaysUpcomingMatches<T extends LiveTodayPreviewMatch>(
   const todays: T[] = [];
 
   for (const match of matches) {
-    if (!match.date || !dayjs(match.date).isValid()) continue;
-    if (!dayjs(match.date).isSame(now, "day")) continue;
+    if (!isBerlinCalendarDay(match.date, now)) continue;
     if (liveMatchUuids.has(match.uuid)) continue;
     todays.push(match);
   }

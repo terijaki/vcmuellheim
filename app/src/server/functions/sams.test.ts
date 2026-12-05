@@ -1,6 +1,12 @@
 import type { ClubResponse, TeamResponse } from "@/lib/db/schemas";
 import type { LeagueMatch } from "@/lambda/sams/types";
+import { berlinCalendarToday, berlinCalendarYesterday } from "@webapp/utils/berlinCalendarDay";
 import dayjs from "dayjs";
+import timezone from "dayjs/plugin/timezone";
+import utc from "dayjs/plugin/utc";
+
+dayjs.extend(utc);
+dayjs.extend(timezone);
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import {
   buildLiveMatchesFromRaw,
@@ -358,8 +364,8 @@ describe("buildLiveMatchesFromRaw", () => {
   });
 });
 
-const todayIso = dayjs().format("YYYY-MM-DD");
-const yesterdayIso = dayjs().subtract(1, "day").format("YYYY-MM-DD");
+const todayIso = berlinCalendarToday();
+const yesterdayIso = berlinCalendarYesterday();
 
 describe("handleGetSamsTicker", () => {
   afterEach(() => {
