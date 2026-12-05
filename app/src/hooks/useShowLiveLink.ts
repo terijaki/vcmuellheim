@@ -1,22 +1,25 @@
-import { filterTodaysUpcomingMatches } from "@webapp/utils/liveTodayPreview";
-import { shouldShowLiveLink } from "@webapp/utils/showLiveLink";
+import {
+  clubHasMatchesToday,
+  LIVE_LINK_PAST_MATCHES_LIMIT,
+  shouldShowLiveLink,
+} from "@webapp/utils/showLiveLink";
 import { useSamsMatches } from "./dataQueries";
-import { useHomeLiveTickerData } from "./useHomeLiveTicker";
 
+/** Match-day visibility from Termine read models only (no live-ticker polling). */
 export function useShowLiveLink() {
-  const { ourMatches, hasMatchesToday, isPending: isTickerPending } = useHomeLiveTickerData();
-  const { data: matchesData, isPending: isMatchesPending } = useSamsMatches({ range: "future" });
-
-  const liveMatchUuids = new Set(ourMatches.map((match) => match.matchUuid));
-  const upcomingToday = filterTodaysUpcomingMatches(matchesData?.matches ?? [], liveMatchUuids);
-  const hasUpcomingMatchesToday = upcomingToday.length > 0;
-  const isPending = isTickerPending || isMatchesPending;
-
-  const showLiveLink = shouldShowLiveLink({
-    isPending,
-    hasTickerMatchesToday: hasMatchesToday,
-    hasUpcomingMatchesToday,
+  const { data: futureData, isPending: isFuturePending } = useSamsMatches({ range: "future" });
+  const { data: pastData, isPending: isPastPending } = useSamsMatches({
+    range: "past",
+    limit: LIVE_LINK_PAST_MATCHES_LIMIT,
   });
+
+  const hasClubMatchesToday = clubHasMatchesToday(
+    futureData?.matches ?? [],
+    pastData?.matches ?? [],
+  );
+  const isPending = isFuturePending || isPastPending;
+
+  const showLiveLink = shouldShowLiveLink({ isPending, hasClubMatchesToday });
 
   return { showLiveLink, isPending };
 }

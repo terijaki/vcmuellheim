@@ -99,7 +99,6 @@ export default function Header() {
             {navbarLinks.map((item) => (
               <HeaderNavLink key={item.name} item={item} />
             ))}
-            {showLiveLink && <HeaderNavLink item={liveNavbarLink} />}
           </Group>
           <Burger opened={opened} onClick={toggle} hiddenFrom="sm" color="white" />
         </Group>
