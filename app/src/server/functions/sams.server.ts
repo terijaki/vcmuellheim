@@ -6,32 +6,11 @@
  */
 
 import { createCacheKey, createExpiringCache, getOrSetExpiringCacheValue } from "@utils/cache";
+import { isBerlinCalendarDay, normalizeTickerMatchDate } from "@webapp/utils/berlinCalendarDay";
 import dayjs from "dayjs";
-import timezone from "dayjs/plugin/timezone";
-import utc from "dayjs/plugin/utc";
-
-dayjs.extend(utc);
-dayjs.extend(timezone);
-
-const TICKER_MATCH_TIMEZONE = "Europe/Berlin";
-
-/** Normalise ticker feed match day to `YYYY-MM-DD` in Europe/Berlin; undefined when missing/invalid. */
-export function normalizeTickerMatchDate(
-  matchDate: string | number | undefined,
-): string | undefined {
-  if (matchDate === undefined || matchDate === "") {
-    return undefined;
-  }
-
-  const parsed =
-    typeof matchDate === "number" ? dayjs(matchDate).tz(TICKER_MATCH_TIMEZONE) : dayjs(matchDate);
-  if (!parsed.isValid()) {
-    return undefined;
-  }
-
-  return parsed.tz(TICKER_MATCH_TIMEZONE).format("YYYY-MM-DD");
-}
 import { SAMS_API_TIMEOUT_MS } from "@utils/sams-api";
+
+export { normalizeTickerMatchDate } from "@webapp/utils/berlinCalendarDay";
 import { z } from "zod";
 import {
   type LeagueMatch,
@@ -774,16 +753,15 @@ export function buildLiveMatchesFromRaw(raw: z.infer<typeof RawTickerResponseSch
     }
   }
 
-  const todayBerlin = dayjs().tz(TICKER_MATCH_TIMEZONE).format("YYYY-MM-DD");
-
   // Only include started matches from today that have team metadata
   const liveMatches: LiveMatch[] = [];
   for (const [matchUuid, state] of Object.entries(raw.matchStates)) {
     if (!state.started) continue;
     const teams = matchTeamMap.get(matchUuid);
     if (!teams) continue;
+    if (!isBerlinCalendarDay(teams.matchDate)) continue;
     const matchDate = normalizeTickerMatchDate(teams.matchDate);
-    if (!matchDate || matchDate !== todayBerlin) continue;
+    if (!matchDate) continue;
     liveMatches.push({
       matchUuid,
       team1Uuid: teams.team1Uuid,
