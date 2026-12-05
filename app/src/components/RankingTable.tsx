@@ -16,6 +16,7 @@ import dayjs from "dayjs";
 import type { RankingResponse } from "@/lambda/sams/types";
 import type { Team } from "@/lib/db/types";
 import { isPrimarySamsClubRankingTeamName } from "@/utils/sams";
+import { resolveRankingRowHighlight } from "@webapp/utils/ranking-table-highlight";
 import CardTitle from "./CardTitle";
 import ClubLogo from "./ClubLogo";
 import RankingTableItem from "./RankingTableItem";
@@ -25,6 +26,7 @@ type RankingTable = {
   initialData?: RankingResponse;
   linkToTeamPage?: boolean;
   clubsTeams?: Team[];
+  ownedTeamUuids?: readonly string[];
   currentTeamId?: string; // When set, only highlight this specific team and disable links
 };
 
@@ -51,6 +53,8 @@ export default function RankingTable(props: RankingTable) {
       </Card>
     );
   }
+
+  const ownedTeamUuidSet = props.ownedTeamUuids ? new Set(props.ownedTeamUuids) : undefined;
 
   if (isLoading || !ranking) {
     return (
@@ -117,32 +121,31 @@ export default function RankingTable(props: RankingTable) {
         </TableThead>
         <TableTbody>
           {ranking.teams?.map((team) => {
-            const isClubsTeam = props.clubsTeams?.find((t) => t.sbvvTeamId === team.uuid);
-
-            // If currentTeamId is set (eg. via team detail page), only highlight that specific team, other highlight all club teams
-            const shouldHighlight = props.currentTeamId
-              ? team.uuid === props.currentTeamId
-              : Boolean(isClubsTeam?.sbvvTeamId);
+            const cmsTeam = props.clubsTeams?.find((t) => t.sbvvTeamId === team.uuid);
+            const { variant: highlightVariant, teamLink } = resolveRankingRowHighlight({
+              teamUuid: team.uuid,
+              cmsTeam,
+              ownedTeamUuids: ownedTeamUuidSet,
+              linkToTeamPage: props.linkToTeamPage,
+              currentTeamId: props.currentTeamId,
+            });
             const invertLogoOnHighlight =
-              shouldHighlight &&
-              Boolean(isClubsTeam) &&
+              highlightVariant === "cms" &&
+              Boolean(cmsTeam) &&
               isPrimarySamsClubRankingTeamName(team.teamName);
 
-            // Enable links only when linkToTeamPage is true (tabelle page) and team has a slug
-            const teamLink =
-              props.linkToTeamPage && isClubsTeam?.slug ? `/teams/${isClubsTeam.slug}` : null;
             return (
               <RankingTableItem
                 key={team.uuid}
                 team={team}
-                isHighlighted={shouldHighlight}
+                highlightVariant={highlightVariant}
                 teamLink={teamLink}
                 clubLogo={
                   <ClubLogo
                     logoUrl={team.logoUrl}
                     label={team.teamName ?? undefined}
                     light={invertLogoOnHighlight}
-                    onDarkBackground={shouldHighlight}
+                    onDarkBackground={highlightVariant !== null}
                   />
                 }
               />

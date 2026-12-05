@@ -2,27 +2,29 @@ import { Group, TableTd, TableTr, Text } from "@mantine/core";
 import { useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import type { RankingResponse } from "@/lambda/sams/types";
+import type { RankingRowHighlightVariant } from "@webapp/utils/ranking-table-highlight";
 
 type RankingTableItem = {
   team: NonNullable<RankingResponse["teams"]>[number];
-  isHighlighted?: boolean;
+  highlightVariant?: RankingRowHighlightVariant | null;
   teamLink?: string | null;
   clubLogo: ReactNode;
 };
 
 export default function RankingTableItem({
   team,
-  isHighlighted,
+  highlightVariant,
   teamLink,
   clubLogo,
 }: RankingTableItem) {
   const navigate = useNavigate();
+  const isHighlighted = highlightVariant !== null && highlightVariant !== undefined;
 
   return (
     <TableTr
       data-team-uuid={team.uuid}
       data-team-name={team.teamName}
-      bg={isHighlighted ? "onyx" : undefined}
+      bg={highlightVariant === "cms" ? "onyx" : highlightVariant === "sams" ? "blumine" : undefined}
       c={isHighlighted ? "white" : undefined}
       style={{ cursor: teamLink ? "pointer" : undefined }}
       onClick={() => {
