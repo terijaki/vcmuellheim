@@ -1,6 +1,16 @@
+import { useState } from "react";
 import { Flex, Image } from "@mantine/core";
 import { FaVolleyball as Ball } from "@webapp/components/icons";
 import { clubLogoProxyUrl, teamLogoProxyUrl } from "@webapp/utils/club-logo";
+
+/** Missing URL or failed load for the current `logoUrl` (a new URL clears a prior failure). */
+export function shouldUseClubLogoFallback(
+  logoUrl: string | null | undefined,
+  failedLogoUrl: string | null,
+): boolean {
+  const imageFailed = Boolean(logoUrl) && failedLogoUrl === logoUrl;
+  return !logoUrl || imageFailed;
+}
 
 type ClubLogoProps = (
   | { clubUuid: string; logoUrl?: never; teamUuid?: never }
@@ -30,15 +40,20 @@ export default function ClubLogo({
       ? teamLogoProxyUrl(teamUuid)
       : proppedLogoUrl;
 
-  if (!logoUrl) {
+  const [failedLogoUrl, setFailedLogoUrl] = useState<string | null>(null);
+
+  if (shouldUseClubLogoFallback(logoUrl, failedLogoUrl) || !logoUrl) {
     return <ClubLogoFallback size={size} />;
   }
+
+  const src = logoUrl;
 
   return (
     <Flex justify="center" align="center" w={size} h={size} style={{ flexShrink: 0 }}>
       <Image
-        src={logoUrl}
+        src={src}
         alt={`Logo: ${label || "Vereinlogo"}`}
+        onError={() => setFailedLogoUrl(src)}
         style={{
           width: "100%",
           height: "100%",
