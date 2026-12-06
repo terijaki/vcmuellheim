@@ -6,14 +6,13 @@ This file provides instructions specific to the `lambda/` directory, which conta
 
 - `lambda/sams/` — SAMS provider event processor and shared read-path types
 - `lambda/content/` — Lambdas for content management (image processing, S3 cleanup)
-- `lambda/social/` — Lambdas for social media integrations (Instagram, Mastodon)
+- `lambda/social/` — Lambdas for social media integrations (Behold Instagram feed)
 - `lambda/utils/` — Shared Lambda utilities (e.g., Sentry error reporting)
 
 ## Key files to reference
 
 - `lambda/sams/sams-provider-events.ts` — SQS consumer for `sams-provider` events (writes DynamoDB projections)
 - `lambda/content/image-processor.ts` — invoke-only Bun.Image processor (`vcm-bun-image-processor-*`)
-- `lambda/social/mastodon-share.ts` — social media Lambda example
 - `lambda/social/behold-sync.ts` — scheduled Instagram feed cache writer
 
 ## Lambda conventions

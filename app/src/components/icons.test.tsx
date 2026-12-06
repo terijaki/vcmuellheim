@@ -63,10 +63,6 @@ const ICON_FINGERPRINTS = {
     viewBox: "0 0 384 512",
     pathPrefix: "M215.7 499.2C267 435 384 279.4 384 192C3",
   },
-  FaMastodon: {
-    viewBox: "0 0 448 512",
-    pathPrefix: "M433 179.11c0-97.2-63.71-125.7-63.71-125",
-  },
   FaSquarePollVertical: {
     viewBox: "0 0 448 512",
     pathPrefix: "M64 32C28.7 32 0 60.7 0 96L0 416c0 35.3 ",

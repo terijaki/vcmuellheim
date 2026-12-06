@@ -22,12 +22,6 @@ export const SAMS = {
   ] as const,
   association: { name: "Südbadischer Volleyball-Verband" as const, shortName: "SBVV" as const },
 };
-/** The clubs identity/account on the fediverse. */
-export const Mastodon = {
-  instance: "freiburg.social" as const,
-  name: "VCM" as const,
-  clientId: "109553572668731614" as const,
-};
 /** The clubs Instagram settings. */
 export const Instagram = {
   mainAccount: "vcmuellheim" as const,

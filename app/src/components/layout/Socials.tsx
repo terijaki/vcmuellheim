@@ -1,19 +1,8 @@
-import {
-  FaFacebook as IconFacebook,
-  FaInstagram as IconInstagram,
-  FaMastodon as IconMastodon,
-} from "@webapp/components/icons";
+import { FaFacebook as IconFacebook, FaInstagram as IconInstagram } from "@webapp/components/icons";
 import { Instagram } from "@project.config";
 
 export default function socialList() {
   const socials = [
-    {
-      name: "Mastodon",
-      href: "https://freiburg.social/@VCM",
-      icon: <IconMastodon />,
-      target: "_blank",
-      rel: "noreferrer",
-    },
     {
       name: "Instagram",
       href: `https://www.instagram.com/${Instagram.mainAccount}`,

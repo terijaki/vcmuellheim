@@ -40,17 +40,6 @@ export function computeSocialTableName(environment: string, branch: string): str
   return `vcm-social-${environment}${branchSuffix}`;
 }
 
-/** Queue for newly concluded match → Mastodon share work (SocialMediaStack owns it). */
-export function computeMatchMastodonQueueName(environment: string, branch: string): string {
-  const branchSuffix = computeResourceBranchSuffix(environment, branch);
-  return `vcm-match-mastodon-${environment}${branchSuffix}`;
-}
-
-export function computeMatchMastodonDlqName(environment: string, branch: string): string {
-  const branchSuffix = computeResourceBranchSuffix(environment, branch);
-  return `vcm-match-mastodon-dlq-${environment}${branchSuffix}`;
-}
-
 /** Build a regional SQS queue URL from a stable queue name (avoids CFN cross-stack exports). */
 export function computeSqsQueueUrl(account: string, region: string, queueName: string): string {
   return `https://sqs.${region}.amazonaws.com/${account}/${queueName}`;
