@@ -3,7 +3,6 @@ import { ENV } from "varlock/env";
 import { shouldDeployAccountOpsStacks } from "@utils/cdk-deploy";
 import { getSanitizedBranch } from "@utils/git";
 import { getCdkNaming } from "@utils/cdk-naming";
-import { buildWebappUrl } from "@utils/webapp-url";
 import * as cdk from "aws-cdk-lib";
 import { DNS } from "@/project.config";
 import { BudgetStack } from "../lib/budget-stack";
@@ -89,23 +88,12 @@ if (deployBuntime) {
   const socialMediaStack = new SocialMediaStack(app, socialMediaStackName, {
     ...commonStackProps,
     description: `Social Media API Services (${envLabel})`,
-    contentTableName: contentDbStack.contentTableName,
-    // Prod looks the stream ARN up itself. Passing the token exports it, and
-    // CloudFormation then refuses the GSI update while this stack imports it.
-    // Social must deploy first so the import is gone before the table changes.
-    ...(isProd ? {} : { contentTableStreamArn: contentDbStack.contentTableStreamArn }),
-    websiteUrl: buildWebappUrl(environment, branch),
-    mediaBucketName: mediaStack.bucketName,
   });
-  if (isProd) {
-    contentDbStack.addDependency(socialMediaStack);
-  }
 
   new SamsStack(app, samsStackName, {
     ...commonStackProps,
     description: `SAMS provider consumer (${envLabel})`,
     alertEmail: ENV.CDK_MONITORING_ALERT_EMAIL || ENV.CDK_BUDGET_ALERT_EMAIL,
-    matchMastodonQueueName: socialMediaStack.matchMastodonQueueName,
   });
 
   const webappStack = new WebAppStack(app, webappStackName, {

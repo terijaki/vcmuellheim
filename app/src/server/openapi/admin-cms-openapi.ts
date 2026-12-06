@@ -773,7 +773,6 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
               description: "Public CDN URLs for gallery images, same order as imageS3Keys",
             },
             tags: { type: "array", items: { type: "string" } },
-            sharedToMastodon: { type: "boolean" },
             createdAt: { type: "string", format: "date-time" },
             updatedAt: { type: "string", format: "date-time" },
           },

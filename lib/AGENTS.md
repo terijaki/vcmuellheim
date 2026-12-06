@@ -8,7 +8,7 @@ This file provides instructions specific to the `lib/` directory, which contains
   - `lib/webapp-stack.ts` — Unified TanStack Start webapp (Nitro Lambda, CloudFront, S3)
   - `lib/content-db-stack.ts` — DynamoDB tables for content (news, events, teams, members, sponsors, bus, locations, users, auth)
 - `lib/sams-stack.ts` — SAMS provider consumer (SQS + processor Lambda + DynamoDB projections)
-  - `lib/social-media-stack.ts` — Instagram & Mastodon integration Lambdas + DynamoDB
+  - `lib/social-media-stack.ts` — Behold Instagram feed sync (Lambda + social DynamoDB table)
   - `lib/media-stack.ts` — S3 bucket + CloudFront distribution for media assets; Bun image processor Lambda
   - `lib/buntime-stack.ts` — Account-scoped Bun 1.4 Lambda runtime layer (deploy once per environment)
   - `lib/dns-stack.ts` — Route53 hosted zones and DNS records
@@ -47,7 +47,7 @@ This file provides instructions specific to the `lib/` directory, which contains
 - DynamoDB access goes through repository modules:
   - Content table: DocumentClient repositories in `lib/db/repositories/`
   - SAMS table: `lib/sams/repositories/`
-  - Social table item repos: `lib/db/` (e.g. match Mastodon share ledger) and `lib/social/` (e.g. Behold feed)
+  - Social table item repos: `lib/social/` (e.g. Behold feed cache)
 - Shared Zod schemas live in `lib/db/schemas.ts` — update schemas and repositories together.
 - Use `lib/db/types.ts` for shared DB-related types.
 
