@@ -23,17 +23,17 @@ test.describe("sams smoke", () => {
     ).toBeVisible({ timeout: 20_000 });
   });
 
+  test("homepage heimspiele section mounts without error", async ({ page }) => {
+    const response = await page.goto("/", { waitUntil: "domcontentloaded" });
+
+    expect(response?.ok()).toBeTruthy();
+    await expect(page.getByText(/Willkommen beim/i).first()).toBeVisible();
+    // Section always mounts; empty copy appears after SAMS teams resolve (may be empty pre-sync).
+    await expect(page.locator("#heimspiele")).toBeAttached();
+  });
+
   test.describe("requires DynamoDB", () => {
     test.skip(!hasAws, "Requires AWS_REGION (use WEBAPP_URL against a vpr-started server)");
-
-    test("homepage heimspiele section mounts without error", async ({ page }) => {
-      const response = await page.goto("/", { waitUntil: "domcontentloaded" });
-
-      expect(response?.ok()).toBeTruthy();
-      await expect(page.getByText(/Willkommen beim/i).first()).toBeVisible();
-      // #heimspiele mounts only after the deferred DynamoDB-backed Await resolves.
-      await expect(page.locator("#heimspiele")).toBeAttached({ timeout: 20_000 });
-    });
 
     test("/tabelle renders and settles", async ({ page }) => {
       const response = await page.goto("/tabelle", { waitUntil: "domcontentloaded" });
