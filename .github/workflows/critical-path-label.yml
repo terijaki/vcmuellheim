@@ -2,7 +2,7 @@ name: Critical path label
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
 
 permissions:
   contents: read
@@ -13,6 +13,8 @@ jobs:
   label:
     name: Label critical-path PRs
     runs-on: ubuntu-latest
+    # On `edited`, run only when the base branch changed (title/body edits skip).
+    if: github.event.action != 'edited' || github.event.changes.base != null
     steps:
       - name: Match critical-path files and label
         uses: actions/github-script@v7
