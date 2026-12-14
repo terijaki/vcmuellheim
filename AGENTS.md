@@ -98,6 +98,7 @@ Critical-path paths in this repository (keep identical to `.cursor/rules/pr-merg
 - `app/src/server/functions/members*` — member CRUD, `authRole`, `privateEmail` (privilege + PII)
 - `app/src/server/functions/member-alias*` — proxy-email aliases for mail + auth lookup
 - `app/src/server/functions/volunteer*` — volunteer signup/verify/email; DOB, phone, emergency contact
+- `app/src/server/functions/bus*` — authenticated CMS bus booking handlers (driver name, booking comments)
 - `app/src/routes/_layout/e.$uuid.tsx` — public volunteer signup form (collects personal data)
 - `app/src/server/functions/upload*` — auth-gated S3 presigned upload URLs
 - `app/src/server/queries.ts` — member lookups by private/proxy email (OTP routing)

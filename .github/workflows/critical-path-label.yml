@@ -38,6 +38,7 @@ jobs:
               "app/src/server/functions/members*",
               "app/src/server/functions/member-alias*",
               "app/src/server/functions/volunteer*",
+              "app/src/server/functions/bus*",
               "app/src/routes/_layout/e.$uuid.tsx",
               "app/src/server/functions/upload*",
               "app/src/server/queries.ts",
