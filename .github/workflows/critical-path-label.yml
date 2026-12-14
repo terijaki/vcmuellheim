@@ -124,8 +124,16 @@ jobs:
                 per_page: 100,
               });
               for (const file of files) {
-                if (matchesCriticalPath(file.filename)) {
-                  changed.push(file.filename);
+                const paths = [file.filename];
+                if (file.previous_filename) {
+                  paths.push(file.previous_filename);
+                }
+                if (paths.some((path) => matchesCriticalPath(path))) {
+                  changed.push(
+                    file.previous_filename
+                      ? `${file.previous_filename} -> ${file.filename}`
+                      : file.filename,
+                  );
                 }
               }
             } catch (error) {
@@ -151,23 +159,42 @@ jobs:
 
             try {
               try {
-                await github.rest.issues.createLabel({
+                await github.rest.issues.getLabel({
                   owner,
                   repo,
                   name: LABEL_NAME,
-                  color: LABEL_COLOR,
-                  description: LABEL_DESCRIPTION,
                 });
               } catch (error) {
                 const status = error && error.status;
-                if (status !== 422) {
+                if (status !== 404) {
                   if (status === 403) {
                     core.info(
-                      "Cannot create label (read-only token); skipping labeling.",
+                      "Cannot read label (read-only token); skipping labeling.",
                     );
                     return;
                   }
                   throw error;
+                }
+                try {
+                  await github.rest.issues.createLabel({
+                    owner,
+                    repo,
+                    name: LABEL_NAME,
+                    color: LABEL_COLOR,
+                    description: LABEL_DESCRIPTION,
+                  });
+                } catch (createError) {
+                  // Concurrent runs may race; 422 means the label already exists.
+                  const createStatus = createError && createError.status;
+                  if (createStatus !== 422) {
+                    if (createStatus === 403) {
+                      core.info(
+                        "Cannot create label (read-only token); skipping labeling.",
+                      );
+                      return;
+                    }
+                    throw createError;
+                  }
                 }
               }
 
