@@ -1,0 +1,66 @@
+---
+description: PR merge gate — Bugbot, independent Auto review, risk tiers, critical-path owner merge
+alwaysApply: true
+---
+
+# PR merge gate
+
+Full rule: `AGENTS.md` → "PR merge gate". Keep this file's critical-path list identical to that section and to `.github/workflows/critical-path-label.yml`.
+
+## Order
+
+1. Implement; CI green.
+2. Comment `bugbot run` once when the PR is truly ready (Bugbot runs only when mentioned; never on an already-reviewed commit; rerun only after a substantial fix).
+3. Collect all Bugbot and CI findings; fix them in one batch.
+4. Independent review of the final commit by a fresh, separate agent on the Auto model that did not write the code. Post a short PR report with no personal names and no mention of who reviewed or wrote it: what the PR does (including what the diff does not spell out); the safety fact (proven by a test/script, or unproven); blast radius; damage if wrong and who would notice; complexity (small/medium/large; should it have been split); door type (two-way = revert/redeploy undoes it; one-way = data migration/deletion, schema change, breaking API, messages to users, production permissions); testing needed; whether all Bugbot findings were handled; verdict (approve or changes needed) plus risk tier. Changes needed → fix in one batch and rerun review on the new final commit.
+5. Merge or hand over by tier.
+
+## Risk tiers
+
+- **Low** — two-way door, small blast radius: Engineering may merge once CI is green, review approves, and needed testing is done.
+- **High** — one-way door, large blast radius, or high complexity: hand to the owner, who merges.
+- **Critical path** — auth/sign-in, payments/billing, permissions/roles, personal data, or secrets: an agent never merges; the owner always merges; apply the `critical-path` label. If Engineering and reviewer disagree on the tier, the higher one wins.
+
+## Critical-path paths
+
+- `app/src/auth/**`
+- `app/src/routes/api/auth/**`
+- `app/src/middleware.ts`
+- `app/src/lib/auth-*.ts`
+- `app/src/lib/root-session*`
+- `app/src/server/functions/session*`
+- `app/src/routes/admin/**`
+- `app/src/components/admin/**`
+- `app/src/routes/api/admin/**`
+- `app/src/server/functions/admin-api/**`
+- `app/src/server/api-keys*`
+- `app/src/server/functions/api-keys.ts`
+- `app/src/server/openapi/**`
+- `app/src/server/functions/members*`
+- `app/src/server/functions/member-alias*`
+- `app/src/server/functions/volunteer*`
+- `app/src/routes/_layout/e.$uuid.tsx`
+- `app/src/server/functions/upload*`
+- `app/src/server/queries.ts`
+- `app/src/routes/api/dev/seed.ts`
+- `lib/db/schemas.ts`
+- `lib/db/types.ts`
+- `lib/db/content-keys*`
+- `lib/db/repositories/member-repository.ts`
+- `lib/db/repositories/content-entities-repository.ts`
+- `lib/fixture-seed/cms-admin*`
+- `lib/content-db-stack*`
+- `lib/webapp-stack*`
+- `lib/mail-stack*`
+- `lambda/mail/**`
+- `lib/sams-stack*`
+- `lib/sams-provider-env.ts`
+- `lib/social-media-stack*`
+- `lib/construct/**`
+- `bin/cdk.ts`
+- `.env.schema`
+- `env.d.ts`
+- `docs/github-actions-trust-policy*.json`
+- `.github/workflows/**`
+- `utils/seed-access*`
+- `scripts/db-seed*.ts`

@@ -63,3 +63,63 @@ The triage workflow uses the canonical label vocabulary as-is: `needs-triage`, `
 ### Domain docs
 
 This repository is configured as single-context: root `CONTEXT.md` and `docs/adr` are the domain sources. See `docs/agents/domain.md`.
+
+## PR merge gate
+
+Order:
+
+1. Implement; CI green.
+2. Comment `bugbot run` once when the PR is truly ready (Bugbot runs only when mentioned; never on an already-reviewed commit; rerun only after a substantial fix).
+3. Collect all Bugbot and CI findings and fix them in one batch.
+4. Independent review of the final commit by a fresh, separate agent on the Auto model that did not write the code. It posts a short report in the PR, with no personal names and no mention of who reviewed or wrote it, covering: what the PR does (including what the diff doesn't spell out); the safety fact (the one fact it is safe because of, marked proven by a test or script, or unproven); blast radius; damage if wrong and who would notice; complexity (small/medium/large, should it have been split); door type (two-way = revert/redeploy undoes it; one-way = data migration or deletion, schema change, breaking API change, messages to users, production permissions); testing needed; whether all Bugbot findings were handled; verdict (approve or changes needed) plus risk tier. Changes needed → fix in one batch and rerun the review on the new final commit.
+5. Merge or hand over by tier.
+
+Risk tiers:
+
+- **Low** = two-way door with small blast radius: the Engineering agent may merge once CI is green, the review approves, and needed testing is done.
+- **High** = one-way door, large blast radius, or high complexity: hand to the owner, who merges.
+- **Critical path** = any change to auth and sign-in, payments and billing, permissions and roles, personal data, or secrets: an agent never merges it; the owner always merges; such PRs get the `critical-path` label. If Engineering and reviewer disagree on the tier, the higher one wins.
+
+Critical-path paths in this repository (keep identical to `.cursor/rules/pr-merge-gate.mdc` and `.github/workflows/critical-path-label.yml`):
+
+- `app/src/auth/**` — Better Auth server config, member adapter, OTP, session secondary storage
+- `app/src/routes/api/auth/**` — public Better Auth HTTP handler
+- `app/src/middleware.ts` — session / requireAuth / requireAdmin middleware
+- `app/src/lib/auth-*.ts` — auth client and Admin/login/API-key route guards
+- `app/src/lib/root-session*` — root session resolution over httpOnly cookies
+- `app/src/server/functions/session*` — session mapping and `authRole` exposure
+- `app/src/routes/admin/**` — Admin UI, login/OTP, role-gated CMS surfaces
+- `app/src/components/admin/**` — Admin login and volunteer PII dashboards
+- `app/src/routes/api/admin/**` — Bearer API-key CMS API (includes registration dumps)
+- `app/src/server/functions/admin-api/**` — Admin API auth helpers and handlers
+- `app/src/server/api-keys*` — API-key minting, hashing, Bearer verification
+- `app/src/server/functions/api-keys.ts` — Admin-only API-key CRUD server functions
+- `app/src/server/openapi/**` — Admin CMS OpenAPI (documents auth/scopes)
+- `app/src/server/functions/members*` — member CRUD, `authRole`, `privateEmail` (privilege + PII)
+- `app/src/server/functions/member-alias*` — proxy-email aliases for mail + auth lookup
+- `app/src/server/functions/volunteer*` — volunteer signup/verify/email; DOB, phone, emergency contact
+- `app/src/routes/_layout/e.$uuid.tsx` — public volunteer signup form (collects personal data)
+- `app/src/server/functions/upload*` — auth-gated S3 presigned upload URLs
+- `app/src/server/queries.ts` — member lookups by private/proxy email (OTP routing)
+- `app/src/routes/api/dev/seed.ts` — feature-branch seed endpoint that can grant CMS Admin
+- `lib/db/schemas.ts` — member, API-key, volunteer signup/token schemas
+- `lib/db/types.ts` — types derived from those schemas
+- `lib/db/content-keys*` — Dynamo keying for members, emails, API keys, auth-adjacent entities
+- `lib/db/repositories/member-repository.ts` — member + private/proxy email index access
+- `lib/db/repositories/content-entities-repository.ts` — API keys + volunteer signup/token persistence
+- `lib/fixture-seed/cms-admin*` — seeds/grants CMS Admin role
+- `lib/content-db-stack*` — content Dynamo table (auth storage, members, signups, API keys)
+- `lib/webapp-stack*` — injects `BETTER_AUTH_SECRET`, SES/Dynamo/S3 IAM grants
+- `lib/mail-stack*` — inbound mail infra + IAM; forwards to `privateEmail`
+- `lambda/mail/**` — mail-forward Lambda resolving aliases → private destinations
+- `lib/sams-stack*` — cross-account EventBridge→SQS IAM / consumer privileges
+- `lib/sams-provider-env.ts` — provider account/role ARNs for cross-account delivery
+- `lib/social-media-stack*` — wires sensitive `BEHOLD_FEED_URL` into Lambda
+- `lib/construct/**` — shared Lambda constructs reading SSM / applying IAM
+- `bin/cdk.ts` — CDK app entry: stack graph and env wiring
+- `.env.schema` — Varlock schema for secrets (`BETTER_AUTH_SECRET`, tokens) via SSM
+- `env.d.ts` — generated typed env surface from `.env.schema`
+- `docs/github-actions-trust-policy*.json` — OIDC trust policy templates for GitHub→AWS roles
+- `.github/workflows/**` — deploy/destroy workflows using OIDC role ARNs and Varlock
+- `utils/seed-access*` — feature-branch seed bearer token auth
+- `scripts/db-seed*.ts` — seed scripts that can grant Admin / write content DB
