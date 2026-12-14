@@ -16,7 +16,7 @@
     "dev": "varlock run -- vp dev",
     "test": "vp test",
     "test:e2e": "playwright test",
-    "lint": "vp check",
+    "lint": "bun ./utils/bun-version.ts && vp check",
     "check:fix": "vp check --fix",
     "assets:webp": "bun ./scripts/convert-static-assets-to-webp.ts",
     "db:seed": "bun ./scripts/db-seed.ts",
