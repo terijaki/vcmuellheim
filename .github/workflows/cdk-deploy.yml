@@ -52,7 +52,9 @@ jobs:
         uses: dmno-dev/varlock-action@v1.0.1
 
       - name: Lint check
-        run: vp lint
+        run: |
+          bun ./utils/bun-version.ts
+          vp lint
 
       - name: Run tests
         run: vp test

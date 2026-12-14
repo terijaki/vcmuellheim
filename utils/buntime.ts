@@ -1,5 +1,11 @@
-/** Pinned Bun version for the Lambda custom runtime layer and CDK bundling images. */
-export const BUN_VERSION = "1.4.2" as const;
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { readCanonicalBunVersion } from "./bun-version.ts";
+
+/** Bun version from package.json `packageManager`, for the Lambda layer and CDK image. */
+export const BUN_VERSION = readCanonicalBunVersion(
+  readFileSync(join(import.meta.dirname, "..", "package.json"), "utf8"),
+);
 
 /** Account-scoped SSM parameter holding the Bun Lambda runtime layer ARN. */
 export const BUN_TIME_LAYER_SSM_NAME = "/vcmuellheim/lambda/buntime-arn" as const;
