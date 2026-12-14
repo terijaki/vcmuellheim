@@ -1,0 +1,219 @@
+name: Critical path label
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  label:
+    name: Label critical-path PRs
+    runs-on: ubuntu-latest
+    # On `edited`, run only when the base branch changed (title/body edits skip).
+    if: github.event.action != 'edited' || github.event.changes.base != null
+    steps:
+      - name: Match critical-path files and label
+        uses: actions/github-script@v7
+        with:
+          script: |
+            // Keep identical to AGENTS.md "PR merge gate" and .cursor/rules/pr-merge-gate.mdc
+            const CRITICAL_PATH_GLOBS = [
+              "app/src/auth/**",
+              "app/src/routes/api/auth/**",
+              "app/src/middleware.ts",
+              "app/src/lib/auth-*.ts",
+              "app/src/lib/root-session*",
+              "app/src/server/functions/session*",
+              "app/src/routes/admin/**",
+              "app/src/components/admin/**",
+              "app/src/routes/api/admin/**",
+              "app/src/server/functions/admin-api/**",
+              "app/src/server/api-keys*",
+              "app/src/server/functions/api-keys.ts",
+              "app/src/server/openapi/**",
+              "app/src/server/functions/members*",
+              "app/src/server/functions/member-alias*",
+              "app/src/server/functions/volunteer*",
+              "app/src/server/functions/bus*",
+              "app/src/routes/_layout/e.$uuid.tsx",
+              "app/src/server/functions/upload*",
+              "app/src/server/queries.ts",
+              "app/src/routes/api/dev/seed.ts",
+              "lib/db/schemas.ts",
+              "lib/db/types.ts",
+              "lib/db/content-keys*",
+              "lib/db/repositories/member-repository.ts",
+              "lib/db/repositories/content-entities-repository.ts",
+              "lib/fixture-seed/cms-admin*",
+              "lib/content-db-stack*",
+              "lib/webapp-stack*",
+              "lib/mail-stack*",
+              "lambda/mail/**",
+              "lib/sams-stack*",
+              "lib/sams-provider-env.ts",
+              "lib/social-media-stack*",
+              "lib/construct/**",
+              "bin/cdk.ts",
+              ".env.schema",
+              "env.d.ts",
+              "docs/github-actions-trust-policy*.json",
+              ".github/workflows/**",
+              "utils/seed-access*",
+              "scripts/db-seed*.ts",
+            ];
+
+            const LABEL_NAME = "critical-path";
+            const LABEL_COLOR = "B60205";
+            const LABEL_DESCRIPTION = "Touches a critical path; owner merges";
+
+            function globToRegExp(glob) {
+              let pattern = "";
+              for (let i = 0; i < glob.length; i++) {
+                const ch = glob[i];
+                if (ch === "*" && glob[i + 1] === "*") {
+                  pattern += ".*";
+                  i++;
+                  if (glob[i + 1] === "/") i++;
+                } else if (ch === "*") {
+                  pattern += "[^/]*";
+                } else if (ch === "?") {
+                  pattern += "[^/]";
+                } else if ("+.^${}()|[]\\".includes(ch)) {
+                  pattern += "\\" + ch;
+                } else {
+                  pattern += ch;
+                }
+              }
+              return new RegExp("^" + pattern + "$");
+            }
+
+            const matchers = CRITICAL_PATH_GLOBS.map(globToRegExp);
+
+            function matchesCriticalPath(filePath) {
+              return matchers.some((re) => re.test(filePath));
+            }
+
+            const pull = context.payload.pull_request;
+            if (!pull) {
+              core.info("No pull_request payload; nothing to do.");
+              return;
+            }
+
+            const isFork =
+              pull.head.repo &&
+              pull.base.repo &&
+              pull.head.repo.full_name !== pull.base.repo.full_name;
+            if (isFork) {
+              core.info(
+                "Fork PR detected; skipping critical-path labeling (token may be read-only).",
+              );
+              return;
+            }
+
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const pull_number = pull.number;
+
+            const changed = [];
+            try {
+              const files = await github.paginate(github.rest.pulls.listFiles, {
+                owner,
+                repo,
+                pull_number,
+                per_page: 100,
+              });
+              for (const file of files) {
+                const paths = [file.filename];
+                if (file.previous_filename) {
+                  paths.push(file.previous_filename);
+                }
+                if (paths.some((path) => matchesCriticalPath(path))) {
+                  changed.push(
+                    file.previous_filename
+                      ? `${file.previous_filename} -> ${file.filename}`
+                      : file.filename,
+                  );
+                }
+              }
+            } catch (error) {
+              const status = error && error.status;
+              if (status === 403 || status === 404) {
+                core.info(
+                  "Unable to list PR files (likely read-only token); skipping labeling.",
+                );
+                return;
+              }
+              core.warning(`Failed to list PR files: ${error.message || error}`);
+              return;
+            }
+
+            if (changed.length === 0) {
+              core.info("No critical-path files changed.");
+              return;
+            }
+
+            core.warning(
+              `Critical-path files changed (${changed.length}): ${changed.join(", ")}`,
+            );
+
+            try {
+              try {
+                await github.rest.issues.getLabel({
+                  owner,
+                  repo,
+                  name: LABEL_NAME,
+                });
+              } catch (error) {
+                const status = error && error.status;
+                if (status !== 404) {
+                  if (status === 403) {
+                    core.info(
+                      "Cannot read label (read-only token); skipping labeling.",
+                    );
+                    return;
+                  }
+                  throw error;
+                }
+                try {
+                  await github.rest.issues.createLabel({
+                    owner,
+                    repo,
+                    name: LABEL_NAME,
+                    color: LABEL_COLOR,
+                    description: LABEL_DESCRIPTION,
+                  });
+                } catch (createError) {
+                  // Concurrent runs may race; 422 means the label already exists.
+                  const createStatus = createError && createError.status;
+                  if (createStatus !== 422) {
+                    if (createStatus === 403) {
+                      core.info(
+                        "Cannot create label (read-only token); skipping labeling.",
+                      );
+                      return;
+                    }
+                    throw createError;
+                  }
+                }
+              }
+
+              await github.rest.issues.addLabels({
+                owner,
+                repo,
+                issue_number: pull_number,
+                labels: [LABEL_NAME],
+              });
+            } catch (error) {
+              const status = error && error.status;
+              if (status === 403) {
+                core.info(
+                  "Cannot add critical-path label (read-only token); skipping.",
+                );
+                return;
+              }
+              core.warning(`Failed to apply critical-path label: ${error.message || error}`);
+            }
