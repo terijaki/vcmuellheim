@@ -1,4 +1,4 @@
-import { resolveTeamLeagueRank } from "@utils/team-league-order";
+import { compareTeamsByLeagueLevel, resolveTeamLeagueRank } from "@utils/team-league-order";
 import type {
   AppTabelleLeagueInput,
   SamsLeagueRankingProjectionInput,
@@ -25,6 +25,21 @@ export type TabelleRankingSource = Pick<
 export type AppTabelleLeagueRecord = Omit<AppTabelleLeagueInput, "type"> & {
   type: "apptabelle";
 };
+
+/**
+ * DynamoDB list order for Tabelle leagues. Rank is zero-padded; equal ranks
+ * break ties on German-lowercased league name, then league UUID — matching
+ * `compareTeamsByLeagueLevel` (leagues have no gender).
+ */
+export function buildLeagueSortKey(league: {
+  leagueUuid: string;
+  leagueName: string;
+  leagueHierarchyLevel?: number;
+}): string {
+  const rank = padLeagueSortLevel(resolveTeamLeagueRank(league));
+  const nameKey = league.leagueName.trim().toLocaleLowerCase("de");
+  return `${rank}#${nameKey}#${league.leagueUuid}`;
+}
 
 export function buildTabelleProjection(input: {
   datasetId: string;
@@ -74,11 +89,19 @@ export function buildTabelleProjection(input: {
   }
 
   const orderedLeagues = [...leagues.values()].sort((left, right) => {
-    const levelLeft = resolveTeamLeagueRank(left);
-    const levelRight = resolveTeamLeagueRank(right);
-    if (levelLeft !== levelRight) return levelLeft - levelRight;
-    const nameCompare = left.leagueName.localeCompare(right.leagueName);
-    if (nameCompare !== 0) return nameCompare;
+    const byLeague = compareTeamsByLeagueLevel(
+      {
+        name: left.leagueName,
+        leagueName: left.leagueName,
+        leagueHierarchyLevel: left.leagueHierarchyLevel,
+      },
+      {
+        name: right.leagueName,
+        leagueName: right.leagueName,
+        leagueHierarchyLevel: right.leagueHierarchyLevel,
+      },
+    );
+    if (byLeague !== 0) return byLeague;
     return left.firstSeenOrder - right.firstSeenOrder;
   });
 
@@ -89,7 +112,8 @@ export function buildTabelleProjection(input: {
 
     records.push({
       datasetId: input.datasetId,
-      leagueSortKey: `${padLeagueSortLevel(resolveTeamLeagueRank(league))}#${league.leagueUuid}`,
+      leagueSortKey: buildLeagueSortKey(league),
+
       type: "apptabelle",
       leagueUuid: league.leagueUuid,
       leagueName: ranking.leagueName ?? league.leagueName,
