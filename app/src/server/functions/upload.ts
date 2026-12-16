@@ -4,7 +4,7 @@
 
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireAuthMiddleware } from "../../middleware";
+import { requireAuthMiddleware, sessionMiddleware } from "../../middleware";
 import {
   handleGetFileUrl,
   handleGetFileUrls,
@@ -13,12 +13,18 @@ import {
 } from "./upload.server";
 
 export const getFileUrlFn = createServerFn()
+  .middleware([sessionMiddleware])
   .validator(z.object({ s3Key: z.string() }))
-  .handler(async ({ data }) => handleGetFileUrl(data.s3Key));
+  .handler(async ({ data, context }) =>
+    handleGetFileUrl(data.s3Key, { authenticated: context.session !== null }),
+  );
 
 export const getFileUrlsFn = createServerFn()
+  .middleware([sessionMiddleware])
   .validator(z.object({ s3Keys: z.array(z.string()).optional().default([]) }))
-  .handler(async ({ data }) => handleGetFileUrls(data.s3Keys));
+  .handler(async ({ data, context }) =>
+    handleGetFileUrls(data.s3Keys, { authenticated: context.session !== null }),
+  );
 
 export const getPresignedUrlFn = createServerFn()
   .middleware([requireAuthMiddleware])

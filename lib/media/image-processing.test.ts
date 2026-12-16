@@ -2,8 +2,10 @@ import { InvokeCommand, LambdaClient } from "@aws-sdk/client-lambda";
 import { mockClient } from "aws-sdk-client-mock";
 import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test";
 import {
+  assertMediaS3KeyAccess,
   invokeImageProcessorAsync,
   isAllowedMediaS3Key,
+  isUnsafeMediaS3Key,
   shouldProcessImageKey,
 } from "./image-processing";
 
@@ -42,6 +44,46 @@ describe("isAllowedMediaS3Key", () => {
   it("rejects keys outside media folders", () => {
     expect(isAllowedMediaS3Key("uploads/members/uuid.jpg")).toBe(false);
     expect(isAllowedMediaS3Key("other/uuid.jpg")).toBe(false);
+  });
+});
+
+describe("isUnsafeMediaS3Key", () => {
+  it("rejects path traversal and absolute paths", () => {
+    expect(isUnsafeMediaS3Key("members/../secret.jpg")).toBe(true);
+    expect(isUnsafeMediaS3Key("/members/uuid.jpg")).toBe(true);
+    expect(isUnsafeMediaS3Key("members//uuid.jpg")).toBe(true);
+    expect(isUnsafeMediaS3Key("members/./uuid.jpg")).toBe(true);
+  });
+
+  it("accepts normal media keys", () => {
+    expect(isUnsafeMediaS3Key("members/uuid.jpg")).toBe(false);
+    expect(isUnsafeMediaS3Key("news/uuid-800w.jpg")).toBe(false);
+  });
+});
+
+describe("assertMediaS3KeyAccess", () => {
+  it("allows unauthenticated access to public media prefixes", () => {
+    expect(() => assertMediaS3KeyAccess("news/uuid.jpg", false)).not.toThrow();
+    expect(() => assertMediaS3KeyAccess("members/uuid.jpg", false)).not.toThrow();
+  });
+
+  it("rejects unauthenticated access to disallowed keys", () => {
+    expect(() => assertMediaS3KeyAccess("private/secret.jpg", false)).toThrow(
+      "Unauthorized: valid session required",
+    );
+    expect(() => assertMediaS3KeyAccess("uploads/members/uuid.jpg", false)).toThrow(
+      "Unauthorized: valid session required",
+    );
+  });
+
+  it("rejects traversable keys even for authenticated callers", () => {
+    expect(() => assertMediaS3KeyAccess("members/../secret.jpg", true)).toThrow(
+      "Invalid media key",
+    );
+  });
+
+  it("allows authenticated callers to resolve non-public prefixes", () => {
+    expect(() => assertMediaS3KeyAccess("private/secret.jpg", true)).not.toThrow();
   });
 });
 

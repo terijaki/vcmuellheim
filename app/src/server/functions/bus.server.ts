@@ -19,6 +19,15 @@ export async function handleListBus() {
   return { items, lastEvaluatedKey: undefined };
 }
 
+/** Public availability view — dates only, never driver/comment or other personal fields. */
+export async function handleListPublicBusAvailability() {
+  const { items } = await handleListBus();
+  return {
+    items: items.map(({ id, from, to }) => ({ id, from, to })),
+    lastEvaluatedKey: undefined as undefined,
+  };
+}
+
 export async function handleGetBusById(id: string) {
   const booking = await busRepository.getById(id);
   return booking ? parseServerData(busSchema, booking, "Failed to parse bus booking") : null;

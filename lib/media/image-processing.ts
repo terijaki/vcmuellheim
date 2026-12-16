@@ -12,6 +12,29 @@ export function isAllowedMediaS3Key(s3Key: string): boolean {
   return MEDIA_FOLDER_PREFIXES.some((prefix) => s3Key.startsWith(prefix));
 }
 
+/** Reject path traversal and empty/dot segments before trusting a key. */
+export function isUnsafeMediaS3Key(s3Key: string): boolean {
+  if (!s3Key || s3Key.startsWith("/") || s3Key.includes("\\") || s3Key.includes("\0")) {
+    return true;
+  }
+  const parts = s3Key.split("/");
+  return parts.some((part) => part === "" || part === "." || part === "..");
+}
+
+/**
+ * Unauthenticated callers may only resolve keys under public media prefixes.
+ * Authenticated callers may resolve other keys, but never traversable paths.
+ */
+export function assertMediaS3KeyAccess(s3Key: string, authenticated: boolean): void {
+  if (isUnsafeMediaS3Key(s3Key)) {
+    throw new Error("Invalid media key");
+  }
+  if (authenticated) return;
+  if (!isAllowedMediaS3Key(s3Key)) {
+    throw new Error("Unauthorized: valid session required");
+  }
+}
+
 export function shouldProcessImageKey(key: string): boolean {
   const filename = key.split("/").pop() ?? "";
 
