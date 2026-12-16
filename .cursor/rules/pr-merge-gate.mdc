@@ -5,7 +5,7 @@ alwaysApply: true
 
 # PR merge gate
 
-Full rule: `AGENTS.md` → "PR merge gate". Keep this file's critical-path list and content-only exclusion list identical to that section and to `.github/workflows/critical-path-label.yml`. A path is critical if it matches a critical glob and is not an exact exclusion path. New admin files stay critical by default.
+Full rule: `AGENTS.md` → "PR merge gate". Keep this file's critical-path list identical to that section and to `.github/workflows/critical-path-label.yml`. Admin UI under `app/src/routes/admin/` and `app/src/components/admin/` is not listed: access control and personal-data protection are enforced by server functions and APIs.
 
 ## Order
 
@@ -29,8 +29,6 @@ Full rule: `AGENTS.md` → "PR merge gate". Keep this file's critical-path list 
 - `app/src/lib/auth-*.ts`
 - `app/src/lib/root-session*`
 - `app/src/server/functions/session*`
-- `app/src/routes/admin/**`
-- `app/src/components/admin/**`
 - `app/src/routes/api/admin/**`
 - `app/src/server/functions/admin-api/**`
 - `app/src/server/api-keys*`
@@ -65,17 +63,3 @@ Full rule: `AGENTS.md` → "PR merge gate". Keep this file's critical-path list 
 - `.github/workflows/**`
 - `utils/seed-access*`
 - `scripts/db-seed*.ts`
-
-## Content-only exclusions
-
-Exact file paths only. These are not critical-path even though they match an admin glob.
-
-- `app/src/routes/admin/_layout/index.tsx` — admin dashboard nav only; no auth, secrets, or personal data
-- `app/src/routes/admin/_layout/events.tsx` — public event content CMS
-- `app/src/routes/admin/_layout/locations.tsx` — public location content CMS
-- `app/src/routes/admin/_layout/news.tsx` — public news content CMS
-- `app/src/routes/admin/_layout/sams.tsx` — SAMS team/club schedule content; no player DOB
-- `app/src/routes/admin/_layout/sponsors.tsx` — public sponsor content CMS
-- `app/src/routes/admin/_layout/teams.tsx` — public team list/content CMS
-- `app/src/components/admin/volunteer-event/ShiftsManager.tsx` — shift/role form UI; signup counts only
-- `app/src/components/admin/volunteer-event/types.ts` — volunteer event form types; no signup records
