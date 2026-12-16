@@ -24,6 +24,7 @@ export default function PictureCard({ url, fixedHeight }: { url: string; fixedHe
             width: "100%",
             height: "100%",
             objectFit: "cover",
+            objectPosition: "center",
             transition: "transform 700ms ease",
           }}
           onMouseEnter={(e) => {
