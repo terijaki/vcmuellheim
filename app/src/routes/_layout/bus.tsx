@@ -4,13 +4,13 @@ import { Club } from "@project.config";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import CardTitle from "@webapp/components/CardTitle";
 import PageWithHeading from "@webapp/components/layout/PageWithHeading";
-import { listBusFn } from "@webapp/server/functions/bus";
+import { listPublicBusAvailabilityFn } from "@webapp/server/functions/bus";
 import dayjs from "dayjs";
 import { useState } from "react";
 
 export const Route = createFileRoute("/_layout/bus")({
   loader: async () => {
-    const data = await listBusFn();
+    const data = await listPublicBusAvailabilityFn();
     const bookings = (data.items || [])?.sort(
       (a, b) => dayjs(a.from).unix() - dayjs(b.from).unix(),
     );
@@ -98,8 +98,6 @@ function RouteComponent() {
                   <Table.Thead>
                     <Table.Tr>
                       <Table.Th>Datum</Table.Th>
-                      <Table.Th>Fahrer:in</Table.Th>
-                      <Table.Th>Kommentar</Table.Th>
                     </Table.Tr>
                   </Table.Thead>
                   <Table.Tbody>
@@ -124,8 +122,6 @@ function RouteComponent() {
                               ? start.format("DD.MM.YYYY")
                               : `${start.format("DD.MM")} - ${end.format("DD.MM.YY")}`}
                           </Table.Td>
-                          <Table.Td>{booking.driver}</Table.Td>
-                          <Table.Td>{booking.comment}</Table.Td>
                         </Table.Tr>
                       );
                     })}

@@ -1,7 +1,7 @@
 import { InvokeCommand, LambdaClient } from "@aws-sdk/client-lambda";
 import { mockClient } from "aws-sdk-client-mock";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import { handleGetPresignedUrl, handleProcessMediaImage } from "./upload.server";
+import { handleGetFileUrl, handleGetPresignedUrl, handleProcessMediaImage } from "./upload.server";
 
 const lambdaMock = mockClient(LambdaClient);
 
@@ -51,6 +51,40 @@ describe("handleGetPresignedUrl", () => {
     });
 
     expect(result.key).toMatch(/^sponsors\/[0-9a-f-]+\.svg$/);
+  });
+});
+
+describe("handleGetFileUrl", () => {
+  beforeEach(() => {
+    process.env.MEDIA_CLOUDFRONT_URL = "https://media.example.com";
+  });
+
+  afterEach(() => {
+    Reflect.deleteProperty(process.env, "MEDIA_CLOUDFRONT_URL");
+  });
+
+  it("rejects disallowed keys for unauthenticated callers", async () => {
+    await expect(handleGetFileUrl("private/secret.jpg", { authenticated: false })).rejects.toThrow(
+      "Unauthorized: valid session required",
+    );
+  });
+
+  it("rejects path traversal keys", async () => {
+    await expect(
+      handleGetFileUrl("members/../private/secret.jpg", { authenticated: false }),
+    ).rejects.toThrow("Invalid media key");
+  });
+
+  it("returns a CloudFront URL for public media keys without a session", async () => {
+    await expect(handleGetFileUrl("news/photo.jpg", { authenticated: false })).resolves.toBe(
+      "https://media.example.com/news/photo.jpg",
+    );
+  });
+
+  it("allows authenticated callers to resolve non-public keys", async () => {
+    await expect(handleGetFileUrl("private/secret.jpg", { authenticated: true })).resolves.toBe(
+      "https://media.example.com/private/secret.jpg",
+    );
   });
 });
 

@@ -47,10 +47,7 @@ export const sessionMiddleware = createMiddleware().server(async ({ next }) => {
  */
 export const requireAuthMiddleware = createMiddleware().server(async ({ next }) => {
   const request = getRequest();
-  const session = await tryGetSession(request);
-  if (!session) {
-    throw new Error("Unauthorized: valid session required");
-  }
+  const session = await requireValidSession(request);
   return next({
     context: session,
   });
@@ -62,10 +59,7 @@ export const requireAuthMiddleware = createMiddleware().server(async ({ next }) 
  */
 export const requireAdminMiddleware = createMiddleware().server(async ({ next }) => {
   const request = getRequest();
-  const session = await tryGetSession(request);
-  if (!session) {
-    throw new Error("Unauthorized: valid session required");
-  }
+  const session = await requireValidSession(request);
   if (session.userRole !== "Admin") {
     throw new Error("Forbidden: Admin role required");
   }
@@ -73,6 +67,18 @@ export const requireAdminMiddleware = createMiddleware().server(async ({ next })
     context: session,
   });
 });
+
+/**
+ * Session gate shared by requireAuthMiddleware / requireAdminMiddleware.
+ * Exported so tests can assert unauthenticated rejection without RPC harness.
+ */
+export async function requireValidSession(request: Request): Promise<SessionContext> {
+  const session = await tryGetSession(request);
+  if (!session) {
+    throw new Error("Unauthorized: valid session required");
+  }
+  return session;
+}
 
 async function tryGetSession(request: Request): Promise<SessionContext | null> {
   try {
