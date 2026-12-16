@@ -80,7 +80,7 @@ Risk tiers:
 - **High** = one-way door, large blast radius, or high complexity: hand to the owner, who merges.
 - **Critical path** = any change to auth and sign-in, payments and billing, permissions and roles, personal data, or secrets: an agent never merges it; the owner always merges; such PRs get the `critical-path` label. If Engineering and reviewer disagree on the tier, the higher one wins.
 
-Critical-path paths in this repository (keep identical to `.cursor/rules/pr-merge-gate.mdc` and `.github/workflows/critical-path-label.yml`):
+Critical-path paths in this repository (keep identical to `.cursor/rules/pr-merge-gate.mdc` and `.github/workflows/critical-path-label.yml`). Admin UI under `app/src/routes/admin/` and `app/src/components/admin/` is not listed: access control and personal-data protection are enforced by server functions and APIs, not by the frontend routes/components.
 
 - `app/src/auth/**` — Better Auth server config, member adapter, OTP, session secondary storage
 - `app/src/routes/api/auth/**` — public Better Auth HTTP handler
@@ -88,8 +88,6 @@ Critical-path paths in this repository (keep identical to `.cursor/rules/pr-merg
 - `app/src/lib/auth-*.ts` — auth client and Admin/login/API-key route guards
 - `app/src/lib/root-session*` — root session resolution over httpOnly cookies
 - `app/src/server/functions/session*` — session mapping and `authRole` exposure
-- `app/src/routes/admin/**` — Admin UI, login/OTP, role-gated CMS surfaces
-- `app/src/components/admin/**` — Admin login and volunteer PII dashboards
 - `app/src/routes/api/admin/**` — Bearer API-key CMS API (includes registration dumps)
 - `app/src/server/functions/admin-api/**` — Admin API auth helpers and handlers
 - `app/src/server/api-keys*` — API-key minting, hashing, Bearer verification

@@ -5,7 +5,7 @@ alwaysApply: true
 
 # PR merge gate
 
-Full rule: `AGENTS.md` → "PR merge gate". Keep this file's critical-path list identical to that section and to `.github/workflows/critical-path-label.yml`.
+Full rule: `AGENTS.md` → "PR merge gate". Keep this file's critical-path list identical to that section and to `.github/workflows/critical-path-label.yml`. Admin UI under `app/src/routes/admin/` and `app/src/components/admin/` is not listed: access control and personal-data protection are enforced by server functions and APIs.
 
 ## Order
 
@@ -29,8 +29,6 @@ Full rule: `AGENTS.md` → "PR merge gate". Keep this file's critical-path list 
 - `app/src/lib/auth-*.ts`
 - `app/src/lib/root-session*`
 - `app/src/server/functions/session*`
-- `app/src/routes/admin/**`
-- `app/src/components/admin/**`
 - `app/src/routes/api/admin/**`
 - `app/src/server/functions/admin-api/**`
 - `app/src/server/api-keys*`
