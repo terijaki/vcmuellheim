@@ -1,3 +1,4 @@
+import { resolveTeamLeagueRank } from "@utils/team-league-order";
 import type {
   AppTabelleLeagueInput,
   SamsLeagueRankingProjectionInput,
@@ -73,8 +74,8 @@ export function buildTabelleProjection(input: {
   }
 
   const orderedLeagues = [...leagues.values()].sort((left, right) => {
-    const levelLeft = left.leagueHierarchyLevel ?? Number.POSITIVE_INFINITY;
-    const levelRight = right.leagueHierarchyLevel ?? Number.POSITIVE_INFINITY;
+    const levelLeft = resolveTeamLeagueRank(left);
+    const levelRight = resolveTeamLeagueRank(right);
     if (levelLeft !== levelRight) return levelLeft - levelRight;
     const nameCompare = left.leagueName.localeCompare(right.leagueName);
     if (nameCompare !== 0) return nameCompare;

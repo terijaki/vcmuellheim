@@ -7,6 +7,7 @@ import SharingButton from "@webapp/components/SharingButton";
 import dayjs from "dayjs";
 import { Calendar, Clock, Info, MapPin } from "lucide-react";
 import { useEventById, useTeams } from "@/app/src/hooks/dataQueries";
+import { sortTeamsByLeagueLevel } from "@utils/team-league-order";
 
 export const Route = createFileRoute("/_layout/termine/$id")({
   component: RouteComponent,
@@ -16,9 +17,11 @@ function RouteComponent() {
   const { id } = Route.useParams();
   const { data: event, isLoading, error } = useEventById(id);
   const { data: teamsData } = useTeams();
-  const teamsList =
-    (event?.teamIds && teamsData?.items.filter((team) => event.teamIds?.includes(team.id))) || [];
-
+  const teamsList = sortTeamsByLeagueLevel(
+    event?.teamIds && teamsData?.items
+      ? teamsData.items.filter((team) => event.teamIds?.includes(team.id))
+      : [],
+  );
   if (isLoading) {
     return (
       <PageWithHeading title="Veranstaltung">
