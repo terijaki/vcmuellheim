@@ -41,23 +41,23 @@ export default function ImageGallery({ images }: { images?: string[] }) {
               href={imageUrl}
               target="_blank"
               rel="noopener noreferrer"
+              p={0}
+              radius="md"
               onMouseEnter={() => setIsHovered(imageUrl)}
               onMouseLeave={() => setIsHovered(null)}
             >
-              <Card.Section>
-                <Image
-                  src={imageUrl}
-                  alt={`Foto ${index}`}
-                  style={{
-                    width: "100%",
-                    height: "100%",
-                    objectFit: "cover",
-                    borderRadius: 8,
-                    transition: "transform 0.5s ease",
-                    transform: isHovered === imageUrl ? "scale(1.03)" : undefined,
-                  }}
-                />
-              </Card.Section>
+              <Image
+                src={imageUrl}
+                alt={`Foto ${index}`}
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                  objectPosition: "center",
+                  transition: "transform 0.5s ease",
+                  transform: isHovered === imageUrl ? "scale(1.03)" : undefined,
+                }}
+              />
             </Card>
           </AspectRatio>
         );

@@ -95,7 +95,7 @@ export const ResponsiveImage = ({ source, alt, lazy = true, ...props }: Responsi
         sizes={sizes}
         alt={alt}
         loading={lazy ? "lazy" : "eager"}
-        style={{ width: "100%", height: "100%", objectFit: "cover" }}
+        style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center" }}
         {...props}
       />
     </picture>

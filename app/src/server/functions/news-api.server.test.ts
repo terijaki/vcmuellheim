@@ -68,7 +68,7 @@ describe("programmatic news writes", () => {
     expect(mockRebuild).toHaveBeenCalledTimes(1);
   });
 
-  it("publishes a draft and rebuilds the snapshot", async () => {
+  it("publishes a draft and rebuilds the snapshot with the published article", async () => {
     mockGet.mockResolvedValue(draft);
     const { handlePublishNews } = await import("./news.server");
 
@@ -78,6 +78,9 @@ describe("programmatic news writes", () => {
     expect(mockPatch).toHaveBeenCalledTimes(1);
     expect(patchedStatus).toBe("published");
     expect(mockRebuild).toHaveBeenCalledTimes(1);
+    expect(mockRebuild).toHaveBeenCalledWith(
+      expect.objectContaining({ id: articleId, status: "published" }),
+    );
   });
 
   it("does not write when the article is already published", async () => {
