@@ -8,6 +8,7 @@ import { useSamsMatches } from "@webapp/hooks/dataQueries";
 import { getCurrentTabelleFn, getCurrentTermineFn } from "@webapp/server/functions/sams";
 import { listTeamsFn } from "@webapp/server/functions/teams";
 import { buildSamsMatchesHookOptions } from "@webapp/utils/sams-ssr";
+import { selectRankingLogoUrls, warmImageUrls } from "@webapp/utils/warm-images";
 import dayjs from "dayjs";
 import { numberToGermanWord } from "@webapp/utils/numberToGermanWord";
 import type { RankingResponse } from "@/lambda/sams/types";
@@ -34,11 +35,22 @@ export const Route = createFileRoute("/_layout/tabelle")({
       cached,
     );
 
+    const rankingsByLeagueUuid = tabelle.rankingsByLeagueUuid satisfies Record<
+      string,
+      RankingResponse
+    >;
+
+    // Intent preload and client navigations run this loader in the browser —
+    // warm club logos so the table paints without waiting on image network.
+    if (typeof window !== "undefined") {
+      warmImageUrls(selectRankingLogoUrls(rankingsByLeagueUuid));
+    }
+
     return {
       leagueUuids: tabelle.leagueUuids,
       teams: teams.items,
       lastResultCap: tabelle.lastResultCap,
-      rankingsByLeagueUuid: tabelle.rankingsByLeagueUuid satisfies Record<string, RankingResponse>,
+      rankingsByLeagueUuid,
       ownedTeamUuids: tabelle.ownedTeamUuids,
       matchesQueryOptions,
     };

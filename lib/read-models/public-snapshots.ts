@@ -17,9 +17,10 @@ import {
   type PublicSnapshotSection,
 } from "@/lib/db/schemas";
 import { parseWithSchema } from "@/lib/sams/repository-utils";
+import type { News } from "@/lib/db/types";
+import { LATEST_NEWS_SNAPSHOT_COUNT, mergeKnownArticleIntoLatestNews } from "./merge-latest-news";
 
-/** Homepage keeps a few extra articles so the 3-month rule can still drop the tail. */
-export const LATEST_NEWS_SNAPSHOT_COUNT = 8;
+export { LATEST_NEWS_SNAPSHOT_COUNT } from "./merge-latest-news";
 
 const publicMemberSchema = memberSchema.omit({ privateEmail: true, authRole: true });
 
@@ -90,11 +91,18 @@ export async function rebuildUpcomingEvents(): Promise<PublicEventsPayload> {
   return payload;
 }
 
-export async function rebuildLatestNews(): Promise<PublicNewsPayload> {
+function parseKnownNewsArticle(knownArticle?: News | null): News | null | undefined {
+  if (knownArticle == null) return knownArticle;
+  const parsed = newsSchema.safeParse(knownArticle);
+  return parsed.success ? parsed.data : null;
+}
+
+export async function rebuildLatestNews(knownArticle?: News | null): Promise<PublicNewsPayload> {
   const result = await newsRepository.listPublished(LATEST_NEWS_SNAPSHOT_COUNT);
-  const items = result.items
+  const gsiItems = result.items
     .map((article) => newsSchema.safeParse(article))
     .flatMap((parsed) => (parsed.success ? [parsed.data] : []));
+  const items = mergeKnownArticleIntoLatestNews(gsiItems, parseKnownNewsArticle(knownArticle));
   const payload: PublicNewsPayload = { items };
   await putSnapshot("news", payload);
   return payload;
