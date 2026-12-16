@@ -98,6 +98,89 @@ describe("buildTabelleProjection", () => {
     expect(projection.some((league) => league.leagueUuid === "league-other")).toBe(false);
   });
 
+  it("orders Dynamo sort keys by league name when hierarchy level is missing", () => {
+    const projection = buildTabelleProjection({
+      seasonUuid: "season-26",
+      seasonName: "2026/27",
+      datasetId: "current",
+      updatedAt: "2026-09-09T12:00:00.000Z",
+      ttl: 1_800_000_000,
+      configuredSportsclubUuids: new Set(["club-vcm"]),
+      teams: [
+        {
+          uuid: "team-bezirk",
+          sportsclubUuid: "club-vcm",
+          leagueUuid: "league-bezirk",
+          leagueName: "Bezirksliga",
+          seasonUuid: "season-26",
+          seasonName: "2026/27",
+        },
+        {
+          uuid: "team-verband",
+          sportsclubUuid: "club-vcm",
+          leagueUuid: "league-verband",
+          leagueName: "Verbandsliga",
+          seasonUuid: "season-26",
+          seasonName: "2026/27",
+        },
+      ],
+      rankingsByLeagueUuid: new Map([
+        [
+          "league-bezirk",
+          {
+            leagueUuid: "league-bezirk",
+            seasonUuid: "season-26",
+            leagueName: "Bezirksliga",
+            seasonName: "2026/27",
+            teams: [
+              {
+                uuid: "team-bezirk",
+                teamName: "VC Müllheim 2",
+                rank: 1,
+                sportsclubUuid: "club-vcm",
+                points: 8,
+                wins: 4,
+                matchesPlayed: 6,
+                setWins: 12,
+                setLosses: 10,
+              },
+            ],
+          },
+        ],
+        [
+          "league-verband",
+          {
+            leagueUuid: "league-verband",
+            seasonUuid: "season-26",
+            leagueName: "Verbandsliga",
+            seasonName: "2026/27",
+            teams: [
+              {
+                uuid: "team-verband",
+                teamName: "VC Müllheim 1",
+                rank: 3,
+                sportsclubUuid: "club-vcm",
+                points: 10,
+                wins: 5,
+                matchesPlayed: 6,
+                setWins: 15,
+                setLosses: 8,
+              },
+            ],
+          },
+        ],
+      ]),
+    });
+
+    expect(projection.map((league) => league.leagueUuid)).toEqual([
+      "league-verband",
+      "league-bezirk",
+    ]);
+    expect(projection[0]?.leagueSortKey < projection[1]!.leagueSortKey).toBe(true);
+    expect(projection[0]?.leagueSortKey.startsWith("00005#")).toBe(true);
+    expect(projection[1]?.leagueSortKey.startsWith("00007#")).toBe(true);
+  });
+
   it("skips leagues that have no ranking projection yet", () => {
     const projection = buildTabelleProjection({
       seasonUuid: "season-26",

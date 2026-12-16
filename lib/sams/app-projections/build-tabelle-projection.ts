@@ -89,7 +89,7 @@ export function buildTabelleProjection(input: {
 
     records.push({
       datasetId: input.datasetId,
-      leagueSortKey: `${padLeagueSortLevel(league.leagueHierarchyLevel)}#${league.leagueUuid}`,
+      leagueSortKey: `${padLeagueSortLevel(resolveTeamLeagueRank(league))}#${league.leagueUuid}`,
       type: "apptabelle",
       leagueUuid: league.leagueUuid,
       leagueName: ranking.leagueName ?? league.leagueName,
