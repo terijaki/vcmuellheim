@@ -88,8 +88,16 @@ Critical-path paths in this repository (keep identical to `.cursor/rules/pr-merg
 - `app/src/lib/auth-*.ts` — auth client and Admin/login/API-key route guards
 - `app/src/lib/root-session*` — root session resolution over httpOnly cookies
 - `app/src/server/functions/session*` — session mapping and `authRole` exposure
-- `app/src/routes/admin/**` — Admin UI, login/OTP, role-gated CMS surfaces
-- `app/src/components/admin/**` — Admin login and volunteer PII dashboards
+- `app/src/routes/admin/_layout.tsx` — Admin layout auth guard (`adminLayoutGuard`)
+- `app/src/routes/admin/login.tsx` — Admin login page
+- `app/src/routes/admin/otp-login.tsx` — OTP sign-in completion
+- `app/src/routes/admin/_layout/api-keys.tsx` — API-key minting UI (secrets)
+- `app/src/routes/admin/_layout/members.tsx` — member CRUD, `authRole`, `privateEmail` (privilege + PII)
+- `app/src/routes/admin/_layout/bus.tsx` — bus booking UI (driver name, booking comments)
+- `app/src/routes/admin/_layout/volunteer-event.tsx` — volunteer event admin embedding signup PII
+- `app/src/routes/admin/_layout/volunteer-event_.$eventId.message.tsx` — bulk volunteer email (email, DOB filters)
+- `app/src/components/admin/LoginForm.tsx` — Admin OTP login form
+- `app/src/components/admin/volunteer-event/SignupDashboard.tsx` — volunteer signup PII dashboard
 - `app/src/routes/api/admin/**` — Bearer API-key CMS API (includes registration dumps)
 - `app/src/server/functions/admin-api/**` — Admin API auth helpers and handlers
 - `app/src/server/api-keys*` — API-key minting, hashing, Bearer verification
