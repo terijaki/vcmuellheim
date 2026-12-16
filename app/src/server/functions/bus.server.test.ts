@@ -19,7 +19,7 @@ const bookingId = "11111111-1111-4111-8111-111111111111";
 const fullBooking = {
   id: bookingId,
   type: "bus" as const,
-  driver: "Alex Example",
+  driver: "Example driver",
   comment: "Private note",
   from: "2026-06-01T08:00:00.000Z",
   to: "2026-06-01T18:00:00.000Z",
@@ -65,7 +65,7 @@ describe("handleListBus", () => {
 
     expect(result.items[0]).toMatchObject({
       id: bookingId,
-      driver: "Alex Example",
+      driver: "Example driver",
       comment: "Private note",
     });
   });
