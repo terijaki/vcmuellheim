@@ -79,7 +79,7 @@ export async function handleCreateNews(data: NewsInput) {
   const news = withTimestamps({ ...data, id, slug, type: "article" as const });
 
   await newsRepository.create(news);
-  await rebuildLatestNews();
+  await rebuildLatestNews(news);
 
   return news;
 }
@@ -142,12 +142,14 @@ export async function handleUpdateNews(id: string, updates: Partial<NewsInput>) 
 
   const news = await newsRepository.update(id, finalUpdates);
   if (!news) throw new Error("News article not found");
-  await rebuildLatestNews();
+  await rebuildLatestNews(news);
   return news;
 }
 
 export async function handleDeleteNews(id: string) {
+  const existing = await newsRepository.getById(id);
   await newsRepository.delete(id);
-  await rebuildLatestNews();
+  // Force-drop from the snapshot if the published GSI still returns the row.
+  await rebuildLatestNews(existing ? { ...existing, status: "archived" as const } : undefined);
   return { success: true as const };
 }

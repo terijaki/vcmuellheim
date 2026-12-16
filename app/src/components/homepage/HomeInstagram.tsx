@@ -8,15 +8,21 @@ import ScrollAnchor from "./ScrollAnchor";
 interface HomeInstagramProps {
   posts: BeholdPost[];
   hideHeading?: boolean;
+  /** When false (Activity-hidden tab), video elements must not preload media. */
+  tabVisible?: boolean;
 }
 
-export default function HomeInstagram({ posts, hideHeading = false }: HomeInstagramProps) {
+export default function HomeInstagram({
+  posts,
+  hideHeading = false,
+  tabVisible = true,
+}: HomeInstagramProps) {
   if (posts.length === 0) return null;
 
   const grid = (
     <SimpleGrid cols={{ base: 1, md: 2 }}>
       {posts.map((post) => (
-        <InstagramCard key={post.id} {...post} />
+        <InstagramCard key={post.id} {...post} tabVisible={tabVisible} />
       ))}
     </SimpleGrid>
   );

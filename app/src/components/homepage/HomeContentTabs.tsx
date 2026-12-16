@@ -1,10 +1,10 @@
-import { Center, Container, Skeleton, Stack, Tabs } from "@mantine/core";
+import { Box, Center, Container, Skeleton, Stack, Tabs } from "@mantine/core";
 import { Await } from "@tanstack/react-router";
 import type { BeholdPost } from "@/lambda/social/types";
 import { useHomeLiveTickerData } from "@webapp/hooks/useHomeLiveTicker";
 import { useShowLiveLink } from "@webapp/hooks/useShowLiveLink";
 import type { getHomeNewsFn } from "@webapp/server/functions/news";
-import { useState } from "react";
+import { Activity, useState } from "react";
 import HomeInstagram from "./HomeInstagram";
 import HomeLiveTicker from "./HomeLiveTicker";
 import HomeNews from "./HomeNews";
@@ -63,6 +63,7 @@ function TabsShell({ initialNews, posts }: { initialNews: HomeNewsData; posts?: 
     (activeTab === "instagram" && !showInstagram) || (activeTab === "live" && !showLive)
       ? "news"
       : activeTab;
+  const instagramVisible = resolvedTab === "instagram";
 
   return (
     <Container size="xl" w="100%" py="md" px={{ base: "lg", md: "xl" }} pos="relative">
@@ -93,18 +94,25 @@ function TabsShell({ initialNews, posts }: { initialNews: HomeNewsData; posts?: 
           <HomeNews initialNews={initialNews} hideHeading />
         </Tabs.Panel>
 
-        {showInstagram && posts && (
-          <Tabs.Panel value="instagram" pt="md">
-            <HomeInstagram posts={posts} hideHeading />
-          </Tabs.Panel>
-        )}
-
         {showLive && (
           <Tabs.Panel value="live" pt="md">
             <HomeLiveTicker matches={ourMatches} embedded />
           </Tabs.Panel>
         )}
       </Tabs>
+
+      {/*
+        Keep Instagram mounted (not in keepMounted=false Tabs.Panel) and
+        pre-render via Activity so thumbnails load while the News tab is active.
+        https://react.dev/reference/react/Activity#pre-rendering-content-thats-likely-to-become-visible
+      */}
+      {showInstagram && posts && (
+        <Activity mode={instagramVisible ? "visible" : "hidden"}>
+          <Box pt="md">
+            <HomeInstagram posts={posts} hideHeading tabVisible={instagramVisible} />
+          </Box>
+        </Activity>
+      )}
     </Container>
   );
 }
