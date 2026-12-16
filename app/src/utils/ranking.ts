@@ -1,3 +1,5 @@
+import { leagueRankFromName } from "@utils/team-league-order";
+
 export type RankingTeam = {
   leagueUuid?: string | null;
   leagueName?: string | null;
@@ -57,8 +59,8 @@ export function sortLeagueUuidsByLevels(args: {
   const { leagueUuids, leagueLevels, leagueNameByUuid, leagueOrderByUuid } = args;
 
   return [...leagueUuids].sort((a, b) => {
-    const levelA = leagueLevels[a] ?? Number.POSITIVE_INFINITY;
-    const levelB = leagueLevels[b] ?? Number.POSITIVE_INFINITY;
+    const levelA = leagueLevels[a] ?? leagueRankFromName(leagueNameByUuid.get(a));
+    const levelB = leagueLevels[b] ?? leagueRankFromName(leagueNameByUuid.get(b));
 
     if (levelA !== levelB) {
       return levelA - levelB;

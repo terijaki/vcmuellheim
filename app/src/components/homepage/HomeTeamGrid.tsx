@@ -1,4 +1,5 @@
 import { Checkbox, Divider, Flex, Grid, Group, SegmentedControl, Stack, Text } from "@mantine/core";
+import { compareTeamsByLeagueLevel } from "@utils/team-league-order";
 import { Fragment, useState } from "react";
 import type { Team } from "@/lib/db/types";
 import { TeamContext } from "../context/HomeTeamContext";
@@ -15,18 +16,15 @@ export default function HomeTeamGrid({
   const [gender, setGender] = useState<Team["gender"] | "">("");
   const [leagueParticipation, setLeagueParticipation] = useState(false);
 
-  const teamsSorted = teams.sort((a, b) => {
-    // sort by gender, league and name
+  const teamsSorted = [...teams].sort((a, b) => {
     const aMatchesLeague = !leagueParticipation || Boolean(a.league);
     const bMatchesLeague = !leagueParticipation || Boolean(b.league);
     const aMatchesGender = gender === "" || gender === a.gender;
     const bMatchesGender = gender === "" || gender === b.gender;
     const aMatch = aMatchesLeague && aMatchesGender;
     const bMatch = bMatchesLeague && bMatchesGender;
-    if (aMatch && !bMatch) return -1;
-    if (!aMatch && bMatch) return 1;
-    if (aMatch && bMatch) return a.name.localeCompare(b.name);
-    return 0;
+    if (aMatch !== bMatch) return aMatch ? -1 : 1;
+    return compareTeamsByLeagueLevel(a, b);
   });
 
   return (
