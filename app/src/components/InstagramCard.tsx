@@ -1,5 +1,5 @@
 import { Card, CardSection, Image, Stack, Text } from "@mantine/core";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { BeholdPost } from "@/lambda/social/types";
 
 /** Square media column; card height matches media (text uses line-clamp inside). */
@@ -10,7 +10,17 @@ export function captionLineClamp(hashtagCount: number): number {
   return hashtagCount > 0 ? 4 : 6;
 }
 
-export default function InstagramCard(post: BeholdPost) {
+/** Avoid downloading full video while the Instagram tab is Activity-hidden. */
+export function instagramVideoPreload(tabVisible: boolean): "auto" | "none" {
+  return tabVisible ? "auto" : "none";
+}
+
+type InstagramCardProps = BeholdPost & {
+  /** False while the homepage Instagram tab is pre-rendered but hidden. */
+  tabVisible?: boolean;
+};
+
+export default function InstagramCard({ tabVisible = true, ...post }: InstagramCardProps) {
   const [isHovered, setIsHovered] = useState(false);
   const [videoLoaded, setVideoLoaded] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -42,6 +52,16 @@ export default function InstagramCard(post: BeholdPost) {
       video.currentTime = 0;
     }
   }, [isHovered]);
+
+  // Activity hides with display:none and cleans Effects — pause so audio/video
+  // cannot keep playing while the tab is hidden but still in the DOM.
+  useLayoutEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    return () => {
+      video.pause();
+    };
+  }, []);
 
   return (
     <Card
@@ -79,7 +99,7 @@ export default function InstagramCard(post: BeholdPost) {
             onClick={handleVideoClick}
             onLoadedData={() => setVideoLoaded(true)}
             onError={() => setVideoLoaded(false)}
-            preload="auto"
+            preload={instagramVideoPreload(tabVisible)}
             style={{
               position: "absolute",
               top: 0,
