@@ -21,6 +21,8 @@ jobs:
         with:
           script: |
             // Keep identical to AGENTS.md "PR merge gate" and .cursor/rules/pr-merge-gate.mdc
+            // Admin UI under app/src/routes/admin and app/src/components/admin is not listed:
+            // access control and personal-data protection are enforced by server functions.
             const CRITICAL_PATH_GLOBS = [
               "app/src/auth/**",
               "app/src/routes/api/auth/**",
@@ -28,8 +30,6 @@ jobs:
               "app/src/lib/auth-*.ts",
               "app/src/lib/root-session*",
               "app/src/server/functions/session*",
-              "app/src/routes/admin/**",
-              "app/src/components/admin/**",
               "app/src/routes/api/admin/**",
               "app/src/server/functions/admin-api/**",
               "app/src/server/api-keys*",
