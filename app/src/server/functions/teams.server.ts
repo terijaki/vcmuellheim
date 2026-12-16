@@ -3,6 +3,7 @@
  */
 
 import { slugify } from "@utils/slugify";
+import { sortTeamsByLeagueLevel } from "@utils/team-league-order";
 import { z } from "zod";
 import { teamRepository } from "@/lib/db/repositories/team-repository";
 import { teamSchema } from "@/lib/db/schemas";
@@ -28,7 +29,9 @@ type TeamUpdateInput = z.infer<typeof teamUpdateDataSchema>;
 
 export async function handleListTeams() {
   const teams = await teamRepository.listAll();
-  const items = parseServerArray(teamSchema, teams, "Failed to parse team list");
+  const items = sortTeamsByLeagueLevel(
+    parseServerArray(teamSchema, teams, "Failed to parse team list"),
+  );
   return { items, lastEvaluatedKey: undefined };
 }
 

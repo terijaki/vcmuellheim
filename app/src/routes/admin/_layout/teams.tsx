@@ -533,8 +533,6 @@ function TeamsPage() {
     open();
   };
 
-  teams?.items.sort((a, b) => a.name.localeCompare(b.name));
-
   return (
     <Stack gap="md">
       <Group justify="space-between">

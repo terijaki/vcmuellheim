@@ -1,3 +1,4 @@
+import { sortTeamsByLeagueLevel } from "@utils/team-league-order";
 import dayjs from "dayjs";
 import { z } from "zod";
 import {
@@ -71,20 +72,23 @@ export async function readPublicSnapshot(section: PublicSnapshotSection): Promis
 
 export async function rebuildUpcomingEvents(): Promise<PublicEventsPayload> {
   const [events, teams] = await Promise.all([eventRepository.listAll(), teamRepository.listAll()]);
-  const namesById = new Map(teams.map((team) => [team.id, team.name]));
+  const teamsById = new Map(teams.map((team) => [team.id, team]));
   const now = dayjs().toISOString();
   const items = events
     .map((event) => eventSchema.safeParse(event))
     .flatMap((parsed) => (parsed.success ? [parsed.data] : []))
     .filter((event) => event.startDate >= now)
     .sort((left, right) => left.startDate.localeCompare(right.startDate))
-    .map((event) => ({
-      ...event,
-      teamNames: (event.teamIds ?? []).flatMap((id) => {
-        const name = namesById.get(id);
-        return name ? [name] : [];
-      }),
-    }));
+    .map((event) => {
+      const linkedTeams = (event.teamIds ?? []).flatMap((id) => {
+        const team = teamsById.get(id);
+        return team ? [team] : [];
+      });
+      return {
+        ...event,
+        teamNames: sortTeamsByLeagueLevel(linkedTeams).map((team) => team.name),
+      };
+    });
 
   const payload: PublicEventsPayload = { items };
   await putSnapshot("events", payload);

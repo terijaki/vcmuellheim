@@ -41,6 +41,7 @@ import {
   resolveEffectiveSamsSportsclubUuids,
   shouldResolveDefaultSamsSportsclubs,
 } from "@utils/sams";
+import { sortTeamsByLeagueLevel } from "@utils/team-league-order";
 import { getAllSamsClubs, getAllSamsTeams, getSamsRosterByTeamUuid } from "../queries";
 import { parseServerData } from "../schema-parse";
 import { buildSamsMatchesHookOptions } from "@webapp/utils/sams-ssr";
@@ -581,9 +582,10 @@ export async function handleListSamsClubs() {
 
 export async function handleListSamsTeams() {
   const result = await getAllSamsTeams();
+  const items = sortTeamsByLeagueLevel(result.items);
   return {
-    items: result.items,
-    teams: result.items,
+    items,
+    teams: items,
     lastEvaluatedKey: result.lastEvaluatedKey,
   };
 }

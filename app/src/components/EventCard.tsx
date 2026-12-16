@@ -2,6 +2,7 @@ import { Group, Stack, Text, Title } from "@mantine/core";
 import dayjs from "dayjs";
 import { CalendarDays } from "lucide-react";
 import { useState } from "react";
+import { sortTeamsByLeagueLevel } from "@utils/team-league-order";
 import type { Event } from "@/lib/db/types";
 import { useTeams } from "../hooks/dataQueries";
 import { CardLink } from "./CustomLink";
@@ -12,8 +13,9 @@ export default function EventCard(props: Event & { dark?: boolean; teamNames?: s
   const { data: teamsData } = useTeams({ enabled: !teamNames });
   const resolvedTeamNames =
     teamNames ??
-    (teamsData?.items ?? []).filter((team) => teamIds?.includes(team.id)).map((team) => team.name);
-
+    sortTeamsByLeagueLevel(
+      (teamsData?.items ?? []).filter((team) => teamIds?.includes(team.id)),
+    ).map((team) => team.name);
   let dateDisplay = dayjs(startDate).format("DD.MM.YYYY HH:mm [Uhr]");
   if (endDate) {
     const isSameDay = dayjs(startDate).isSame(dayjs(endDate), "day");
