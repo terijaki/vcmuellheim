@@ -80,7 +80,9 @@ Risk tiers:
 - **High** = one-way door, large blast radius, or high complexity: hand to the owner, who merges.
 - **Critical path** = any change to auth and sign-in, payments and billing, permissions and roles, personal data, or secrets: an agent never merges it; the owner always merges; such PRs get the `critical-path` label. If Engineering and reviewer disagree on the tier, the higher one wins.
 
-Critical-path paths in this repository (keep identical to `.cursor/rules/pr-merge-gate.mdc` and `.github/workflows/critical-path-label.yml`):
+A path is critical-path if it matches the critical list below and is not an exact path on the content-only exclusion list. New files under `app/src/routes/admin/` and `app/src/components/admin/` stay critical by default. Exclusions are exact file paths, not globs. Keep both lists identical to `.cursor/rules/pr-merge-gate.mdc` and `.github/workflows/critical-path-label.yml`.
+
+Critical-path paths:
 
 - `app/src/auth/**` — Better Auth server config, member adapter, OTP, session secondary storage
 - `app/src/routes/api/auth/**` — public Better Auth HTTP handler
@@ -88,16 +90,8 @@ Critical-path paths in this repository (keep identical to `.cursor/rules/pr-merg
 - `app/src/lib/auth-*.ts` — auth client and Admin/login/API-key route guards
 - `app/src/lib/root-session*` — root session resolution over httpOnly cookies
 - `app/src/server/functions/session*` — session mapping and `authRole` exposure
-- `app/src/routes/admin/_layout.tsx` — Admin layout auth guard (`adminLayoutGuard`)
-- `app/src/routes/admin/login.tsx` — Admin login page
-- `app/src/routes/admin/otp-login.tsx` — OTP sign-in completion
-- `app/src/routes/admin/_layout/api-keys.tsx` — API-key minting UI (secrets)
-- `app/src/routes/admin/_layout/members.tsx` — member CRUD, `authRole`, `privateEmail` (privilege + PII)
-- `app/src/routes/admin/_layout/bus.tsx` — bus booking UI (driver name, booking comments)
-- `app/src/routes/admin/_layout/volunteer-event.tsx` — volunteer event admin embedding signup PII
-- `app/src/routes/admin/_layout/volunteer-event_.$eventId.message.tsx` — bulk volunteer email (email, DOB filters)
-- `app/src/components/admin/LoginForm.tsx` — Admin OTP login form
-- `app/src/components/admin/volunteer-event/SignupDashboard.tsx` — volunteer signup PII dashboard
+- `app/src/routes/admin/**` — Admin UI, login/OTP, role-gated CMS surfaces (new admin routes included)
+- `app/src/components/admin/**` — Admin login and volunteer PII dashboards (new admin components included)
 - `app/src/routes/api/admin/**` — Bearer API-key CMS API (includes registration dumps)
 - `app/src/server/functions/admin-api/**` — Admin API auth helpers and handlers
 - `app/src/server/api-keys*` — API-key minting, hashing, Bearer verification
@@ -132,3 +126,15 @@ Critical-path paths in this repository (keep identical to `.cursor/rules/pr-merg
 - `.github/workflows/**` — deploy/destroy workflows using OIDC role ARNs and Varlock
 - `utils/seed-access*` — feature-branch seed bearer token auth
 - `scripts/db-seed*.ts` — seed scripts that can grant Admin / write content DB
+
+Content-only exclusions (exact paths; not critical even though they sit under admin globs):
+
+- `app/src/routes/admin/_layout/index.tsx` — admin dashboard nav only; no auth, secrets, or personal data
+- `app/src/routes/admin/_layout/events.tsx` — public event content CMS
+- `app/src/routes/admin/_layout/locations.tsx` — public location content CMS
+- `app/src/routes/admin/_layout/news.tsx` — public news content CMS
+- `app/src/routes/admin/_layout/sams.tsx` — SAMS team/club schedule content; no player DOB
+- `app/src/routes/admin/_layout/sponsors.tsx` — public sponsor content CMS
+- `app/src/routes/admin/_layout/teams.tsx` — public team list/content CMS
+- `app/src/components/admin/volunteer-event/ShiftsManager.tsx` — shift/role form UI; signup counts only
+- `app/src/components/admin/volunteer-event/types.ts` — volunteer event form types; no signup records

@@ -21,6 +21,8 @@ jobs:
         with:
           script: |
             // Keep identical to AGENTS.md "PR merge gate" and .cursor/rules/pr-merge-gate.mdc
+            // A path is critical if it matches CRITICAL_PATH_GLOBS and is not an exact
+            // entry in CONTENT_ONLY_EXCLUSIONS. New admin files stay critical by default.
             const CRITICAL_PATH_GLOBS = [
               "app/src/auth/**",
               "app/src/routes/api/auth/**",
@@ -28,16 +30,8 @@ jobs:
               "app/src/lib/auth-*.ts",
               "app/src/lib/root-session*",
               "app/src/server/functions/session*",
-              "app/src/routes/admin/_layout.tsx",
-              "app/src/routes/admin/login.tsx",
-              "app/src/routes/admin/otp-login.tsx",
-              "app/src/routes/admin/_layout/api-keys.tsx",
-              "app/src/routes/admin/_layout/members.tsx",
-              "app/src/routes/admin/_layout/bus.tsx",
-              "app/src/routes/admin/_layout/volunteer-event.tsx",
-              "app/src/routes/admin/_layout/volunteer-event_.$eventId.message.tsx",
-              "app/src/components/admin/LoginForm.tsx",
-              "app/src/components/admin/volunteer-event/SignupDashboard.tsx",
+              "app/src/routes/admin/**",
+              "app/src/components/admin/**",
               "app/src/routes/api/admin/**",
               "app/src/server/functions/admin-api/**",
               "app/src/server/api-keys*",
@@ -74,6 +68,19 @@ jobs:
               "scripts/db-seed*.ts",
             ];
 
+            // Exact file paths only — never globs — so a new admin file cannot fall out.
+            const CONTENT_ONLY_EXCLUSIONS = [
+              "app/src/routes/admin/_layout/index.tsx",
+              "app/src/routes/admin/_layout/events.tsx",
+              "app/src/routes/admin/_layout/locations.tsx",
+              "app/src/routes/admin/_layout/news.tsx",
+              "app/src/routes/admin/_layout/sams.tsx",
+              "app/src/routes/admin/_layout/sponsors.tsx",
+              "app/src/routes/admin/_layout/teams.tsx",
+              "app/src/components/admin/volunteer-event/ShiftsManager.tsx",
+              "app/src/components/admin/volunteer-event/types.ts",
+            ];
+
             const LABEL_NAME = "critical-path";
             const LABEL_COLOR = "B60205";
             const LABEL_DESCRIPTION = "Touches a critical path; owner merges";
@@ -100,8 +107,12 @@ jobs:
             }
 
             const matchers = CRITICAL_PATH_GLOBS.map(globToRegExp);
+            const excludedPaths = new Set(CONTENT_ONLY_EXCLUSIONS);
 
             function matchesCriticalPath(filePath) {
+              if (excludedPaths.has(filePath)) {
+                return false;
+              }
               return matchers.some((re) => re.test(filePath));
             }
 
