@@ -44,4 +44,14 @@ describe("buildTeamContactMailto", () => {
     expect(href).not.toMatch(/subject=[^&]*\+/);
     expect(href).not.toMatch(/body=[^&]*\+/);
   });
+
+  it("uses the short Freizeit experience label in the body", () => {
+    const href = buildTeamContactMailto({
+      teamName: "Hobby",
+      recipients: ["info@vcmuellheim.de"],
+      experience: "freizeit",
+    });
+    expect(href).toContain(encodeURIComponent("Erfahrung: Freizeit"));
+    expect(href).not.toContain(encodeURIComponent("Freizeit & Hobby"));
+  });
 });

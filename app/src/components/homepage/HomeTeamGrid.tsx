@@ -1,9 +1,8 @@
 import { Box, Group, Stack, Text, Title, UnstyledButton } from "@mantine/core";
 import { bandFilterOptions, groupTeamsByBand, type TeamBandFilter } from "@utils/team-bands";
-import type { TeamExperienceId } from "@utils/team-finder";
+import { useMembers } from "@webapp/hooks/dataQueries";
 import { useRef, useState } from "react";
 import type { Team } from "@/lib/db/types";
-import type { useMembers } from "../../hooks/dataQueries";
 import TeamBandRow from "./TeamBandRow";
 import TeamFinderContact from "./TeamFinderContact";
 
@@ -15,27 +14,16 @@ export default function HomeTeamGrid({
   initialMembers?: Awaited<ReturnType<typeof useMembers>>["data"];
 }) {
   const [bandFilter, setBandFilter] = useState<TeamBandFilter>("all");
-  const [contactMode, setContactMode] = useState<"banner" | "finder" | "contact">("banner");
-  const [selectedTeamId, setSelectedTeamId] = useState<string | null>(null);
-  const [experienceFromFinder, setExperienceFromFinder] = useState<TeamExperienceId | null>(null);
+  const [finderMode, setFinderMode] = useState<"banner" | "finder">("banner");
   const contactSectionRef = useRef<HTMLDivElement>(null);
+
+  const { data: membersData } = useMembers(
+    initialMembers ? { initialData: initialMembers } : undefined,
+  );
+  const members = membersData?.items ?? [];
 
   const bands = groupTeamsByBand(teams);
   const filterOptions = bandFilterOptions(bands);
-
-  const focusContact = () => {
-    requestAnimationFrame(() => {
-      contactSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-      contactSectionRef.current?.focus({ preventScroll: true });
-    });
-  };
-
-  const openContactForTeam = (teamId: string, experience?: TeamExperienceId | null) => {
-    setSelectedTeamId(teamId);
-    setExperienceFromFinder(experience ?? null);
-    setContactMode("contact");
-    focusContact();
-  };
 
   return (
     <Stack gap="lg">
@@ -80,14 +68,14 @@ export default function HomeTeamGrid({
                 justify="space-between"
                 align="flex-end"
                 pb="xs"
-                mb="xs"
-                style={{ borderBottom: "2px solid var(--mantine-color-blumine-6)" }}
+                mb="sm"
+                style={{ borderBottom: "1px solid var(--mantine-color-gray-3)" }}
               >
                 <Stack gap={2}>
                   <Title order={3} c="blumine" m={0}>
                     {band.label}
                   </Title>
-                  <Text size="sm" c="dimmed">
+                  <Text size="sm" c="dimmed" visibleFrom="sm">
                     {band.subtitle}
                   </Text>
                 </Stack>
@@ -96,13 +84,9 @@ export default function HomeTeamGrid({
                 </Text>
               </Group>
 
-              <Stack gap={0}>
+              <Stack gap="xs">
                 {band.teams.map((team) => (
-                  <TeamBandRow
-                    key={team.id}
-                    team={team}
-                    onContact={(teamId) => openContactForTeam(teamId)}
-                  />
+                  <TeamBandRow key={team.id} team={team} members={members} />
                 ))}
               </Stack>
             </Box>
@@ -112,18 +96,9 @@ export default function HomeTeamGrid({
 
       <TeamFinderContact
         teams={teams}
-        initialMembers={initialMembers}
-        selectedTeamId={selectedTeamId}
-        mode={contactMode}
-        onModeChange={(mode) => {
-          setContactMode(mode);
-          if (mode === "banner") {
-            setSelectedTeamId(null);
-            setExperienceFromFinder(null);
-          }
-        }}
-        onSelectTeam={openContactForTeam}
-        experienceFromFinder={experienceFromFinder}
+        members={members}
+        mode={finderMode}
+        onModeChange={setFinderMode}
         contactSectionRef={contactSectionRef}
       />
     </Stack>

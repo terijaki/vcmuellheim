@@ -12,7 +12,7 @@ export type FinderTeam = TeamBandable & {
 
 export const TEAM_EXPERIENCE_LABELS: Record<TeamExperienceId, string> = {
   liga: "Ich habe schon Liga gespielt",
-  freizeit: "Freizeit & Hobby",
+  freizeit: "Freizeit",
   youth: "Jugend / Einsteiger",
 };
 

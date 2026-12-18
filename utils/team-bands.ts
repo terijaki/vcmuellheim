@@ -12,9 +12,9 @@ export type TeamBandable = TeamLeagueSortable & {
 };
 
 export const TEAM_BAND_LABELS: Record<TeamBandId, string> = {
-  liga: "Ligabetrieb · Aktive",
+  liga: "Ligabetrieb",
   youth: "Jugend",
-  freizeit: "Freizeit & Hobby",
+  freizeit: "Freizeit",
 };
 
 /** Count-neutral subtitles — omit numeric claims that drift when teams change. */

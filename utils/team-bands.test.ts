@@ -40,4 +40,19 @@ describe("groupTeamsByBand", () => {
     const onlyLiga = groupTeamsByBand([{ name: "Damen 1", gender: "female", league: "Oberliga" }]);
     expect(bandFilterOptions(onlyLiga).map((o) => o.value)).toEqual(["all", "liga"]);
   });
+
+  it("uses short band labels without suffixes", () => {
+    expect(TEAM_BAND_LABELS).toEqual({
+      liga: "Ligabetrieb",
+      youth: "Jugend",
+      freizeit: "Freizeit",
+    });
+    const groups = groupTeamsByBand(teams);
+    expect(bandFilterOptions(groups).map((o) => o.label)).toEqual([
+      "Alle",
+      "Ligabetrieb",
+      "Jugend",
+      "Freizeit",
+    ]);
+  });
 });

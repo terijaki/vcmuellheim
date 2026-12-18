@@ -1,16 +1,19 @@
-import { Box, Button, Flex, Group, Image, Stack, Text } from "@mantine/core";
+import { Box, Button, Card, Flex, Group, Image, Stack, Text } from "@mantine/core";
+import { buildTeamContactMailto, resolveTeamContactEmails } from "@utils/team-contact-mailto";
 import { formatTrainingSlots } from "@utils/team-training-format";
-import { ClubLogoFallback } from "@webapp/components/ClubLogo";
 import { useFileUrl, useLocations } from "@webapp/hooks/dataQueries";
+import type { PublicMember } from "@webapp/server/functions/members";
 import type { Team } from "@/lib/db/types";
 import { ButtonLink } from "../CustomLink";
 
+const CLUB_LOGO_WHITE = "/assets/logos/logo-FFFFFF-250.png";
+
 export default function TeamBandRow({
   team,
-  onContact,
+  members,
 }: {
   team: Team;
-  onContact: (teamId: string) => void;
+  members: readonly PublicMember[];
 }) {
   const { data: locations } = useLocations();
   const pictureKey = team.pictureS3Keys?.[0];
@@ -24,43 +27,21 @@ export default function TeamBandRow({
     compact: true,
   });
 
-  return (
-    <Box
-      component="article"
-      py="sm"
-      style={{
-        borderBottom: "1px solid var(--mantine-color-gray-2)",
-      }}
-    >
-      <Flex
-        gap="md"
-        align={{ base: "flex-start", sm: "center" }}
-        direction={{ base: "column", sm: "row" }}
-        justify="space-between"
-      >
-        <Group gap="md" wrap="nowrap" style={{ flex: 1, minWidth: 0 }} align="flex-start">
-          <Box
-            w={56}
-            h={56}
-            style={{
-              flexShrink: 0,
-              borderRadius: 8,
-              overflow: "hidden",
-              background: "var(--mantine-color-aquahaze-0, #f0f7f8)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            {pictureUrl ? (
-              <Image src={pictureUrl} alt="" w={56} h={56} fit="cover" />
-            ) : (
-              <ClubLogoFallback size={28} />
-            )}
-          </Box>
+  const recipients = resolveTeamContactEmails(team, members);
+  const mailtoHref = buildTeamContactMailto({
+    teamName: team.name,
+    recipients,
+  });
 
-          <Stack gap={2} style={{ minWidth: 0, flex: 1 }}>
-            <Text fw={700} c="blumine" lh={1.3}>
+  return (
+    <Card withBorder shadow="xs" radius="md" bg="white" px={{ base: "sm", sm: "md" }} py="sm">
+      {/* Desktop: 4-column horizontal row */}
+      <Flex gap="md" align="center" justify="space-between" visibleFrom="sm">
+        <Group gap="md" wrap="nowrap" style={{ flex: 1, minWidth: 0 }} align="center">
+          <TeamThumbnail pictureUrl={pictureUrl} size={56} logoSize={34} />
+
+          <Stack gap={2} style={{ minWidth: 0, flex: "1 1 180px" }}>
+            <Text fw={600} c="blumine" lh={1.3}>
               {team.name}
             </Text>
             {metaParts.length > 0 && (
@@ -68,47 +49,118 @@ export default function TeamBandRow({
                 {metaParts.join(" · ")}
               </Text>
             )}
-            {desktopSlots.length > 0 && (
-              <Stack gap={0} visibleFrom="sm">
-                {desktopSlots.map((slot, idx) => (
-                  <Text key={`${idx}-${slot}`} size="sm">
-                    {slot}
-                  </Text>
-                ))}
-              </Stack>
-            )}
-            {mobileSlots.length > 0 && (
-              <Stack gap={0} hiddenFrom="sm">
-                {mobileSlots.map((slot, idx) => (
-                  <Text key={`${idx}-${slot}`} size="sm">
-                    {slot}
-                  </Text>
-                ))}
-              </Stack>
-            )}
           </Stack>
+
+          {desktopSlots.length > 0 && (
+            <Stack gap={0} style={{ flex: "1 1 240px", minWidth: 0 }}>
+              {desktopSlots.map((slot, idx) => (
+                <Text key={`${idx}-${slot}`} size="sm">
+                  {slot}
+                </Text>
+              ))}
+            </Stack>
+          )}
         </Group>
 
         <Group gap="xs" wrap="nowrap" style={{ flexShrink: 0 }}>
           <ButtonLink
             to="/teams/$slug"
             params={{ slug: team.slug }}
-            variant="light"
+            variant="filled"
             color="blumine"
             size="compact-sm"
           >
             Zur Mannschaft
           </ButtonLink>
           <Button
+            component="a"
+            href={mailtoHref}
             variant="outline"
-            color="turquoise"
+            color="blumine"
             size="compact-sm"
-            onClick={() => onContact(team.id)}
           >
             Kontakt
           </Button>
         </Group>
       </Flex>
+
+      {/* Mobile: thumbnail + info, then 50/50 actions */}
+      <Stack gap="sm" hiddenFrom="sm">
+        <Group gap="sm" wrap="nowrap" align="flex-start">
+          <TeamThumbnail pictureUrl={pictureUrl} size={52} logoSize={30} />
+          <Stack gap={2} style={{ minWidth: 0, flex: 1 }}>
+            <Text fw={600} c="blumine" lh={1.3}>
+              {team.name}
+            </Text>
+            {metaParts.length > 0 && (
+              <Text size="sm" c="dimmed">
+                {metaParts.join(" · ")}
+              </Text>
+            )}
+            {mobileSlots.map((slot, idx) => (
+              <Text key={`${idx}-${slot}`} size="sm">
+                {slot}
+              </Text>
+            ))}
+          </Stack>
+        </Group>
+
+        <Box style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+          <ButtonLink
+            to="/teams/$slug"
+            params={{ slug: team.slug }}
+            variant="filled"
+            color="blumine"
+            size="compact-sm"
+            fullWidth
+          >
+            Zur Mannschaft
+          </ButtonLink>
+          <Button
+            component="a"
+            href={mailtoHref}
+            variant="outline"
+            color="blumine"
+            size="compact-sm"
+            fullWidth
+          >
+            Kontakt
+          </Button>
+        </Box>
+      </Stack>
+    </Card>
+  );
+}
+
+function TeamThumbnail({
+  pictureUrl,
+  size,
+  logoSize,
+}: {
+  pictureUrl?: string | null;
+  size: number;
+  logoSize: number;
+}) {
+  return (
+    <Box
+      w={size}
+      h={size}
+      bg={pictureUrl ? undefined : "blumine"}
+      style={{
+        flexShrink: 0,
+        borderRadius: 6,
+        overflow: "hidden",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        background: pictureUrl ? "var(--mantine-color-aquahaze-0, #f0f7f8)" : undefined,
+      }}
+    >
+      {pictureUrl ? (
+        <Image src={pictureUrl} alt="" w={size} h={size} fit="cover" />
+      ) : (
+        <Image src={CLUB_LOGO_WHITE} alt="" w={logoSize} h={logoSize} fit="contain" />
+      )}
     </Box>
   );
 }

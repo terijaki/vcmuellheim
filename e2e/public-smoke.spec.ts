@@ -28,4 +28,18 @@ test.describe("public smoke", () => {
     expect(response?.ok()).toBeTruthy();
     await expect(page.getByText("Volleyballclub Müllheim e.V.")).toBeVisible();
   });
+
+  test("/teams shows grouped bands and mailto contact links", async ({ page }) => {
+    const response = await page.goto("/teams", { waitUntil: "domcontentloaded" });
+
+    expect(response?.ok()).toBeTruthy();
+    await expect(page.getByRole("heading", { name: "Mannschaften" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Ligabetrieb" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Jugend" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Freizeit" })).toBeVisible();
+
+    const kontaktMailto = page.locator('a[href^="mailto:"]').filter({ hasText: "Kontakt" }).first();
+    await expect(kontaktMailto).toBeVisible();
+    await expect(kontaktMailto).toHaveAttribute("href", /mailto:.+/);
+  });
 });

@@ -4,6 +4,7 @@ import {
   genderOptionsForExperience,
   matchingTeamsForFinder,
   nextFinderStep,
+  TEAM_EXPERIENCE_LABELS,
 } from "./team-finder";
 
 const sampleTeams = [
@@ -73,5 +74,9 @@ describe("team finder decision tree", () => {
         }
       }
     }
+  });
+
+  it("uses short Freizeit experience label", () => {
+    expect(TEAM_EXPERIENCE_LABELS.freizeit).toBe("Freizeit");
   });
 });
