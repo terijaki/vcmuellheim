@@ -7,6 +7,9 @@ import { TEAM_PHOTO_ASSETS } from "./seed-assets";
 export async function seedTeamsData(ctx: SeedContext): Promise<void> {
   console.log("\n🏐 Seeding teams...");
 
+  const locationId = (index: number) =>
+    (ctx.locationCache[index]?.id ?? ctx.locationCache[0]?.id ?? crypto.randomUUID()) as string;
+
   const teams = [
     {
       name: "Herren 1",
@@ -14,6 +17,7 @@ export async function seedTeamsData(ctx: SeedContext): Promise<void> {
       gender: "male" as const,
       ageGroup: "ab 16",
       league: "Landesliga",
+      isYouth: false,
       trainerIds: [ctx.membersCache[0]?.id, ctx.membersCache[1]?.id].filter(Boolean),
       pointOfContactIds: [ctx.membersCache[3]?.id].filter(Boolean),
       pictureS3Keys: [],
@@ -22,7 +26,7 @@ export async function seedTeamsData(ctx: SeedContext): Promise<void> {
           days: [1, 3, 5],
           startTime: "19:00",
           endTime: "21:00",
-          locationId: (ctx.locationCache[0]?.id ?? crypto.randomUUID()) as string,
+          locationId: locationId(0),
         },
       ],
     },
@@ -32,6 +36,7 @@ export async function seedTeamsData(ctx: SeedContext): Promise<void> {
       gender: "female" as const,
       ageGroup: "18",
       league: "Oberliga",
+      isYouth: false,
       trainerIds: [ctx.membersCache[1]?.id].filter(Boolean),
       pointOfContactIds: [ctx.membersCache[2]?.id].filter(Boolean),
       pictureS3Keys: [],
@@ -40,22 +45,7 @@ export async function seedTeamsData(ctx: SeedContext): Promise<void> {
           days: [2, 4, 6],
           startTime: "19:30",
           endTime: "21:30",
-          locationId: (ctx.locationCache[1]?.id ?? crypto.randomUUID()) as string,
-        },
-      ],
-    },
-    {
-      name: "Jugend",
-      description: "Jugendmannschaft U18",
-      gender: "mixed" as const,
-      ageGroup: "12-18 Jahre",
-      pointOfContactIds: [ctx.membersCache[3]?.id].filter(Boolean),
-      trainingSchedules: [
-        {
-          days: [1, 4],
-          startTime: "17:00",
-          endTime: "18:30",
-          locationId: (ctx.locationCache[2]?.id ?? crypto.randomUUID()) as string,
+          locationId: locationId(1),
         },
       ],
     },
@@ -64,13 +54,78 @@ export async function seedTeamsData(ctx: SeedContext): Promise<void> {
       description: "Zweite Damenmannschaft",
       gender: "female" as const,
       league: "Verbandsliga",
+      isYouth: false,
       trainerIds: [ctx.membersCache[5]?.id].filter(Boolean),
       trainingSchedules: [
         {
           days: [2, 5],
           startTime: "20:00",
           endTime: "22:00",
-          locationId: (ctx.locationCache[0]?.id ?? crypto.randomUUID()) as string,
+          locationId: locationId(0),
+        },
+      ],
+    },
+    {
+      name: "Jugend Mädchen",
+      description: "Jugendmannschaft Mädchen",
+      gender: "female" as const,
+      ageGroup: "U16",
+      isYouth: true,
+      pointOfContactIds: [ctx.membersCache[3]?.id].filter(Boolean),
+      trainingSchedules: [
+        {
+          days: [1, 4],
+          startTime: "17:00",
+          endTime: "18:30",
+          locationId: locationId(2),
+        },
+      ],
+    },
+    {
+      name: "Jugend Jungs",
+      description: "Jugendmannschaft Jungs",
+      gender: "male" as const,
+      ageGroup: "U16",
+      isYouth: true,
+      pointOfContactIds: [ctx.membersCache[3]?.id].filter(Boolean),
+      trainingSchedules: [
+        {
+          days: [2, 5],
+          startTime: "17:00",
+          endTime: "18:30",
+          locationId: locationId(2),
+        },
+      ],
+    },
+    {
+      name: "Blockbuster",
+      description: "Jugend gemischt – Einstieg und Spaß",
+      gender: "mixed" as const,
+      ageGroup: "10-14 Jahre",
+      isYouth: true,
+      pointOfContactIds: [ctx.membersCache[2]?.id].filter(Boolean),
+      trainingSchedules: [
+        {
+          days: [3],
+          startTime: "16:00",
+          endTime: "17:30",
+          locationId: locationId(1),
+        },
+      ],
+    },
+    {
+      name: "Hobby",
+      description: "Freizeitvolleyball ohne Ligadruck",
+      gender: "mixed" as const,
+      ageGroup: "ab 16",
+      isYouth: false,
+      pointOfContactIds: [ctx.membersCache[4]?.id].filter(Boolean),
+      trainingSchedules: [
+        {
+          days: [4],
+          startTime: "20:00",
+          endTime: "22:00",
+          locationId: locationId(0),
         },
       ],
     },
@@ -87,12 +142,12 @@ export async function seedTeamsData(ctx: SeedContext): Promise<void> {
 
   const validatedTeams = teamsWithBaseMeta.map((team) => teamSchema.parse(team));
 
-  const teamPictureCounts = [1, 1, 0, 0];
+  const teamPictureCounts = [1, 1, 0, 0, 0, 0, 0];
 
   console.log("  Uploading team pictures...");
   for (let i = 0; i < validatedTeams.length; i++) {
     validatedTeams[i].pictureS3Keys = [];
-    const teamAsset = TEAM_PHOTO_ASSETS[i];
+    const teamAsset = TEAM_PHOTO_ASSETS[i % TEAM_PHOTO_ASSETS.length];
     for (let pictureIndex = 0; pictureIndex < (teamPictureCounts[i] ?? 0); pictureIndex++) {
       try {
         const finalKey = `teams/${validatedTeams[i].id}-${pictureIndex}.jpg`;

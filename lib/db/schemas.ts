@@ -102,6 +102,8 @@ export const teamSchema = z.object({
   ageGroup: z.string().optional(),
   gender: z.enum(["male", "female", "mixed"]),
   league: z.string().optional(),
+  /** Youth / Nachwuchs team — missing values are treated as false. */
+  isYouth: z.boolean().optional(),
   trainerIds: z.array(z.string()).optional(),
   pointOfContactIds: z.array(z.string()).optional(),
   pictureS3Keys: z.array(z.string()).optional(),

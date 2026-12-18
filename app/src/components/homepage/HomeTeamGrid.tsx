@@ -1,10 +1,10 @@
-import { Checkbox, Divider, Flex, Grid, Group, SegmentedControl, Stack, Text } from "@mantine/core";
-import { compareTeamsByLeagueLevel } from "@utils/team-league-order";
-import { Fragment, useState } from "react";
+import { Box, Group, Stack, Text, Title, UnstyledButton } from "@mantine/core";
+import { bandFilterOptions, groupTeamsByBand, type TeamBandFilter } from "@utils/team-bands";
+import { useMembers } from "@webapp/hooks/dataQueries";
+import { useRef, useState } from "react";
 import type { Team } from "@/lib/db/types";
-import { TeamContext } from "../context/HomeTeamContext";
-import type { useMembers } from "../../hooks/dataQueries";
-import TeamCard from "../TeamCard";
+import TeamBandRow from "./TeamBandRow";
+import TeamFinderContact from "./TeamFinderContact";
 
 export default function HomeTeamGrid({
   teams,
@@ -13,80 +13,94 @@ export default function HomeTeamGrid({
   teams: Team[];
   initialMembers?: Awaited<ReturnType<typeof useMembers>>["data"];
 }) {
-  const [gender, setGender] = useState<Team["gender"] | "">("");
-  const [leagueParticipation, setLeagueParticipation] = useState(false);
+  const [bandFilter, setBandFilter] = useState<TeamBandFilter>("all");
+  const [finderOpen, setFinderOpen] = useState(false);
+  const contactSectionRef = useRef<HTMLDivElement>(null);
 
-  const teamsSorted = [...teams].sort((a, b) => {
-    const aMatchesLeague = !leagueParticipation || Boolean(a.league);
-    const bMatchesLeague = !leagueParticipation || Boolean(b.league);
-    const aMatchesGender = gender === "" || gender === a.gender;
-    const bMatchesGender = gender === "" || gender === b.gender;
-    const aMatch = aMatchesLeague && aMatchesGender;
-    const bMatch = bMatchesLeague && bMatchesGender;
-    if (aMatch !== bMatch) return aMatch ? -1 : 1;
-    return compareTeamsByLeagueLevel(a, b);
-  });
+  const { data: membersData } = useMembers(
+    initialMembers ? { initialData: initialMembers } : undefined,
+  );
+  const members = membersData?.items ?? [];
+
+  const bands = groupTeamsByBand(teams);
+  const filterOptions = bandFilterOptions(bands);
 
   return (
-    <TeamContext value={{ gender, leagueParticipation }}>
-      <Stack gap="md" justify="center">
-        <Group justify="center" align="center">
-          <Text size="sm" fw="bold" visibleFrom="sm">
-            Filter:
-          </Text>
-          <Flex gap="sm" wrap="wrap" justify="center" align="center">
-            <SegmentedControl
-              onChange={(value) => {
-                if (value === "" || value === "female" || value === "male" || value === "mixed") {
-                  setGender(value);
-                }
+    <Stack gap="lg">
+      <Group gap="xs" justify="center" role="group" aria-label="Mannschaften filtern">
+        {filterOptions.map((option) => {
+          const pressed = bandFilter === option.value;
+          return (
+            <UnstyledButton
+              key={option.value}
+              onClick={() => setBandFilter(option.value)}
+              aria-pressed={pressed}
+              px="md"
+              py={6}
+              style={{
+                borderRadius: 999,
+                border: pressed
+                  ? "1px solid var(--mantine-color-blumine-6)"
+                  : "1px solid var(--mantine-color-gray-3)",
+                background: pressed ? "var(--mantine-color-blumine-6)" : "white",
+                color: pressed ? "white" : "var(--mantine-color-blumine-7)",
+                fontWeight: 600,
+                fontSize: "var(--mantine-font-size-sm)",
               }}
-              value={gender}
-              data={[
-                { label: "Alle", value: "" },
-                { label: "Weiblich", value: "female" },
-                { label: "Männlich", value: "male" },
-                { label: "Gemischt", value: "mixed" },
-              ]}
-              color="blumine"
-              bg="white"
-            />
-            <Checkbox
-              label="Nur Ligabetrieb"
-              checked={leagueParticipation}
-              onChange={() => setLeagueParticipation(!leagueParticipation)}
-            />
-          </Flex>
-        </Group>
-        <Grid gap="md">
-          {teamsSorted.map((team, index, array) => {
-            const isMatchingLeagueParticipation = leagueParticipation ? Boolean(team.league) : true;
-            const isMatchingGender = gender === "" || team.gender === gender;
-            const isMatching = isMatchingLeagueParticipation && isMatchingGender;
-            const nextTeam = array[index + 1];
-            const nextIsMatchingLeagueParticipation = leagueParticipation
-              ? Boolean(nextTeam?.league)
-              : true;
-            const nextIsMatchingGender = gender === "" || nextTeam?.gender === gender;
-            const nextIsMatching = nextIsMatchingLeagueParticipation && nextIsMatchingGender;
+            >
+              {option.label}
+            </UnstyledButton>
+          );
+        })}
+      </Group>
 
-            const lastSelectedTeam = Boolean(isMatching && !nextIsMatching);
+      <Stack gap="xl">
+        {bands.map((band) => {
+          const isVisible = bandFilter === "all" || bandFilter === band.id;
+          return (
+            <Box
+              key={band.id}
+              // Keep every team link in the DOM for SEO; only hide visually when filtered.
+              hidden={!isVisible}
+              aria-hidden={!isVisible}
+            >
+              <Group
+                justify="space-between"
+                align="flex-end"
+                pb="xs"
+                mb="sm"
+                style={{ borderBottom: "1px solid var(--mantine-color-gray-3)" }}
+              >
+                <Stack gap={2}>
+                  <Title order={3} c="blumine" m={0}>
+                    {band.label}
+                  </Title>
+                  <Text size="sm" c="dimmed" visibleFrom="sm">
+                    {band.subtitle}
+                  </Text>
+                </Stack>
+                <Text size="sm" c="dimmed" fw={600}>
+                  {band.teams.length} {band.teams.length === 1 ? "Mannschaft" : "Mannschaften"}
+                </Text>
+              </Group>
 
-            return (
-              <Fragment key={team.id}>
-                <Grid.Col span={{ base: 12, sm: 12 / 2, lg: 12 / 3 }}>
-                  <TeamCard {...team} initialMembers={initialMembers} />
-                </Grid.Col>
-                {lastSelectedTeam && (
-                  <Grid.Col span={12}>
-                    <Divider size="sm" />
-                  </Grid.Col>
-                )}
-              </Fragment>
-            );
-          })}
-        </Grid>
+              <Stack gap="xs">
+                {band.teams.map((team) => (
+                  <TeamBandRow key={team.id} team={team} members={members} />
+                ))}
+              </Stack>
+            </Box>
+          );
+        })}
       </Stack>
-    </TeamContext>
+
+      <TeamFinderContact
+        teams={teams}
+        members={members}
+        finderOpen={finderOpen}
+        onOpenFinder={() => setFinderOpen(true)}
+        contactSectionRef={contactSectionRef}
+      />
+    </Stack>
   );
 }
