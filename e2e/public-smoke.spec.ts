@@ -34,12 +34,22 @@ test.describe("public smoke", () => {
 
     expect(response?.ok()).toBeTruthy();
     await expect(page.getByRole("heading", { name: "Mannschaften" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Ligabetrieb" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Jugend" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Freizeit" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Alle" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /^(Ligabetrieb|Jugend|Freizeit)$/ }).first(),
+    ).toBeVisible();
 
     const kontaktMailto = page.locator('a[href^="mailto:"]').filter({ hasText: "Kontakt" }).first();
     await expect(kontaktMailto).toBeVisible();
-    await expect(kontaktMailto).toHaveAttribute("href", /mailto:.+/);
+    await expect(kontaktMailto).toHaveAttribute("href", /^mailto:/);
+
+    // Feature-branch previews are fixture-seeded (all three bands). Production is not —
+    // empty bands are omitted and isYouth is unset until migrated in /admin/teams.
+    // Same gate as e2e/sams-smoke.spec.ts seeded projections.
+    if (process.env.SAMS_SEEDED === "true") {
+      await expect(page.getByRole("heading", { name: "Ligabetrieb" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Jugend" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Freizeit" })).toBeVisible();
+    }
   });
 });
