@@ -17,6 +17,7 @@ import {
   Select,
   SimpleGrid,
   Stack,
+  Switch,
   Table,
   Text,
   Textarea,
@@ -64,6 +65,7 @@ const defaultFormValues = {
   ageGroup: "",
   gender: undefined as TeamInput["gender"] | undefined,
   league: "",
+  isYouth: false,
   trainerIds: [] as string[],
   pointOfContactIds: [] as string[],
   pictureS3Keys: [] as string[],
@@ -476,6 +478,7 @@ function TeamsPage() {
       const cleanedData: Record<string, unknown> = {};
       for (const [key, value] of Object.entries({
         ...formFields,
+        isYouth: Boolean(formFields.isYouth),
         pictureS3Keys: currentEditingId
           ? pictureS3Keys
           : pictureS3Keys.length > 0
@@ -514,6 +517,7 @@ function TeamsPage() {
     form.setFieldValue("ageGroup", team.ageGroup || "");
     form.setFieldValue("gender", team.gender);
     form.setFieldValue("league", team.league || "");
+    form.setFieldValue("isYouth", Boolean(team.isYouth));
     form.setFieldValue("trainerIds", team.trainerIds || []);
     form.setFieldValue("pointOfContactIds", team.pointOfContactIds || []);
     form.setFieldValue("pictureS3Keys", team.pictureS3Keys || []);
@@ -639,6 +643,11 @@ function TeamsPage() {
                       />
                     )}
                   </form.Field>
+                  <Switch
+                    label="Jugendmannschaft"
+                    checked={Boolean(formData.isYouth)}
+                    onChange={(event) => form.setFieldValue("isYouth", event.currentTarget.checked)}
+                  />
                   <Select
                     label="SBVV Team"
                     placeholder="Wählen..."
