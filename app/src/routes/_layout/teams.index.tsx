@@ -4,12 +4,20 @@ import HomeTeamGrid from "@webapp/components/homepage/HomeTeamGrid";
 import PageWithHeading from "@webapp/components/layout/PageWithHeading";
 import { getHomeMembersFn } from "@webapp/server/functions/members";
 import { listTeamsFn } from "@webapp/server/functions/teams";
+import { buildRouteHead } from "@webapp/utils/seo";
 
 export const Route = createFileRoute("/_layout/teams/")({
   loader: async () => {
     const [data, members] = await Promise.all([listTeamsFn(), getHomeMembersFn()]);
     return { teams: data.items, members };
   },
+  head: () =>
+    buildRouteHead({
+      title: "Mannschaften",
+      description:
+        "Alle Volleyball-Mannschaften des VC Müllheim – Damen, Herren und Jugend mit Trainingszeiten und Kontakt.",
+      path: "/teams",
+    }),
   component: RouteComponent,
 });
 

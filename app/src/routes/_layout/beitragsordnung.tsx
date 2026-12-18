@@ -2,8 +2,15 @@ import { Anchor, Card, Text, Typography } from "@mantine/core";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import CardTitle from "@webapp/components/CardTitle";
 import PageWithHeading from "@webapp/components/layout/PageWithHeading";
+import { buildRouteHead } from "@webapp/utils/seo";
 
 export const Route = createFileRoute("/_layout/beitragsordnung")({
+  head: () =>
+    buildRouteHead({
+      title: "Beitragsordnung",
+      description: "Beitragsordnung und Mitgliedschaft beim Volleyballclub Müllheim e.V.",
+      path: "/beitragsordnung",
+    }),
   component: RouteComponent,
 });
 

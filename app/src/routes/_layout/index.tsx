@@ -19,6 +19,7 @@ import { getHomeHeimspieleFn } from "@webapp/server/functions/sams";
 import { getInstagramPostsFn } from "@webapp/server/functions/social";
 import { listPublicSponsorsFn } from "@webapp/server/functions/sponsors";
 import { listTeamsFn } from "@webapp/server/functions/teams";
+import { buildRouteHead, DEFAULT_SITE_DESCRIPTION } from "@webapp/utils/seo";
 
 /**
  * The default hero is 90vh, which hid every section fallback below the first screen.
@@ -41,6 +42,12 @@ export const Route = createFileRoute("/_layout/")({
       sponsors: listPublicSponsorsFn(),
     };
   },
+  head: () =>
+    buildRouteHead({
+      title: "Volleyballclub Müllheim e.V.",
+      description: DEFAULT_SITE_DESCRIPTION,
+      path: "/",
+    }),
   component: HomePage,
 });
 

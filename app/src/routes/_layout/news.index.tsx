@@ -8,12 +8,19 @@ import { ServerCrash } from "lucide-react";
 import { useEffect } from "react";
 import { useNews } from "@/app/src/hooks/dataQueries";
 import { getPublishedNewsFn } from "@webapp/server/functions/news";
+import { buildRouteHead } from "@webapp/utils/seo";
 
 export const Route = createFileRoute("/_layout/news/")({
   loader: async () => {
     const page = await getPublishedNewsFn({ data: { limit: 8 } });
     return { news: page.items };
   },
+  head: () =>
+    buildRouteHead({
+      title: "News",
+      description: "Aktuelle Vereinsnachrichten und Beiträge vom Volleyballclub Müllheim e.V.",
+      path: "/news",
+    }),
   component: RouteComponent,
 });
 

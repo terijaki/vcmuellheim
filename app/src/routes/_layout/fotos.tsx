@@ -3,16 +3,34 @@ import { useInViewport } from "@mantine/hooks";
 import { createFileRoute } from "@tanstack/react-router";
 import PageWithHeading from "@webapp/components/layout/PageWithHeading";
 import ResponsiveImage from "@webapp/components/ResponsiveImage";
+import { getGalleryImagesFn } from "@webapp/server/functions/news";
+import { buildRouteHead } from "@webapp/utils/seo";
 import { useEffect, useMemo } from "react";
 import { useGalleryImages } from "@/app/src/hooks/dataQueries";
 
 export const Route = createFileRoute("/_layout/fotos")({
+  loader: async () => {
+    const page = await getGalleryImagesFn({ data: { limit: 20, format: "urls" } });
+    return { initialImages: page.images, nextCursor: page.nextCursor };
+  },
+  head: () =>
+    buildRouteHead({
+      title: "Fotogalerie",
+      description: "Fotos aus Training, Spielbetrieb und Vereinsleben des VC Müllheim.",
+      path: "/fotos",
+    }),
   component: RouteComponent,
 });
 
 function RouteComponent() {
+  const { initialImages, nextCursor } = Route.useLoaderData();
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, isError } =
-    useGalleryImages({ limit: 20, format: "urls" });
+    useGalleryImages({
+      limit: 20,
+      format: "urls",
+      initialImages,
+      initialNextCursor: nextCursor,
+    });
 
   // Flatten all image URLs from all pages (already shuffled by server)
   const allImageUrls = useMemo(() => {

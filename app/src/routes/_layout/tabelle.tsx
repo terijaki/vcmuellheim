@@ -13,6 +13,7 @@ import dayjs from "dayjs";
 import { numberToGermanWord } from "@webapp/utils/numberToGermanWord";
 import type { RankingResponse } from "@/lambda/sams/types";
 import type { SamsMatchesHookOptions } from "@webapp/utils/sams-ssr";
+import { buildRouteHead } from "@webapp/utils/seo";
 
 export const Route = createFileRoute("/_layout/tabelle")({
   /**
@@ -55,6 +56,12 @@ export const Route = createFileRoute("/_layout/tabelle")({
       matchesQueryOptions,
     };
   },
+  head: () =>
+    buildRouteHead({
+      title: "Tabelle",
+      description: "Aktuelle Ligatabellen und letzte Ergebnisse der VC Müllheim Mannschaften.",
+      path: "/tabelle",
+    }),
   component: RouteComponent,
 });
 

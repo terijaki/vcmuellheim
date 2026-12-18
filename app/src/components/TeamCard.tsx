@@ -72,6 +72,8 @@ export default function TeamCard(
   return (
     <Card data-team-id={id} bg="white" p={0} style={{ opacity: fullOpacity ? 1 : 0.75 }}>
       <Accordion
+        keepMounted
+        keepMountedMode="display-none"
         value={isOpen ? id : null}
         onChange={(val) => setIsOpen(val === id)}
         styles={{

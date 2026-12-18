@@ -5,6 +5,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import CardTitle from "@webapp/components/CardTitle";
 import PageWithHeading from "@webapp/components/layout/PageWithHeading";
 import { listPublicBusAvailabilityFn } from "@webapp/server/functions/bus";
+import { buildRouteHead } from "@webapp/utils/seo";
 import dayjs from "dayjs";
 import { useState } from "react";
 
@@ -16,6 +17,12 @@ export const Route = createFileRoute("/_layout/bus")({
     );
     return { bookings };
   },
+  head: () =>
+    buildRouteHead({
+      title: "Vereinsbus",
+      description: "Verfügbarkeit und Buchung des Vereinsbusses des Volleyballclub Müllheim e.V.",
+      path: "/bus",
+    }),
   component: RouteComponent,
 });
 

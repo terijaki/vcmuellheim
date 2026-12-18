@@ -1,32 +1,65 @@
-import { Card, Center, Loader, Stack, Typography } from "@mantine/core";
+import { Card, Center, Stack, Typography } from "@mantine/core";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import ImageGallery from "@webapp/components/ImageGallery";
 import PageWithHeading from "@webapp/components/layout/PageWithHeading";
 import SharingButton from "@webapp/components/SharingButton";
-import { useFileUrls, useNewsById } from "@/app/src/hooks/dataQueries";
+import { getNewsByIdFn } from "@/app/src/server/functions/news";
+import { getFileUrlsFn } from "@/app/src/server/functions/upload";
+import { buildRouteHead } from "@webapp/utils/seo";
+import { z } from "zod";
 
 export const Route = createFileRoute("/_layout/news/$id")({
+  loader: async ({ params }) => {
+    if (!z.uuid().safeParse(params.id).success) {
+      throw notFound();
+    }
+    const article = await getNewsByIdFn({ data: { id: params.id } });
+    if (!article || article.status !== "published") {
+      throw notFound();
+    }
+    let imageUrls: string[] = [];
+    if (article.imageS3Keys && article.imageS3Keys.length > 0) {
+      try {
+        imageUrls = await getFileUrlsFn({ data: { s3Keys: article.imageS3Keys } });
+      } catch {
+        imageUrls = [];
+      }
+    }
+    return { article, imageUrls };
+  },
+  head: ({ loaderData }) => {
+    if (!loaderData?.article) {
+      return {};
+    }
+    const { article } = loaderData;
+    const description =
+      article.excerpt?.trim() ||
+      article.content
+        .replace(/<[^>]+>/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 160);
+    return buildRouteHead({
+      title: article.title,
+      description: description || `News: ${article.title}`,
+      path: `/news/${article.id}`,
+    });
+  },
   component: RouteComponent,
 });
 
 function RouteComponent() {
-  const params = Route.useParams();
-  const { data, isLoading } = useNewsById(params.id);
-  if (!isLoading && !data) throw notFound();
-
-  const { data: thumbnails } = useFileUrls(data?.imageS3Keys);
-
-  if (!data) return <Loader />;
+  const { article, imageUrls } = Route.useLoaderData();
 
   return (
-    <PageWithHeading title={data.title} date={new Date(data.createdAt)}>
+    <PageWithHeading title={article.title} date={new Date(article.createdAt)}>
       <Stack>
         <Card>
           <Stack>
             <Typography>
-              <div dangerouslySetInnerHTML={{ __html: data.content }} />
+              <div dangerouslySetInnerHTML={{ __html: article.content }} />
             </Typography>
-            <ImageGallery images={thumbnails} />
+            <ImageGallery images={imageUrls} />
           </Stack>
         </Card>
 
