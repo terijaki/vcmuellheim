@@ -2,8 +2,15 @@ import { Card, Typography } from "@mantine/core";
 import { createFileRoute } from "@tanstack/react-router";
 import CardTitle from "@webapp/components/CardTitle";
 import PageWithHeading from "@webapp/components/layout/PageWithHeading";
+import { buildRouteHead } from "@webapp/utils/seo";
 
 export const Route = createFileRoute("/_layout/satzung")({
+  head: () =>
+    buildRouteHead({
+      title: "Satzung",
+      description: "Vereinssatzung des Volleyballclub Müllheim e.V.",
+      path: "/satzung",
+    }),
   component: RouteComponent,
 });
 

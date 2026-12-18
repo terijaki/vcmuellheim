@@ -13,6 +13,8 @@ import dayjs from "dayjs";
 import { Fragment, useState } from "react";
 import { FaBullhorn as IconSubscribe } from "@webapp/components/icons";
 import type { SamsMatchesHookOptions } from "@webapp/utils/sams-ssr";
+import { leagueMatchToSportsEventJsonLd } from "@webapp/utils/match-json-ld";
+import { buildRouteHead, jsonLdScriptPayload } from "@webapp/utils/seo";
 
 export const Route = createFileRoute("/_layout/termine/")({
   loader: async () => {
@@ -36,7 +38,35 @@ export const Route = createFileRoute("/_layout/termine/")({
       }
     }
 
-    return { events, matchesQueryOptions, ownedTeamUuids, leagueNameByUuid };
+    const futureMatchesForJsonLd = (termine?.matches ?? [])
+      .filter((match) => !match.hasResult)
+      .slice(0, 5);
+
+    return {
+      events,
+      matchesQueryOptions,
+      ownedTeamUuids,
+      leagueNameByUuid,
+      futureMatchesForJsonLd,
+    };
+  },
+  head: ({ loaderData }) => {
+    const scripts =
+      loaderData?.futureMatchesForJsonLd
+        .map((match) => leagueMatchToSportsEventJsonLd(match, "/termine"))
+        .filter((event): event is NonNullable<typeof event> => event != null)
+        .map((event) => ({
+          type: "application/ld+json",
+          children: jsonLdScriptPayload(event),
+        })) ?? [];
+
+    return buildRouteHead({
+      title: "Termine",
+      description:
+        "Veranstaltungen, Ligaspiele und Kalender-Abos für den Volleyballclub Müllheim e.V.",
+      path: "/termine",
+      scripts,
+    });
   },
   component: RouteComponent,
 });

@@ -5,12 +5,19 @@ import PageWithHeading from "@webapp/components/layout/PageWithHeading";
 import MemberCard from "@webapp/components/MemberCard";
 import { listMembersFn } from "@webapp/server/functions/members";
 import { FaFilePdf as IconPdf } from "@webapp/components/icons";
+import { buildRouteHead } from "@webapp/utils/seo";
 
 export const Route = createFileRoute("/_layout/jugendschutz")({
   loader: async () => {
     const data = await listMembersFn();
     return { members: data.items };
   },
+  head: () =>
+    buildRouteHead({
+      title: "Jugendschutz",
+      description: "Informationen zum Jugendschutz beim Volleyballclub Müllheim e.V.",
+      path: "/jugendschutz",
+    }),
   component: RouteComponent,
 });
 

@@ -1,53 +1,64 @@
 import { Badge, Card, Center, Divider, Group, Stack, Text, ThemeIcon } from "@mantine/core";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import CenteredLoader from "@webapp/components/CenteredLoader";
-import EntityNotFound from "@webapp/components/EntityNotFound";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import PageWithHeading from "@webapp/components/layout/PageWithHeading";
 import SharingButton from "@webapp/components/SharingButton";
+import { getEventByIdFn } from "@/app/src/server/functions/events";
+import { listTeamsFn } from "@/app/src/server/functions/teams";
+import { buildRouteHead } from "@webapp/utils/seo";
 import dayjs from "dayjs";
 import { Calendar, Clock, Info, MapPin } from "lucide-react";
-import { useEventById, useTeams } from "@/app/src/hooks/dataQueries";
+import { z } from "zod";
+import { useTeams } from "@/app/src/hooks/dataQueries";
 import { sortTeamsByLeagueLevel } from "@utils/team-league-order";
 
 export const Route = createFileRoute("/_layout/termine/$id")({
+  loader: async ({ params }) => {
+    if (!z.uuid().safeParse(params.id).success) {
+      throw notFound();
+    }
+    const [event, teams] = await Promise.all([
+      getEventByIdFn({ data: { id: params.id } }),
+      listTeamsFn(),
+    ]);
+    if (!event) {
+      throw notFound();
+    }
+    return { event, teams: teams.items };
+  },
+  head: ({ loaderData }) => {
+    if (!loaderData?.event) {
+      return {};
+    }
+    const { event } = loaderData;
+    const description =
+      event.description?.trim().slice(0, 160) ||
+      `Veranstaltung: ${event.title} am ${dayjs(event.startDate).format("DD.MM.YYYY")}`;
+    return buildRouteHead({
+      title: event.title,
+      description,
+      path: `/termine/${event.id}`,
+    });
+  },
   component: RouteComponent,
 });
 
 function RouteComponent() {
-  const { id } = Route.useParams();
-  const { data: event, isLoading, error } = useEventById(id);
-  const { data: teamsData } = useTeams();
+  const { event, teams: loaderTeams } = Route.useLoaderData();
+  const { data: teamsData } = useTeams({
+    initialData: { items: loaderTeams, lastEvaluatedKey: undefined },
+  });
   const teamsList = sortTeamsByLeagueLevel(
-    event?.teamIds && teamsData?.items
+    event.teamIds && teamsData?.items
       ? teamsData.items.filter((team) => event.teamIds?.includes(team.id))
       : [],
   );
-  if (isLoading) {
-    return (
-      <PageWithHeading title="Veranstaltung">
-        <CenteredLoader text="Lade Veranstaltung..." />
-      </PageWithHeading>
-    );
-  }
-
-  if (error || !event) {
-    return (
-      <EntityNotFound
-        entityName="Veranstaltung"
-        title="Veranstaltung nicht gefunden"
-        description="Diese Veranstaltung existiert nicht oder wurde entfernt."
-      />
-    );
-  }
 
   const { title, startDate, endDate, description, location } = event;
 
-  // Format date display
   const startDayjs = dayjs(startDate);
   const endDayjs = endDate ? dayjs(endDate) : null;
   const isSameDay = endDayjs ? startDayjs.isSame(endDayjs, "day") : true;
 
-  // Check if event is upcoming, ongoing, or past
   const now = dayjs();
   const isUpcoming = startDayjs.isAfter(now);
   const isOngoing = endDayjs ? now.isAfter(startDayjs) && now.isBefore(endDayjs) : false;
@@ -58,7 +69,6 @@ function RouteComponent() {
       <Stack gap="lg">
         <Card withBorder p="xl" radius="md">
           <Stack gap="xl">
-            {/* Status Badge */}
             <Group align="flex-start">
               {isUpcoming && (
                 <Badge size="lg" variant="light" color="turquoise">
@@ -75,7 +85,6 @@ function RouteComponent() {
                   Vergangen
                 </Badge>
               )}
-              {/* Teams */}
               {teamsList.length > 0 &&
                 teamsList.map((team) => (
                   <Link to="/teams/$slug" params={{ slug: team.slug }} key={team.id}>
@@ -86,7 +95,6 @@ function RouteComponent() {
                 ))}
             </Group>
             <Divider />
-            {/* Date and Time */}
             <Group align="flex-start" wrap="nowrap">
               <ThemeIcon size={42} radius="md" variant="light" color="blumine">
                 <Calendar size={24} />
@@ -108,7 +116,6 @@ function RouteComponent() {
                 </Group>
               </Stack>
             </Group>
-            {/* Location */}
             {location && (
               <>
                 <Divider />
@@ -126,7 +133,6 @@ function RouteComponent() {
               </>
             )}
 
-            {/* Description */}
             {description && (
               <>
                 <Divider />

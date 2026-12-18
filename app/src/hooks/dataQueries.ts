@@ -79,13 +79,27 @@ export const useGalleryImages = ({
   limit = 20,
   format = "urls",
   shuffle,
-}: { limit?: number; format?: "urls" | "keys"; shuffle?: boolean } = {}) => {
+  initialImages,
+  initialNextCursor,
+}: {
+  limit?: number;
+  format?: "urls" | "keys";
+  shuffle?: boolean;
+  initialImages?: string[];
+  initialNextCursor?: PaginationCursor;
+} = {}) => {
   return useInfiniteQuery({
     queryKey: ["galleryImages", limit, format, shuffle],
     queryFn: ({ pageParam }) =>
       getGalleryImagesFn({ data: { limit, format, shuffle, cursor: pageParam } }),
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
     initialPageParam: undefined as PaginationCursor | undefined,
+    initialData: initialImages
+      ? {
+          pages: [{ images: initialImages, nextCursor: initialNextCursor }],
+          pageParams: [undefined],
+        }
+      : undefined,
   });
 };
 
@@ -226,11 +240,15 @@ export const useFileUrls = (s3Keys?: string[]) => {
 // SAMS
 // ============================================================================
 
-export const useSamsTeams = (options?: { enabled?: boolean }) => {
+export const useSamsTeams = (options?: {
+  enabled?: boolean;
+  initialData?: Awaited<ReturnType<typeof listSamsTeamsFn>>;
+}) => {
   return useQuery({
     queryKey: ["samsTeams"],
     queryFn: () => listSamsTeamsFn(),
     enabled: options?.enabled ?? true,
+    initialData: options?.initialData,
   });
 };
 
@@ -281,11 +299,14 @@ export const useSamsMatches = ({
   });
 };
 
-export const useLiveTicker = () => {
+export const useLiveTicker = (options?: {
+  initialData?: Awaited<ReturnType<typeof getSamsTickerFn>>;
+}) => {
   return useQuery({
     queryKey: ["samsLiveTicker"],
     queryFn: () => getSamsTickerFn(),
     refetchInterval: 10_000,
     staleTime: 9_000,
+    initialData: options?.initialData,
   });
 };

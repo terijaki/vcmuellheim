@@ -21,32 +21,34 @@ import { theme } from "../lib/theme";
 
 dayjs.locale("de");
 
-const DEFAULT_DESCRIPTION =
-  "Willkommen beim Volleyballclub Müllheim e.V. - Dein Volleyballverein für alle Altersklassen mit Damen-, Herren- und Jugendteams.";
-const DEFAULT_IMAGE = `${Club.url}/assets/logos/logo-366273-500.png`;
+import {
+  buildSportsOrganizationJsonLd,
+  DEFAULT_OG_IMAGE,
+  DEFAULT_SITE_DESCRIPTION,
+  jsonLdScriptPayload,
+} from "../utils/seo";
 
 export const Route = createRootRouteWithContext<RouterContext>()({
   beforeLoad: async (): Promise<{ session: AdminSessionUser | null }> => {
     return resolveRootSessionFn();
   },
   head: () => ({
-    title: Club.name,
     meta: [
+      { title: Club.name },
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "theme-color", content: "#366273" },
-      { name: "description", content: DEFAULT_DESCRIPTION },
+      { name: "description", content: DEFAULT_SITE_DESCRIPTION },
       { name: "robots", content: "index, follow" },
       { property: "og:type", content: "website" },
       { property: "og:title", content: Club.name },
-      { property: "og:description", content: DEFAULT_DESCRIPTION },
-      { property: "og:image", content: DEFAULT_IMAGE },
-      { property: "og:url", content: Club.url },
+      { property: "og:description", content: DEFAULT_SITE_DESCRIPTION },
       { property: "og:site_name", content: Club.name },
+      { property: "og:image", content: DEFAULT_OG_IMAGE },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: Club.name },
-      { name: "twitter:description", content: DEFAULT_DESCRIPTION },
-      { name: "twitter:image", content: DEFAULT_IMAGE },
+      { name: "twitter:description", content: DEFAULT_SITE_DESCRIPTION },
+      { name: "twitter:image", content: DEFAULT_OG_IMAGE },
     ],
     links: [
       { rel: "icon", href: "/assets/logos/logo-366273-250.png", type: "image/png" },
@@ -58,7 +60,12 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       },
       { rel: "apple-touch-icon", href: "/assets/logos/logo-366273-500.png" },
       { rel: "manifest", href: "/assets/manifest.webmanifest" },
-      { rel: "canonical", href: Club.url },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: jsonLdScriptPayload(buildSportsOrganizationJsonLd()),
+      },
     ],
   }),
   component: RootDocument,

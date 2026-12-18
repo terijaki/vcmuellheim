@@ -2,8 +2,15 @@ import { Anchor, Card, List, ListItem, Stack, Text, Typography } from "@mantine/
 import { createFileRoute } from "@tanstack/react-router";
 import CardTitle from "@webapp/components/CardTitle";
 import PageWithHeading from "@webapp/components/layout/PageWithHeading";
+import { buildRouteHead } from "@webapp/utils/seo";
 
 export const Route = createFileRoute("/_layout/datenschutz")({
+  head: () =>
+    buildRouteHead({
+      title: "Datenschutz",
+      description: "Datenschutzerklärung des Volleyballclub Müllheim e.V.",
+      path: "/datenschutz",
+    }),
   component: RouteComponent,
 });
 

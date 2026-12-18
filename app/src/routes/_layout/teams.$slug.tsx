@@ -12,10 +12,9 @@ import {
   Stack,
   Text,
 } from "@mantine/core";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import CardTitle from "@webapp/components/CardTitle";
 import CenteredLoader from "@webapp/components/CenteredLoader";
-import EntityNotFound from "@webapp/components/EntityNotFound";
 import ImageGallery from "@webapp/components/ImageGallery";
 import PageWithHeading from "@webapp/components/layout/PageWithHeading";
 import MapsLink from "@webapp/components/MapsLink";
@@ -48,6 +47,7 @@ import {
   rosterOfficialDisplayName,
   rosterOfficialSortGivenName,
 } from "@utils/sams-roster-officials";
+import { buildRouteHead } from "@webapp/utils/seo";
 
 dayjs.locale(de);
 dayjs.extend(weekday);
@@ -62,7 +62,7 @@ export const Route = createFileRoute("/_layout/teams/$slug")({
     ]);
 
     if (!team) {
-      return { team: null, members, rankings: undefined, matchesQueryOptions: undefined };
+      throw notFound();
     }
 
     const samsTeam = samsTeamsResult.teams.find((t) => t.uuid === team.sbvvTeamId);
@@ -90,29 +90,37 @@ export const Route = createFileRoute("/_layout/teams/$slug")({
 
     return { team, members, samsTeam, rankings, matchesQueryOptions };
   },
+  head: ({ loaderData, params }) => {
+    if (!loaderData?.team) {
+      return {};
+    }
+    const { team } = loaderData;
+    const description =
+      team.description
+        ?.replace(/<[^>]+>/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 160) ||
+      `Mannschaft ${team.name}${team.league ? ` – ${team.league}` : ""} beim VC Müllheim.`;
+    return buildRouteHead({
+      title: team.name,
+      description,
+      path: `/teams/${params.slug}`,
+    });
+  },
   component: RouteComponent,
 });
 
 function RouteComponent() {
   const { slug } = Route.useParams();
   const loaderData = Route.useLoaderData();
-  const { data: team, isLoading, error } = useTeamBySlug(slug, loaderData.team ?? undefined);
+  const { data: team } = useTeamBySlug(slug, loaderData.team);
 
-  if (isLoading) {
+  if (!team) {
     return (
       <PageWithHeading title="Mannschaft">
         <CenteredLoader text="Lade Mannschaftsdaten..." />
       </PageWithHeading>
-    );
-  }
-
-  if (error || !team) {
-    return (
-      <EntityNotFound
-        entityName="Mannschaft"
-        title="Mannschaft nicht gefunden"
-        description="Diese Mannschaft existiert nicht oder wurde entfernt."
-      />
     );
   }
 
@@ -197,18 +205,21 @@ function TeamMatches({
   loaderSamsTeam: ReturnType<typeof Route.useLoaderData>["samsTeam"];
   matchesQueryOptions: SamsMatchesHookOptions | undefined;
 }) {
-  const { data: matches, isLoading: isLoadingMatches } = useSamsMatches(
-    matchesQueryOptions ?? { team: loaderSamsTeam?.uuid },
-  );
+  const { data: matches, isLoading: isLoadingMatches } = useSamsMatches({
+    ...(matchesQueryOptions ?? { team: loaderSamsTeam?.uuid }),
+    initialData: matchesQueryOptions?.initialData,
+    initialDataUpdatedAt: matchesQueryOptions?.initialDataUpdatedAt,
+  });
+  const resolvedMatches = matches ?? matchesQueryOptions?.initialData;
 
   const currentMonth = dayjs().month() + 1;
   const isOffSeason = currentMonth >= 5 && currentMonth <= 9;
 
-  if (isLoadingMatches) {
+  if (isLoadingMatches && !resolvedMatches) {
     return <CenteredLoader text="Lade Spieltermine..." />;
   }
 
-  if (!isLoadingMatches && (!loaderSamsTeam || !matches)) {
+  if (!loaderSamsTeam || !resolvedMatches) {
     return (
       <Card>
         <CardTitle>Keine Spieltermine gefunden</CardTitle>
@@ -222,8 +233,8 @@ function TeamMatches({
     );
   }
 
-  const futureMatches = matches?.matches.filter((m) => !m.hasResult);
-  const pastMatches = matches?.matches.filter((m) => m.hasResult);
+  const futureMatches = resolvedMatches.matches.filter((m) => !m.hasResult);
+  const pastMatches = resolvedMatches.matches.filter((m) => m.hasResult);
 
   futureMatches?.sort((a, b) => dayjs(a.date).diff(dayjs(b.date)));
   pastMatches?.sort((a, b) => dayjs(b.date).diff(dayjs(a.date)));
@@ -237,7 +248,9 @@ function TeamMatches({
             <Matches
               type="past"
               matches={pastMatches}
-              timestamp={matches?.timestamp ? new Date(matches.timestamp) : undefined}
+              timestamp={
+                resolvedMatches.timestamp ? new Date(resolvedMatches.timestamp) : undefined
+              }
               highlightTeamUuid={loaderSamsTeam?.uuid}
               uniqueLeague
             />
@@ -251,7 +264,9 @@ function TeamMatches({
             <Matches
               type="future"
               matches={futureMatches}
-              timestamp={matches?.timestamp ? new Date(matches.timestamp) : undefined}
+              timestamp={
+                resolvedMatches.timestamp ? new Date(resolvedMatches.timestamp) : undefined
+              }
               highlightTeamUuid={loaderSamsTeam?.uuid}
             />
           </CardSection>

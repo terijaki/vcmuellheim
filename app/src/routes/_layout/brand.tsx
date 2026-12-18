@@ -14,8 +14,15 @@ import { createFileRoute } from "@tanstack/react-router";
 import CardTitle from "@webapp/components/CardTitle";
 import { StaticPictureImage } from "@webapp/components/StaticPictureImage";
 import PageWithHeading from "@webapp/components/layout/PageWithHeading";
+import { buildRouteHead } from "@webapp/utils/seo";
 
 export const Route = createFileRoute("/_layout/brand")({
+  head: () =>
+    buildRouteHead({
+      title: "Branding",
+      description: "Logos und Branding-Richtlinien des Volleyballclub Müllheim e.V.",
+      path: "/brand",
+    }),
   component: RouteComponent,
 });
 

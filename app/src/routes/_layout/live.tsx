@@ -5,22 +5,67 @@ import CenteredLoader from "@webapp/components/CenteredLoader";
 import HomeLiveTicker from "@webapp/components/homepage/HomeLiveTicker";
 import PageWithHeading from "@webapp/components/layout/PageWithHeading";
 import Matches from "@webapp/components/Matches";
-import { useSamsMatches, useSamsTeams } from "@webapp/hooks/dataQueries";
+import { useSamsMatches } from "@webapp/hooks/dataQueries";
 import { useHomeLiveTickerData } from "@webapp/hooks/useHomeLiveTicker";
+import {
+  getCurrentTermineFn,
+  getSamsTickerFn,
+  listSamsTeamsFn,
+} from "@webapp/server/functions/sams";
+import { buildSamsMatchesHookOptions } from "@webapp/utils/sams-ssr";
 import { filterTodaysUpcomingMatches } from "@webapp/utils/liveTodayPreview";
+import { buildRouteHead } from "@webapp/utils/seo";
 
 export const Route = createFileRoute("/_layout/live")({
+  loader: async () => {
+    const [tickerResult, teamsResult, termineResult] = await Promise.allSettled([
+      getSamsTickerFn(),
+      listSamsTeamsFn(),
+      getCurrentTermineFn({ data: { range: "future" } }),
+    ]);
+
+    const ticker = tickerResult.status === "fulfilled" ? tickerResult.value : undefined;
+    const samsTeams = teamsResult.status === "fulfilled" ? teamsResult.value : undefined;
+    const termine = termineResult.status === "fulfilled" ? termineResult.value : null;
+    const cached =
+      termine && termine.matches.length > 0
+        ? { matches: termine.matches, timestamp: termine.timestamp }
+        : null;
+    const matchesQueryOptions = buildSamsMatchesHookOptions({ range: "future" }, cached);
+
+    return { ticker, samsTeams, matchesQueryOptions };
+  },
+  head: () =>
+    buildRouteHead({
+      title: "Live",
+      description:
+        "Live-Ergebnisse und heutige Spielstände der VC Müllheim Mannschaften im Hallenvolleyball.",
+      path: "/live",
+    }),
   component: LivePage,
 });
 
 function LivePage() {
-  const { ourMatches, hasMatchesToday, hasOpenMatches, isPending } = useHomeLiveTickerData();
-  const { data: samsTeamsData } = useSamsTeams();
-  const { data: matchesData } = useSamsMatches({ range: "future" });
+  const { ticker, samsTeams, matchesQueryOptions } = Route.useLoaderData();
+  const {
+    ourMatches,
+    hasMatchesToday,
+    hasOpenMatches,
+    isPending,
+    samsTeams: samsTeamsData,
+  } = useHomeLiveTickerData({
+    initialTicker: ticker,
+    initialSamsTeams: samsTeams,
+  });
+  const { data: matchesData } = useSamsMatches({
+    ...(matchesQueryOptions ?? { range: "future" }),
+    initialData: matchesQueryOptions?.initialData,
+    initialDataUpdatedAt: matchesQueryOptions?.initialDataUpdatedAt,
+  });
 
   const liveMatchUuids = new Set(ourMatches.map((match) => match.matchUuid));
   const upcomingToday = filterTodaysUpcomingMatches(matchesData?.matches ?? [], liveMatchUuids);
-  const ownedTeamUuids = [...getOwnedSamsTeamUuids(samsTeamsData?.teams ?? [])];
+  const ownedTeamUuids = [...getOwnedSamsTeamUuids(samsTeamsData?.teams ?? samsTeams?.teams ?? [])];
   const hasUpcomingToday = upcomingToday.length > 0;
 
   const subtitle = isPending
