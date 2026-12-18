@@ -21,7 +21,12 @@ import { theme } from "../lib/theme";
 
 dayjs.locale("de");
 
-import { buildSportsOrganizationJsonLd, DEFAULT_OG_IMAGE, jsonLdScriptPayload } from "../utils/seo";
+import {
+  buildSportsOrganizationJsonLd,
+  DEFAULT_OG_IMAGE,
+  DEFAULT_SITE_DESCRIPTION,
+  jsonLdScriptPayload,
+} from "../utils/seo";
 
 export const Route = createRootRouteWithContext<RouterContext>()({
   beforeLoad: async (): Promise<{ session: AdminSessionUser | null }> => {
@@ -33,11 +38,16 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "theme-color", content: "#366273" },
+      { name: "description", content: DEFAULT_SITE_DESCRIPTION },
       { name: "robots", content: "index, follow" },
       { property: "og:type", content: "website" },
+      { property: "og:title", content: Club.name },
+      { property: "og:description", content: DEFAULT_SITE_DESCRIPTION },
       { property: "og:site_name", content: Club.name },
       { property: "og:image", content: DEFAULT_OG_IMAGE },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: Club.name },
+      { name: "twitter:description", content: DEFAULT_SITE_DESCRIPTION },
       { name: "twitter:image", content: DEFAULT_OG_IMAGE },
     ],
     links: [
