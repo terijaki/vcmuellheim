@@ -6,7 +6,7 @@ import type { PublicMember } from "@webapp/server/functions/members";
 import type { Team } from "@/lib/db/types";
 import { ButtonLink } from "../CustomLink";
 
-const CLUB_LOGO_WHITE = "/assets/logos/logo-FFFFFF-250.png";
+const CLUB_LOGO_FALLBACK = "/assets/logos/logo-366273-250.png";
 
 export default function TeamBandRow({
   team,
@@ -38,7 +38,7 @@ export default function TeamBandRow({
       {/* Desktop: 4-column horizontal row */}
       <Flex gap="md" align="center" justify="space-between" visibleFrom="sm">
         <Group gap="md" wrap="nowrap" style={{ flex: 1, minWidth: 0 }} align="center">
-          <TeamThumbnail pictureUrl={pictureUrl} size={56} logoSize={34} />
+          <TeamThumbnail pictureUrl={pictureUrl} size={56} />
 
           <Stack gap={2} style={{ minWidth: 0, flex: "1 1 180px" }}>
             <Text fw={600} c="blumine" lh={1.3}>
@@ -87,7 +87,7 @@ export default function TeamBandRow({
       {/* Mobile: thumbnail + info, then 50/50 actions */}
       <Stack gap="sm" hiddenFrom="sm">
         <Group gap="sm" wrap="nowrap" align="flex-start">
-          <TeamThumbnail pictureUrl={pictureUrl} size={52} logoSize={30} />
+          <TeamThumbnail pictureUrl={pictureUrl} size={52} />
           <Stack gap={2} style={{ minWidth: 0, flex: 1 }}>
             <Text fw={600} c="blumine" lh={1.3}>
               {team.name}
@@ -132,20 +132,11 @@ export default function TeamBandRow({
   );
 }
 
-function TeamThumbnail({
-  pictureUrl,
-  size,
-  logoSize,
-}: {
-  pictureUrl?: string | null;
-  size: number;
-  logoSize: number;
-}) {
+function TeamThumbnail({ pictureUrl, size }: { pictureUrl?: string | null; size: number }) {
   return (
     <Box
       w={size}
       h={size}
-      bg={pictureUrl ? undefined : "blumine"}
       style={{
         flexShrink: 0,
         borderRadius: 6,
@@ -157,9 +148,9 @@ function TeamThumbnail({
       }}
     >
       {pictureUrl ? (
-        <Image src={pictureUrl} alt="" w={size} h={size} fit="cover" />
+        <Image src={pictureUrl} alt="" w="100%" h="100%" fit="cover" />
       ) : (
-        <Image src={CLUB_LOGO_WHITE} alt="" w={logoSize} h={logoSize} fit="contain" />
+        <Image src={CLUB_LOGO_FALLBACK} alt="" w="100%" h="100%" fit="cover" />
       )}
     </Box>
   );

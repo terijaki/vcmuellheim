@@ -1,4 +1,4 @@
-import { Box, Button, Card, Group, Stack, Text, Title } from "@mantine/core";
+import { Box, Button, Card, Flex, Group, Stack, Text, Title } from "@mantine/core";
 import { buildTeamContactMailto, resolveTeamContactEmails } from "@utils/team-contact-mailto";
 import {
   experienceGenderLabels,
@@ -63,7 +63,12 @@ export default function TeamFinderContact({
     >
       {mode === "banner" && (
         <Card withBorder shadow="xs" radius="md" bg="white" p={{ base: "md", sm: "lg" }}>
-          <Group justify="space-between" wrap="wrap" gap="md" align="center">
+          <Flex
+            direction={{ base: "column", sm: "row" }}
+            align={{ base: "stretch", sm: "center" }}
+            justify="space-between"
+            gap="md"
+          >
             <Stack gap={4} style={{ flex: 1, minWidth: 0 }}>
               <Text fw={700} c="blumine">
                 Unsicher, welches Team passt?
@@ -72,18 +77,23 @@ export default function TeamFinderContact({
                 In zwei Schritten das passende Angebot finden und direkt kontaktieren.
               </Text>
             </Stack>
-            <Button variant="filled" color="blumine" onClick={openFinder}>
+            <Button
+              variant="filled"
+              color="blumine"
+              onClick={openFinder}
+              w={{ base: "100%", sm: "auto" }}
+            >
               Team finden & Kontakt ›
             </Button>
-          </Group>
+          </Flex>
         </Card>
       )}
 
       {mode === "finder" && (
         <Card withBorder shadow="xs" radius="md" bg="white" p={{ base: "md", sm: "lg" }}>
           <Stack gap="md">
-            <Group justify="space-between" align="flex-start">
-              <Stack gap={4}>
+            <Group justify="space-between" align="flex-start" wrap="nowrap">
+              <Stack gap={4} style={{ minWidth: 0, flex: 1 }}>
                 <Title order={3} c="blumine">
                   Team-Finder
                 </Title>
@@ -91,7 +101,13 @@ export default function TeamFinderContact({
                   Antworten basieren auf den aktuell eingetragenen Mannschaften.
                 </Text>
               </Stack>
-              <Button variant="subtle" color="blumine" size="compact-sm" onClick={goToBanner}>
+              <Button
+                variant="subtle"
+                color="blumine"
+                size="compact-sm"
+                onClick={goToBanner}
+                style={{ flexShrink: 0 }}
+              >
                 Schließen
               </Button>
             </Group>
