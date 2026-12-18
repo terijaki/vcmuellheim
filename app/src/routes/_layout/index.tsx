@@ -19,6 +19,7 @@ import { getHomeHeimspieleFn } from "@webapp/server/functions/sams";
 import { getInstagramPostsFn } from "@webapp/server/functions/social";
 import { listPublicSponsorsFn } from "@webapp/server/functions/sponsors";
 import { listTeamsFn } from "@webapp/server/functions/teams";
+import { berlinCalendarToday } from "@webapp/utils/berlinCalendarDay";
 
 /**
  * The default hero is 90vh, which hid every section fallback below the first screen.
@@ -34,6 +35,8 @@ export const Route = createFileRoute("/_layout/")({
     const introBackgroundImageId = await getHomeIntroBackgroundImageFn();
     return {
       introBackgroundImageId,
+      /** Europe/Berlin calendar day — shared by SSR HTML and client hydration. */
+      membersShuffleSeed: berlinCalendarToday(),
       instagramPosts: getInstagramPostsFn(),
       news: getHomeNewsFn(),
       heimspiele: Promise.all([getUpcomingEventsFn(), getHomeHeimspieleFn()]),
@@ -75,8 +78,10 @@ function HomePage() {
       <Await promise={data.sponsors} fallback={<HomeSectionFallback title="Sponsoren" />}>
         {(sponsors) => <HomeSponsors initialSponsors={sponsors} />}
       </Await>
-      <Await promise={data.teams} fallback={<HomeSectionFallback title="Verein" />}>
-        {([, members]) => <HomeMembers initialMembers={members} />}
+      <Await promise={data.teams} fallback={<HomeSectionFallback title="Funktionäre" />}>
+        {([, members]) => (
+          <HomeMembers initialMembers={members} shuffleSeed={data.membersShuffleSeed} />
+        )}
       </Await>
       <HomeFotos />
       <Await promise={data.teams} fallback={<HomeSectionFallback title="Kontakt" />}>

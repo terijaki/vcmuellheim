@@ -61,6 +61,53 @@ html {
   color: var(--mantine-color-blumine-filled);
 }
 
+/* ------ Homepage Funktionäre tabs: compact, wrap-friendly on narrow phones ------ */
+.home-funktionaere-tabs-list {
+  justify-content: center;
+  flex-wrap: wrap;
+  width: 100%;
+  max-width: 100%;
+  border-bottom: none;
+  gap: 4px;
+}
+
+@media (min-width: 48em) {
+  .home-funktionaere-tabs-list {
+    gap: 8px;
+  }
+}
+
+.home-funktionaere-tabs-list::before {
+  display: none;
+}
+
+.home-funktionaere-tabs-tab {
+  color: var(--mantine-color-blumine-filled);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 9px;
+  border-bottom-width: 2px;
+  border-color: transparent;
+  white-space: nowrap;
+}
+
+@media (min-width: 48em) {
+  .home-funktionaere-tabs-tab {
+    font-size: 14px;
+    padding: 6px 14px;
+  }
+}
+
+.home-funktionaere-tabs-tab:hover {
+  background-color: transparent;
+  border-color: transparent;
+}
+
+.home-funktionaere-tabs-tab[data-active] {
+  border-color: color-mix(in srgb, var(--mantine-color-blumine-filled) 30%, transparent);
+  color: var(--mantine-color-blumine-filled);
+}
+
 /* ------ Selection ------ */
 ::selection {
   color: #ffffff;
