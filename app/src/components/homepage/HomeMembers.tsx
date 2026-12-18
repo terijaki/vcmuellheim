@@ -88,20 +88,18 @@ export default function HomeMembers({
           classNames={tabClassNames}
           keepMounted={false}
         >
-          <Center>
-            <Tabs.List>
-              {tabs.map((tab) => (
-                <Tabs.Tab key={tab.id} value={tab.id}>
-                  <Text span inherit display={{ base: "none", xs: "inline" }}>
-                    {tab.label} {tab.members.length}
-                  </Text>
-                  <Text span inherit display={{ base: "inline", xs: "none" }}>
-                    {tab.shortLabel} {tab.members.length}
-                  </Text>
-                </Tabs.Tab>
-              ))}
-            </Tabs.List>
-          </Center>
+          <Tabs.List>
+            {tabs.map((tab) => (
+              <Tabs.Tab key={tab.id} value={tab.id}>
+                <Text span inherit display={{ base: "none", xs: "inline" }}>
+                  {tab.label} {tab.members.length}
+                </Text>
+                <Text span inherit display={{ base: "inline", xs: "none" }}>
+                  {tab.shortLabel} {tab.members.length}
+                </Text>
+              </Tabs.Tab>
+            ))}
+          </Tabs.List>
 
           {tabs.map((tab) => (
             <Tabs.Panel key={tab.id} value={tab.id} pt="md">
