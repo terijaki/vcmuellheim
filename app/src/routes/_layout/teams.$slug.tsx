@@ -205,18 +205,21 @@ function TeamMatches({
   loaderSamsTeam: ReturnType<typeof Route.useLoaderData>["samsTeam"];
   matchesQueryOptions: SamsMatchesHookOptions | undefined;
 }) {
-  const { data: matches, isLoading: isLoadingMatches } = useSamsMatches(
-    matchesQueryOptions ?? { team: loaderSamsTeam?.uuid },
-  );
+  const { data: matches, isLoading: isLoadingMatches } = useSamsMatches({
+    ...(matchesQueryOptions ?? { team: loaderSamsTeam?.uuid }),
+    initialData: matchesQueryOptions?.initialData,
+    initialDataUpdatedAt: matchesQueryOptions?.initialDataUpdatedAt,
+  });
+  const resolvedMatches = matches ?? matchesQueryOptions?.initialData;
 
   const currentMonth = dayjs().month() + 1;
   const isOffSeason = currentMonth >= 5 && currentMonth <= 9;
 
-  if (isLoadingMatches) {
+  if (isLoadingMatches && !resolvedMatches) {
     return <CenteredLoader text="Lade Spieltermine..." />;
   }
 
-  if (!isLoadingMatches && (!loaderSamsTeam || !matches)) {
+  if (!loaderSamsTeam || !resolvedMatches) {
     return (
       <Card>
         <CardTitle>Keine Spieltermine gefunden</CardTitle>
@@ -230,8 +233,8 @@ function TeamMatches({
     );
   }
 
-  const futureMatches = matches?.matches.filter((m) => !m.hasResult);
-  const pastMatches = matches?.matches.filter((m) => m.hasResult);
+  const futureMatches = resolvedMatches.matches.filter((m) => !m.hasResult);
+  const pastMatches = resolvedMatches.matches.filter((m) => m.hasResult);
 
   futureMatches?.sort((a, b) => dayjs(a.date).diff(dayjs(b.date)));
   pastMatches?.sort((a, b) => dayjs(b.date).diff(dayjs(a.date)));
@@ -245,7 +248,9 @@ function TeamMatches({
             <Matches
               type="past"
               matches={pastMatches}
-              timestamp={matches?.timestamp ? new Date(matches.timestamp) : undefined}
+              timestamp={
+                resolvedMatches.timestamp ? new Date(resolvedMatches.timestamp) : undefined
+              }
               highlightTeamUuid={loaderSamsTeam?.uuid}
               uniqueLeague
             />
@@ -259,7 +264,9 @@ function TeamMatches({
             <Matches
               type="future"
               matches={futureMatches}
-              timestamp={matches?.timestamp ? new Date(matches.timestamp) : undefined}
+              timestamp={
+                resolvedMatches.timestamp ? new Date(resolvedMatches.timestamp) : undefined
+              }
               highlightTeamUuid={loaderSamsTeam?.uuid}
             />
           </CardSection>

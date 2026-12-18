@@ -47,7 +47,13 @@ export const Route = createFileRoute("/_layout/live")({
 
 function LivePage() {
   const { ticker, samsTeams, matchesQueryOptions } = Route.useLoaderData();
-  const { ourMatches, hasMatchesToday, hasOpenMatches, isPending } = useHomeLiveTickerData({
+  const {
+    ourMatches,
+    hasMatchesToday,
+    hasOpenMatches,
+    isPending,
+    samsTeams: samsTeamsData,
+  } = useHomeLiveTickerData({
     initialTicker: ticker,
     initialSamsTeams: samsTeams,
   });
@@ -59,7 +65,7 @@ function LivePage() {
 
   const liveMatchUuids = new Set(ourMatches.map((match) => match.matchUuid));
   const upcomingToday = filterTodaysUpcomingMatches(matchesData?.matches ?? [], liveMatchUuids);
-  const ownedTeamUuids = [...getOwnedSamsTeamUuids(samsTeams?.teams ?? [])];
+  const ownedTeamUuids = [...getOwnedSamsTeamUuids(samsTeamsData?.teams ?? samsTeams?.teams ?? [])];
   const hasUpcomingToday = upcomingToday.length > 0;
 
   const subtitle = isPending

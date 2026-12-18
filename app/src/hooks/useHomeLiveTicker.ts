@@ -30,5 +30,6 @@ export function useHomeLiveTickerData(options?: {
     hasMatchesToday,
     hasOpenMatches,
     isPending: isTickerPending || isTeamsPending,
+    samsTeams: samsTeamsData,
   };
 }

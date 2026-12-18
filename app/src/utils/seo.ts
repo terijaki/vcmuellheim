@@ -51,6 +51,8 @@ export function buildRouteHead({
       { property: "og:description", content: description },
       { property: "og:url", content: url },
       { property: "og:image", content: DEFAULT_OG_IMAGE },
+      { name: "twitter:title", content: fullTitle },
+      { name: "twitter:description", content: description },
     ],
     links: [{ rel: "canonical", href: url }],
     scripts,

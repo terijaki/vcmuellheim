@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
+  buildRouteHead,
   buildSportsOrganizationJsonLd,
   canonicalUrl,
   escapeJsonLd,
@@ -12,6 +13,27 @@ describe("canonicalUrl", () => {
     expect(canonicalUrl("/", "https://example.com")).toBe("https://example.com");
     expect(canonicalUrl("/news/", "https://example.com")).toBe("https://example.com/news");
     expect(canonicalUrl("teams/foo", "https://example.com/")).toBe("https://example.com/teams/foo");
+  });
+});
+
+describe("buildRouteHead", () => {
+  it("sets matching twitter and og tags for a route", () => {
+    const head = buildRouteHead({
+      title: "Beispiel",
+      description: "Beispiel Beschreibung",
+      path: "/beispiel",
+    });
+    const meta = head.meta ?? [];
+    const content = (attr: "name" | "property", key: string) =>
+      meta.find((entry) => attr in entry && entry[attr] === key)?.content;
+    expect(meta.some((entry) => "title" in entry && entry.title === "Beispiel | VC Müllheim")).toBe(
+      true,
+    );
+    expect(content("name", "description")).toBe("Beispiel Beschreibung");
+    expect(content("property", "og:title")).toBe("Beispiel | VC Müllheim");
+    expect(content("property", "og:description")).toBe("Beispiel Beschreibung");
+    expect(content("name", "twitter:title")).toBe("Beispiel | VC Müllheim");
+    expect(content("name", "twitter:description")).toBe("Beispiel Beschreibung");
   });
 });
 
