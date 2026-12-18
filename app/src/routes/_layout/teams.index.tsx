@@ -1,4 +1,4 @@
-import { Center, Text } from "@mantine/core";
+import { Center, Stack, Text } from "@mantine/core";
 import { createFileRoute } from "@tanstack/react-router";
 import HomeTeamGrid from "@webapp/components/homepage/HomeTeamGrid";
 import PageWithHeading from "@webapp/components/layout/PageWithHeading";
@@ -25,13 +25,15 @@ function RouteComponent() {
   const { teams, members } = Route.useLoaderData();
   return (
     <PageWithHeading title="Mannschaften">
-      <Center>
-        <Text>
-          Zurzeit umfasst unser Verein {teams.length}{" "}
-          {teams.length > 1 ? "Mannschaften" : "Mannschaft"}:
-        </Text>
-      </Center>
-      <HomeTeamGrid teams={teams} initialMembers={members} />
+      <Stack gap="md">
+        <Center>
+          <Text>
+            Zurzeit umfasst unser Verein {teams.length}{" "}
+            {teams.length > 1 ? "Mannschaften" : "Mannschaft"}:
+          </Text>
+        </Center>
+        <HomeTeamGrid teams={teams} initialMembers={members} />
+      </Stack>
     </PageWithHeading>
   );
 }

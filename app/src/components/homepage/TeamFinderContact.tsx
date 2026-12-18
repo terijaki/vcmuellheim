@@ -14,19 +14,17 @@ import type { PublicMember } from "@webapp/server/functions/members";
 import { useMemo, useState, type RefObject } from "react";
 import type { Team } from "@/lib/db/types";
 
-type FinderMode = "banner" | "finder";
-
 export default function TeamFinderContact({
   teams,
   members,
-  mode,
-  onModeChange,
+  finderOpen,
+  onOpenFinder,
   contactSectionRef,
 }: {
   teams: Team[];
   members: readonly PublicMember[];
-  mode: FinderMode;
-  onModeChange: (mode: FinderMode) => void;
+  finderOpen: boolean;
+  onOpenFinder: () => void;
   contactSectionRef: RefObject<HTMLDivElement | null>;
 }) {
   const { data: locations } = useLocations();
@@ -38,19 +36,10 @@ export default function TeamFinderContact({
     [teams, experience, gender],
   );
 
-  const clearFinderAnswers = () => {
+  const openFinder = () => {
     setExperience(null);
     setGender(null);
-  };
-
-  const openFinder = () => {
-    clearFinderAnswers();
-    onModeChange("finder");
-  };
-
-  const goToBanner = () => {
-    clearFinderAnswers();
-    onModeChange("banner");
+    onOpenFinder();
   };
 
   return (
@@ -61,7 +50,7 @@ export default function TeamFinderContact({
       mt="xl"
       style={{ outline: "none", scrollMarginTop: 96 }}
     >
-      {mode === "banner" && (
+      {!finderOpen && (
         <Card withBorder shadow="xs" radius="md" bg="white" p={{ base: "md", sm: "lg" }}>
           <Flex
             direction={{ base: "column", sm: "row" }}
@@ -89,28 +78,12 @@ export default function TeamFinderContact({
         </Card>
       )}
 
-      {mode === "finder" && (
+      {finderOpen && (
         <Card withBorder shadow="xs" radius="md" bg="white" p={{ base: "md", sm: "lg" }}>
           <Stack gap="md">
-            <Group justify="space-between" align="flex-start" wrap="nowrap">
-              <Stack gap={4} style={{ minWidth: 0, flex: 1 }}>
-                <Title order={3} c="blumine">
-                  Team-Finder
-                </Title>
-                <Text size="sm" c="dimmed">
-                  Antworten basieren auf den aktuell eingetragenen Mannschaften.
-                </Text>
-              </Stack>
-              <Button
-                variant="subtle"
-                color="blumine"
-                size="compact-sm"
-                onClick={goToBanner}
-                style={{ flexShrink: 0 }}
-              >
-                Schließen
-              </Button>
-            </Group>
+            <Title order={3} c="blumine">
+              Team-Finder
+            </Title>
 
             {step.kind === "experience" && (
               <Stack gap="sm">

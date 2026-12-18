@@ -14,7 +14,7 @@ export default function HomeTeamGrid({
   initialMembers?: Awaited<ReturnType<typeof useMembers>>["data"];
 }) {
   const [bandFilter, setBandFilter] = useState<TeamBandFilter>("all");
-  const [finderMode, setFinderMode] = useState<"banner" | "finder">("banner");
+  const [finderOpen, setFinderOpen] = useState(false);
   const contactSectionRef = useRef<HTMLDivElement>(null);
 
   const { data: membersData } = useMembers(
@@ -97,8 +97,8 @@ export default function HomeTeamGrid({
       <TeamFinderContact
         teams={teams}
         members={members}
-        mode={finderMode}
-        onModeChange={setFinderMode}
+        finderOpen={finderOpen}
+        onOpenFinder={() => setFinderOpen(true)}
         contactSectionRef={contactSectionRef}
       />
     </Stack>
