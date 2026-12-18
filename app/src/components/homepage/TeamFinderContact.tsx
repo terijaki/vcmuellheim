@@ -9,7 +9,6 @@ import {
   Title,
   UnstyledButton,
 } from "@mantine/core";
-import { formatTrainingSlots } from "@utils/team-training-format";
 import { buildTeamContactMailto, resolveTeamContactEmails } from "@utils/team-contact-mailto";
 import {
   experienceGenderLabels,
@@ -18,8 +17,9 @@ import {
   type TeamExperienceId,
   type TeamGender,
 } from "@utils/team-finder";
+import { formatTrainingSlots } from "@utils/team-training-format";
 import { useLocations, useMembers } from "@webapp/hooks/dataQueries";
-import { useMemo, useState, type RefObject } from "react";
+import { useState, useMemo, type RefObject } from "react";
 import type { Team } from "@/lib/db/types";
 
 type ContactMode = "banner" | "finder" | "contact";
@@ -49,6 +49,7 @@ export default function TeamFinderContact({
   const { data: locations } = useLocations();
   const [experience, setExperience] = useState<TeamExperienceId | null>(null);
   const [gender, setGender] = useState<TeamGender | null>(null);
+  const [teamSwitcherOpen, setTeamSwitcherOpen] = useState(false);
 
   const step = useMemo(
     () => nextFinderStep(teams, experience, gender),
@@ -67,10 +68,21 @@ export default function TeamFinderContact({
       })
     : "#";
 
-  const resetFinder = () => {
+  const clearFinderAnswers = () => {
     setExperience(null);
     setGender(null);
+  };
+
+  const openFinder = () => {
+    clearFinderAnswers();
+    setTeamSwitcherOpen(false);
     onModeChange("finder");
+  };
+
+  const goToBanner = () => {
+    clearFinderAnswers();
+    setTeamSwitcherOpen(false);
+    onModeChange("banner");
   };
 
   return (
@@ -90,7 +102,7 @@ export default function TeamFinderContact({
     >
       {mode === "banner" && (
         <UnstyledButton
-          onClick={() => onModeChange("finder")}
+          onClick={openFinder}
           w="100%"
           p="md"
           style={{
@@ -126,12 +138,7 @@ export default function TeamFinderContact({
                 Antworten basieren auf den aktuell eingetragenen Mannschaften.
               </Text>
             </Stack>
-            <Button
-              variant="subtle"
-              color="gray"
-              size="compact-sm"
-              onClick={() => onModeChange("banner")}
-            >
+            <Button variant="subtle" color="gray" size="compact-sm" onClick={goToBanner}>
               Schließen
             </Button>
           </Group>
@@ -237,8 +244,8 @@ export default function TeamFinderContact({
                               {meta}
                             </Text>
                           )}
-                          {slots.map((slot) => (
-                            <Text key={slot} size="sm">
+                          {slots.map((slot, idx) => (
+                            <Text key={`${idx}-${slot}`} size="sm">
                               {slot}
                             </Text>
                           ))}
@@ -248,7 +255,10 @@ export default function TeamFinderContact({
                             size="compact-sm"
                             color="turquoise"
                             w="fit-content"
-                            onClick={() => onSelectTeam(team.id, step.experience)}
+                            onClick={() => {
+                              setTeamSwitcherOpen(false);
+                              onSelectTeam(team.id, step.experience);
+                            }}
                           >
                             Kontakt aufnehmen
                           </Button>
@@ -302,13 +312,46 @@ export default function TeamFinderContact({
           </Stack>
 
           <Group gap="xs">
-            <Button variant="light" color="blumine" onClick={() => onModeChange("banner")}>
+            <Button
+              variant="light"
+              color="blumine"
+              aria-pressed={teamSwitcherOpen}
+              onClick={() => setTeamSwitcherOpen((open) => !open)}
+            >
               Mannschaft wechseln
             </Button>
-            <Button variant="outline" color="blumine" onClick={resetFinder}>
+            <Button variant="outline" color="blumine" onClick={openFinder}>
               Team-Finder starten
             </Button>
           </Group>
+
+          {teamSwitcherOpen && (
+            <Stack gap="xs">
+              <Text size="sm" fw={600}>
+                Mannschaft auswählen
+              </Text>
+              <Group gap="xs">
+                {teams.map((team) => {
+                  const selected = team.id === selectedTeam.id;
+                  return (
+                    <Button
+                      key={team.id}
+                      size="compact-sm"
+                      variant={selected ? "filled" : "light"}
+                      color="blumine"
+                      aria-pressed={selected}
+                      onClick={() => {
+                        onSelectTeam(team.id);
+                        setTeamSwitcherOpen(false);
+                      }}
+                    >
+                      {team.name}
+                    </Button>
+                  );
+                })}
+              </Group>
+            </Stack>
+          )}
         </Stack>
       )}
     </Box>

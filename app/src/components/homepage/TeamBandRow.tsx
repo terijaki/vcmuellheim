@@ -70,8 +70,8 @@ export default function TeamBandRow({
             )}
             {desktopSlots.length > 0 && (
               <Stack gap={0} visibleFrom="sm">
-                {desktopSlots.map((slot) => (
-                  <Text key={slot} size="sm">
+                {desktopSlots.map((slot, idx) => (
+                  <Text key={`${idx}-${slot}`} size="sm">
                     {slot}
                   </Text>
                 ))}
@@ -79,8 +79,8 @@ export default function TeamBandRow({
             )}
             {mobileSlots.length > 0 && (
               <Stack gap={0} hiddenFrom="sm">
-                {mobileSlots.map((slot) => (
-                  <Text key={slot} size="sm">
+                {mobileSlots.map((slot, idx) => (
+                  <Text key={`${idx}-${slot}`} size="sm">
                     {slot}
                   </Text>
                 ))}

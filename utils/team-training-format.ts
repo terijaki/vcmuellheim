@@ -36,11 +36,13 @@ export function formatTrainingSlot(
 ): string {
   const compact = Boolean(options.compact);
   const days = formatDays(schedule.days, compact);
-  const time = `${schedule.startTime}–${schedule.endTime}`;
+  const time = compact
+    ? `${schedule.startTime}–${schedule.endTime}`
+    : `${schedule.startTime}–${schedule.endTime} Uhr`;
   const location = locations?.find((loc) => loc.id === schedule.locationId);
   const hall = location?.name ? ` · ${location.name}` : "";
   if (!days) return `${time}${hall}`;
-  return compact ? `${days} ${time}${hall}` : `${days} ${time}${hall}`;
+  return `${days} ${time}${hall}`;
 }
 
 export function formatTrainingSlots(
