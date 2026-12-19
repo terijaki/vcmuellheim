@@ -18,6 +18,24 @@ export type QueryPage<T> = {
   lastEvaluatedKey?: Record<string, unknown>;
 };
 
+/**
+ * Merges a partial patch into a stored entity. `undefined` on a patched key removes
+ * that attribute from the result (optional-field clears). Omitted keys are unchanged.
+ */
+export function mergeEntityPatch<T extends Record<string, unknown>>(
+  existing: T,
+  updates: Partial<T>,
+  id: string,
+): T {
+  const next: Record<string, unknown> = { ...existing, ...updates, id };
+  for (const [key, value] of Object.entries(updates)) {
+    if (value === undefined) {
+      delete next[key];
+    }
+  }
+  return next as T;
+}
+
 export async function getItem(
   client: DynamoDBDocumentClient,
   tableName: string,

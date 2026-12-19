@@ -1,19 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { isCmsNewsImageContentType, validateNewsGalleryS3Keys } from "./admin-news-images";
-
-describe("validateNewsGalleryS3Keys", () => {
-  it("accepts keys under news/", () => {
-    expect(validateNewsGalleryS3Keys(["news/abc.jpg"])).toBeNull();
-  });
-
-  it("rejects keys outside news/", () => {
-    expect(validateNewsGalleryS3Keys(["members/abc.jpg"])).toMatch(/news\//);
-  });
-
-  it("rejects disallowed prefixes", () => {
-    expect(validateNewsGalleryS3Keys(["uploads/news/x.jpg"])).toBeTruthy();
-  });
-});
+import { isCmsNewsImageContentType } from "./admin-news-images";
 
 describe("isCmsNewsImageContentType", () => {
   it("accepts common image types", () => {

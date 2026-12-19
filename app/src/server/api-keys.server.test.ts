@@ -186,6 +186,16 @@ describe("api keys", () => {
     expect(created.apiKey.scope).toEqual(["news", "bus"]);
   });
 
+  it("accepts the teams scope on create and authenticate", async () => {
+    const { authenticateApiKey, createApiKey } = await import("./api-keys.server");
+    const created = await createApiKey({ label: "Teams", memberId, scope: ["teams"] });
+    mockKeyGet.mockResolvedValue({ ...storedKey, scope: ["teams"] });
+
+    const access = await authenticateApiKey(`Bearer ${created.token}`, "teams");
+    expect(access.ok).toBe(true);
+    expect(created.apiKey.scope).toEqual(["teams"]);
+  });
+
   it("accepts legacy single-string scope records", async () => {
     const { authenticateApiKey, createApiKey } = await import("./api-keys.server");
     const created = await createApiKey({ label: "Legacy", memberId, scope: "news" });

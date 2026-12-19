@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { mergeEntityPatch } from "@/lib/db/repositories/dynamo-helpers";
 
 const { mockGetById, mockUpdate, mockRebuildUpcomingEvents } = vi.hoisted(() => ({
   mockGetById: vi.fn(),
@@ -43,13 +44,9 @@ describe("handleUpdateTeam experienceLevels", () => {
     mockRebuildUpcomingEvents.mockReset();
     mockGetById.mockResolvedValue(storedTeam);
     mockRebuildUpcomingEvents.mockResolvedValue({ items: [] });
-    mockUpdate.mockImplementation(async (_id: string, patch: Record<string, unknown>) => {
-      const next: Record<string, unknown> = { ...storedTeam, ...patch };
-      if (patch.experienceLevels === undefined) {
-        delete next.experienceLevels;
-      }
-      return next;
-    });
+    mockUpdate.mockImplementation(async (_id: string, patch: Record<string, unknown>) =>
+      mergeEntityPatch(storedTeam, patch, teamId),
+    );
   });
 
   it("clears stored experienceLevels when the CMS sends null", async () => {
@@ -61,6 +58,31 @@ describe("handleUpdateTeam experienceLevels", () => {
     expect(patch).toHaveProperty("experienceLevels", undefined);
     expect(updated.experienceLevels).toBeUndefined();
     expect(updated).not.toHaveProperty("experienceLevels");
+  });
+
+  it("clears nullable string fields when the CMS sends null", async () => {
+    const withOptional = {
+      ...storedTeam,
+      description: "Note",
+      sbvvTeamId: "sbvv-1",
+      ageGroup: "U18",
+    };
+    mockGetById.mockResolvedValue(withOptional);
+    mockUpdate.mockImplementation(async (_id: string, patch: Record<string, unknown>) =>
+      mergeEntityPatch(withOptional, patch, teamId),
+    );
+    const { handleUpdateTeam } = await import("./teams.server");
+    const updated = await handleUpdateTeam(teamId, {
+      description: null,
+      league: null,
+      ageGroup: null,
+      sbvvTeamId: null,
+    });
+
+    expect(updated).not.toHaveProperty("description");
+    expect(updated).not.toHaveProperty("league");
+    expect(updated).not.toHaveProperty("ageGroup");
+    expect(updated).not.toHaveProperty("sbvvTeamId");
   });
 
   it("clears stored experienceLevels when the CMS sends an empty array", async () => {

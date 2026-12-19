@@ -32,6 +32,20 @@ describe("TeamRepository.update", () => {
     ddbMock.on(PutCommand).resolves({});
   });
 
+  it("removes nullable string fields when the patch sets them to undefined", async () => {
+    const repo = new TeamRepository(ddbMock as never, "content-test");
+    const updated = await repo.update(teamId, {
+      description: undefined,
+      league: undefined,
+      updatedAt: "2026-02-01T00:00:00.000Z",
+    });
+
+    expect(updated).not.toHaveProperty("description");
+    expect(updated?.league).toBeUndefined();
+    const put = ddbMock.commandCalls(PutCommand)[0]?.args[0].input.Item as Record<string, unknown>;
+    expect(put).not.toHaveProperty("league");
+  });
+
   it("removes experienceLevels when the patch sets them to undefined", async () => {
     const repo = new TeamRepository(ddbMock as never, "content-test");
     const updated = await repo.update(teamId, {

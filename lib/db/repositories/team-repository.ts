@@ -12,6 +12,7 @@ import type { Team } from "@/lib/db/types";
 import {
   deleteItem,
   getItem,
+  mergeEntityPatch,
   parseDomain,
   putItem,
   queryGsi1,
@@ -56,16 +57,7 @@ export class TeamRepository {
   async update(id: string, updates: Partial<Team>): Promise<Team | null> {
     const existing = await this.getById(id);
     if (!existing) return null;
-    const next: Record<string, unknown> = { ...existing, ...updates, id };
-    // `undefined` in the patch means remove the optional attribute. Spreading
-    // `{ ...existing, ...updates }` would otherwise restore the stored value
-    // when the caller omitted the key, and keep `undefined` if it was set.
-    for (const [key, value] of Object.entries(updates)) {
-      if (value === undefined) {
-        delete next[key];
-      }
-    }
-    const merged = teamSchema.parse(next);
+    const merged = teamSchema.parse(mergeEntityPatch(existing, updates, id));
     if (merged.slug !== existing.slug) {
       await deleteItem(this.documentClient, this.table(), teamSlugLookupKeys(existing.slug));
       await putItem(this.documentClient, this.table(), teamSlugLookupFromDomain(merged));
