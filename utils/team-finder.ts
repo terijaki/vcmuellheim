@@ -9,7 +9,6 @@ export const EXPERIENCE_LEVELS = [
 ] as const satisfies readonly ExperienceLevel[];
 
 export type TeamGender = "female" | "male" | "mixed";
-export type LeagueScope = "liga" | "freizeit";
 export type AgeScope = "youth" | "adult";
 
 export type FinderTeam = TeamBandable & {
@@ -19,7 +18,6 @@ export type FinderTeam = TeamBandable & {
 
 export type FinderAnswers = {
   experience?: ExperienceLevel | null;
-  leagueScope?: LeagueScope | null;
   ageScope?: AgeScope | null;
   gender?: TeamGender | null;
 };
@@ -36,11 +34,6 @@ export const EXPERIENCE_CMS_LABELS: Record<ExperienceLevel, string> = {
   beginner: "Einsteiger",
   hobby: "Grundkenntnisse / Hobby",
   league: "Liga-Erfahrung",
-};
-
-export const LEAGUE_SCOPE_LABELS: Record<LeagueScope, string> = {
-  liga: "Ligabetrieb",
-  freizeit: "Freizeit",
 };
 
 export const AGE_SCOPE_LABELS: Record<AgeScope, string> = {
@@ -119,16 +112,8 @@ export function finderGenderLabels<T extends FinderTeam>(
   return allYouth ? YOUTH_GENDER_LABELS : ADULT_GENDER_LABELS;
 }
 
-function needsLeagueScopeSplit<T extends FinderTeam>(teams: readonly T[]): boolean {
-  return teams.some((team) => hasLeague(team)) && teams.some((team) => !hasLeague(team));
-}
-
 function needsAgeScopeSplit<T extends FinderTeam>(teams: readonly T[]): boolean {
   return teams.some((team) => isYouthTeam(team)) && teams.some((team) => !isYouthTeam(team));
-}
-
-function applyLeagueScope<T extends FinderTeam>(teams: readonly T[], scope: LeagueScope): T[] {
-  return teams.filter((team) => (scope === "liga" ? hasLeague(team) : !hasLeague(team)));
 }
 
 function applyAgeScope<T extends FinderTeam>(teams: readonly T[], scope: AgeScope): T[] {
@@ -155,11 +140,7 @@ export function matchingTeamsForFinder<T extends FinderTeam>(
   if (!answers.experience) return [];
   let subset = teamsForExperienceLevel(teams, answers.experience);
 
-  if (answers.experience === "league") {
-    if (needsLeagueScopeSplit(subset) && answers.leagueScope) {
-      subset = applyLeagueScope(subset, answers.leagueScope);
-    }
-  } else if (needsAgeScopeSplit(subset) && answers.ageScope) {
+  if (needsAgeScopeSplit(subset) && answers.ageScope) {
     subset = applyAgeScope(subset, answers.ageScope);
   }
 
@@ -170,7 +151,6 @@ export function matchingTeamsForFinder<T extends FinderTeam>(
 
 export type FinderStep<T extends FinderTeam = FinderTeam> =
   | { kind: "experience"; options: ExperienceLevel[] }
-  | { kind: "leagueScope"; options: LeagueScope[] }
   | { kind: "ageScope"; options: AgeScope[] }
   | { kind: "gender"; options: TeamGender[]; labels: Record<TeamGender, string> }
   | {
@@ -194,14 +174,7 @@ export function nextFinderStep<T extends FinderTeam>(
 
   let subset = teamsForExperienceLevel(teams, answers.experience);
 
-  if (answers.experience === "league") {
-    if (needsLeagueScopeSplit(subset)) {
-      if (!answers.leagueScope) {
-        return { kind: "leagueScope", options: ["liga", "freizeit"] };
-      }
-      subset = applyLeagueScope(subset, answers.leagueScope);
-    }
-  } else if (needsAgeScopeSplit(subset)) {
+  if (needsAgeScopeSplit(subset)) {
     if (!answers.ageScope) {
       return { kind: "ageScope", options: ["youth", "adult"] };
     }
@@ -230,7 +203,6 @@ export function previousFinderAnswers<T extends FinderTeam>(
   if (answers.gender != null) {
     return {
       experience: answers.experience,
-      leagueScope: answers.leagueScope,
       ageScope: answers.ageScope,
     };
   }
@@ -238,9 +210,6 @@ export function previousFinderAnswers<T extends FinderTeam>(
   if (!answers.experience) return {};
 
   const afterExperience = nextFinderStep(teams, { experience: answers.experience });
-  if (afterExperience.kind === "leagueScope" && answers.leagueScope) {
-    return { experience: answers.experience };
-  }
   if (afterExperience.kind === "ageScope" && answers.ageScope) {
     return { experience: answers.experience };
   }

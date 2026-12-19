@@ -85,7 +85,10 @@ test.describe("public smoke", () => {
     ).toBeVisible();
 
     await finder.getByRole("button", { name: "Ich habe schon Liga gespielt" }).click();
-    await expect(finder.getByText("Ligabetrieb oder Freizeit?")).toBeVisible();
+    await expect(finder.getByText("Ligabetrieb oder Freizeit?")).toHaveCount(0);
+    await expect(finder.getByRole("button", { name: "Damen" })).toBeVisible();
+    await expect(finder.getByRole("button", { name: "Herren" })).toBeVisible();
+    await expect(finder.getByRole("button", { name: "Gemischt" })).toBeVisible();
     await finder.getByRole("button", { name: "← Zurück" }).click();
     await expect(finder.getByText("Wie viel Erfahrung hast du?")).toBeVisible();
 
