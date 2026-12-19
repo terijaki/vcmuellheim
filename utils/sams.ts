@@ -182,12 +182,17 @@ export function normalizeSamsLiveTickerTeamName(teamName: NullableString): strin
   return teamName.trim().replace(/\s+/g, " ").toLocaleLowerCase();
 }
 
-const normalizedPrimaryClubName = normalizeSamsLiveTickerTeamName(SAMS_PRIMARY_CLUB_NAME);
+const normalizedTargetClubNames = SAMS_TARGET_CLUB_NAMES.map((clubName) =>
+  normalizeSamsLiveTickerTeamName(clubName),
+).filter((clubName) => clubName.length > 0);
 
-function isNormalizedOwnedPrimaryClubTeamName(normalizedTeamName: string): boolean {
+function isNormalizedOwnedTargetClubTeamName(normalizedTeamName: string): boolean {
   if (!normalizedTeamName) return false;
-  if (normalizedTeamName === normalizedPrimaryClubName) return true;
-  return normalizedTeamName.startsWith(`${normalizedPrimaryClubName} `);
+  for (const clubPrefix of normalizedTargetClubNames) {
+    if (normalizedTeamName === clubPrefix) return true;
+    if (normalizedTeamName.startsWith(`${clubPrefix} `)) return true;
+  }
+  return false;
 }
 
 function isOwnedSamsLiveTickerTeamName(
@@ -197,7 +202,7 @@ function isOwnedSamsLiveTickerTeamName(
   const normalized = normalizeSamsLiveTickerTeamName(teamName);
   if (!normalized) return false;
   if (ourTeamNames.has(normalized)) return true;
-  return isNormalizedOwnedPrimaryClubTeamName(normalized);
+  return isNormalizedOwnedTargetClubTeamName(normalized);
 }
 
 /** Normalized configured SAMS team names from synced team records. */

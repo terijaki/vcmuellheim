@@ -219,6 +219,40 @@ describe("toLiveTickerDisplayMatches", () => {
     expect(result?.weAreWinning).toBe(false);
   });
 
+  it("includes Competition matches for a second configured club via name prefix", () => {
+    const match = makeMatch({
+      team1Uuid: "pokal-mv-uuid",
+      team2Uuid: "other-uuid",
+      team1Name: "Markgräfler Volleys 1",
+      team2Name: "Gegner",
+      matchSeriesClass: "Competition",
+    });
+    const teamNamesOnlyMuellheim = getOwnedSamsTeamNames([{ name: "VC Müllheim 1" }]);
+    const result = toLiveTickerDisplayMatches({
+      liveMatches: [match],
+      ourTeamUuids: new Set(),
+      ourTeamNames: teamNamesOnlyMuellheim,
+    });
+    expect(result).toHaveLength(1);
+  });
+
+  it("does not include League matches for a second configured club without UUID", () => {
+    const match = makeMatch({
+      team1Uuid: "league-mv-uuid",
+      team2Uuid: "other-uuid",
+      team1Name: "Markgräfler Volleys 1",
+      team2Name: "Gegner",
+      matchSeriesClass: "League",
+    });
+    const teamNamesOnlyMuellheim = getOwnedSamsTeamNames([{ name: "VC Müllheim 1" }]);
+    const result = toLiveTickerDisplayMatches({
+      liveMatches: [match],
+      ourTeamUuids: new Set(),
+      ourTeamNames: teamNamesOnlyMuellheim,
+    });
+    expect(result).toHaveLength(0);
+  });
+
   it("filters unrelated Competition matches", () => {
     const match = makeMatch({
       team1Uuid: "club-a",

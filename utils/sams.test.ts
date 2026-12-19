@@ -157,6 +157,40 @@ describe("resolveOwnedLiveMatchSide", () => {
     ).toBe("team2");
   });
 
+  it("matches Competition rows by secondary configured club name prefix", () => {
+    const namesWithoutMarkgraefler = getOwnedSamsTeamNames([{ name: "VC Müllheim 1" }]);
+    expect(
+      resolveOwnedLiveMatchSide(
+        {
+          team1Uuid: "pokal-uuid",
+          team2Uuid: "other",
+          team1Name: "Markgräfler Volleys 2",
+          team2Name: "Gegner",
+          matchSeriesClass: "Competition",
+        },
+        ourTeamUuids,
+        namesWithoutMarkgraefler,
+      ),
+    ).toBe("team1");
+  });
+
+  it("skips League series for secondary configured club labels", () => {
+    const namesWithoutMarkgraefler = getOwnedSamsTeamNames([{ name: "VC Müllheim 1" }]);
+    expect(
+      resolveOwnedLiveMatchSide(
+        {
+          team1Uuid: "unknown",
+          team2Uuid: "other",
+          team1Name: "Markgräfler Volleys 1",
+          team2Name: "Gegner",
+          matchSeriesClass: "League",
+        },
+        ourTeamUuids,
+        namesWithoutMarkgraefler,
+      ),
+    ).toBeNull();
+  });
+
   it("does not false-positive unrelated club prefixes", () => {
     expect(
       resolveOwnedLiveMatchSide(
