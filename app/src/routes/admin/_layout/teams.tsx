@@ -1,4 +1,5 @@
-import type { TeamInput, TrainingScheduleInput } from "@lib/db/schemas";
+import type { ExperienceLevel, TeamInput, TrainingScheduleInput } from "@lib/db/schemas";
+import { EXPERIENCE_CMS_LABELS, EXPERIENCE_LEVELS } from "@utils/team-finder";
 import {
   ActionIcon,
   Avatar,
@@ -7,6 +8,7 @@ import {
   Button,
   Card,
   Center,
+  Checkbox,
   Divider,
   Flex,
   Group,
@@ -66,6 +68,7 @@ const defaultFormValues = {
   gender: undefined as TeamInput["gender"] | undefined,
   league: "",
   isYouth: false,
+  experienceLevels: [] as ExperienceLevel[],
   trainerIds: [] as string[],
   pointOfContactIds: [] as string[],
   pictureS3Keys: [] as string[],
@@ -479,6 +482,11 @@ function TeamsPage() {
       for (const [key, value] of Object.entries({
         ...formFields,
         isYouth: Boolean(formFields.isYouth),
+        experienceLevels: formFields.experienceLevels?.length
+          ? formFields.experienceLevels
+          : currentEditingId
+            ? null
+            : undefined,
         pictureS3Keys: currentEditingId
           ? pictureS3Keys
           : pictureS3Keys.length > 0
@@ -518,6 +526,7 @@ function TeamsPage() {
     form.setFieldValue("gender", team.gender);
     form.setFieldValue("league", team.league || "");
     form.setFieldValue("isYouth", Boolean(team.isYouth));
+    form.setFieldValue("experienceLevels", team.experienceLevels ?? []);
     form.setFieldValue("trainerIds", team.trainerIds || []);
     form.setFieldValue("pointOfContactIds", team.pointOfContactIds || []);
     form.setFieldValue("pictureS3Keys", team.pictureS3Keys || []);
@@ -648,6 +657,20 @@ function TeamsPage() {
                     checked={Boolean(formData.isYouth)}
                     onChange={(event) => form.setFieldValue("isYouth", event.currentTarget.checked)}
                   />
+                  <Checkbox.Group
+                    label="Erfahrungsniveau"
+                    description="Für den Team-Finder — mehrere Stufen möglich"
+                    value={formData.experienceLevels || []}
+                    onChange={(value) =>
+                      form.setFieldValue("experienceLevels", value as ExperienceLevel[])
+                    }
+                  >
+                    <Group mt="xs">
+                      {EXPERIENCE_LEVELS.map((level) => (
+                        <Checkbox key={level} value={level} label={EXPERIENCE_CMS_LABELS[level]} />
+                      ))}
+                    </Group>
+                  </Checkbox.Group>
                   <Select
                     label="SBVV Team"
                     placeholder="Wählen..."

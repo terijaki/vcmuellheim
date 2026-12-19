@@ -52,6 +52,7 @@ import type {
 import {
   deleteItem,
   getItem,
+  mergeEntityPatch,
   parseDomain,
   putItem,
   queryGsi1,
@@ -90,7 +91,7 @@ export class EventRepository {
   async update(id: string, updates: Partial<Event>): Promise<Event | null> {
     const existing = await this.getById(id);
     if (!existing) return null;
-    const merged = eventSchema.parse({ ...existing, ...updates, id });
+    const merged = eventSchema.parse(mergeEntityPatch(existing, updates, id));
     await putItem(this.documentClient, this.table(), eventItemFromDomain(merged));
     return merged;
   }

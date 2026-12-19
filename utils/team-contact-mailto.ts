@@ -1,6 +1,6 @@
 import { Club } from "@project.config";
-import type { TeamExperienceId } from "./team-finder";
-import { TEAM_EXPERIENCE_LABELS } from "./team-finder";
+import type { ExperienceLevel } from "@/lib/db/types";
+import { EXPERIENCE_FINDER_LABELS } from "./team-finder";
 
 export type MailtoMember = {
   id: string;
@@ -42,13 +42,13 @@ export function resolveTeamContactEmails(
 export function buildTeamContactMailto(options: {
   teamName: string;
   recipients: readonly string[];
-  experience?: TeamExperienceId | null;
+  experience?: ExperienceLevel | null;
 }): string {
   const recipients = options.recipients.length > 0 ? options.recipients : [Club.email];
   const subject = `Probetraining / Anfrage: ${options.teamName}`;
   const experienceLine =
     options.experience != null
-      ? `Erfahrung: ${TEAM_EXPERIENCE_LABELS[options.experience]}\n\n`
+      ? `Erfahrung: ${EXPERIENCE_FINDER_LABELS[options.experience]}\n\n`
       : "";
   const body =
     `Hallo,\n\n` +

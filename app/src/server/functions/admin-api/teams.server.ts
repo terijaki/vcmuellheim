@@ -39,6 +39,7 @@ const updateTeamBodySchema = teamBodySchema
     sbvvTeamId: z.string().nullable().optional(),
     ageGroup: z.string().nullable().optional(),
     league: z.string().nullable().optional(),
+    experienceLevels: teamSchema.shape.experienceLevels.nullable().optional(),
     trainingSchedules: z.array(trainingScheduleSchema).optional(),
   })
   .refine((value) => Object.keys(value).length > 0, { message: "At least one field is required" });

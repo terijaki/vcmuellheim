@@ -1101,6 +1101,11 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
             gender: { type: "string", enum: ["male", "female", "mixed"] },
             league: { type: "string" },
             isYouth: { type: "boolean" },
+            experienceLevels: {
+              type: "array",
+              items: { type: "string", enum: ["beginner", "hobby", "league"] },
+              description: "Experience levels this team targets; omit or clear with null on PATCH",
+            },
             trainerIds: { type: "array", items: { type: "string" } },
             pointOfContactIds: { type: "array", items: { type: "string" } },
             pictureS3Keys: {
@@ -1142,6 +1147,11 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
             gender: { type: "string", enum: ["male", "female", "mixed"] },
             league: { type: "string" },
             isYouth: { type: "boolean" },
+            experienceLevels: {
+              type: "array",
+              items: { type: "string", enum: ["beginner", "hobby", "league"] },
+              description: "Experience levels this team targets; omit or clear with null on PATCH",
+            },
             trainerIds: { type: "array", items: { type: "string" } },
             pointOfContactIds: { type: "array", items: { type: "string" } },
             pictureS3Keys: {
@@ -1166,6 +1176,16 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
             gender: { type: "string", enum: ["male", "female", "mixed"] },
             league: { type: ["string", "null"] },
             isYouth: { type: "boolean" },
+            experienceLevels: {
+              description: "Send null or [] to clear stored levels",
+              oneOf: [
+                { type: "null" },
+                {
+                  type: "array",
+                  items: { type: "string", enum: ["beginner", "hobby", "league"] },
+                },
+              ],
+            },
             trainerIds: { type: "array", items: { type: "string" } },
             pointOfContactIds: { type: "array", items: { type: "string" } },
             pictureS3Keys: {

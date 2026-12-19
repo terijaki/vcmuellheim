@@ -285,11 +285,13 @@ export const useSamsMatches = ({
   homeOnly,
   initialData,
   initialDataUpdatedAt,
-}: SamsMatchesHookOptions = {}) => {
+  enabled,
+}: SamsMatchesHookOptions & { enabled?: boolean } = {}) => {
   return useQuery({
     queryKey: ["samsMatches", league, season, sportsclub, team, limit, range, homeOnly],
     queryFn: () =>
       getSamsMatchesFn({ data: { league, season, sportsclub, team, limit, range, homeOnly } }),
+    enabled: enabled ?? true,
     retry: 1,
     staleTime: SAMS_MATCHES_CACHE_TTL_MS,
     placeholderData: (previousData) => previousData,

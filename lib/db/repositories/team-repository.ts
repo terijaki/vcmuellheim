@@ -12,6 +12,7 @@ import type { Team } from "@/lib/db/types";
 import {
   deleteItem,
   getItem,
+  mergeEntityPatch,
   parseDomain,
   putItem,
   queryGsi1,
@@ -56,7 +57,7 @@ export class TeamRepository {
   async update(id: string, updates: Partial<Team>): Promise<Team | null> {
     const existing = await this.getById(id);
     if (!existing) return null;
-    const merged = teamSchema.parse({ ...existing, ...updates, id });
+    const merged = teamSchema.parse(mergeEntityPatch(existing, updates, id));
     if (merged.slug !== existing.slug) {
       await deleteItem(this.documentClient, this.table(), teamSlugLookupKeys(existing.slug));
       await putItem(this.documentClient, this.table(), teamSlugLookupFromDomain(merged));
