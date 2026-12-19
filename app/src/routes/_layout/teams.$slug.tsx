@@ -42,6 +42,7 @@ import {
 import { listLocationsFn } from "@webapp/server/functions/locations";
 import { getHomeMembersFn } from "@webapp/server/functions/members";
 import { getTeamBySlugFn } from "@webapp/server/functions/teams";
+import { loadTeamLocationsOrEmpty } from "@webapp/utils/team-locations-fallback";
 import type { SamsMatchesHookOptions } from "@webapp/utils/sams-ssr";
 import {
   dedupeSamsRosterOfficials,
@@ -63,15 +64,11 @@ dayjs.extend(weekday);
 export const Route = createFileRoute("/_layout/teams/$slug")({
   loader: async ({ params }) => {
     const { slug } = params;
-    const [team, members, locationsResult] = await Promise.all([
+    const [team, members, locations] = await Promise.all([
       getTeamBySlugFn({ data: { slug } }),
       getHomeMembersFn(),
-      listLocationsFn().catch((error: unknown) => {
-        console.error("teams/$slug: failed to load locations for JSON-LD", error);
-        return { items: [] };
-      }),
+      loadTeamLocationsOrEmpty(() => listLocationsFn()),
     ]);
-    const locations = locationsResult;
 
     if (!team) {
       throw notFound();
