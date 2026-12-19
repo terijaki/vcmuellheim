@@ -71,6 +71,8 @@ export const LiveMatchSchema = z.object({
   matchDate: z.string().optional(),
   /** Scheduled start time from the ticker feed when present (e.g. `HH:mm`). */
   matchTime: z.string().optional(),
+  /** SAMS match series class from the ticker feed (e.g. `League`, `Competition`). */
+  matchSeriesClass: z.string().optional(),
   state: TickerMatchStateSchema,
 });
 

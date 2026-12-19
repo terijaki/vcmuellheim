@@ -2,9 +2,12 @@ import { describe, expect, it, vi } from "vite-plus/test";
 import {
   dedupeSamsMatchesByUuid,
   getOwnedSamsSportsclubUuids,
+  getOwnedSamsTeamNames,
   getOwnedSamsTeamUuids,
   isPrimarySamsClubRankingTeamName,
+  normalizeSamsLiveTickerTeamName,
   resolveConfiguredSamsSportsclubUuids,
+  resolveOwnedLiveMatchSide,
   resolveSyncedSeasonUuidFromTeams,
   shouldResolveDefaultSamsSportsclubs,
 } from "./sams";
@@ -77,6 +80,131 @@ describe("resolveSyncedSeasonUuidFromTeams", () => {
 
   it("returns undefined when no team has a season UUID", () => {
     expect(resolveSyncedSeasonUuidFromTeams([{}, { seasonUuid: null }])).toBeUndefined();
+  });
+});
+
+describe("normalizeSamsLiveTickerTeamName", () => {
+  it("trims, collapses whitespace, and lowercases", () => {
+    expect(normalizeSamsLiveTickerTeamName("  VC   Müllheim  1 ")).toBe("vc müllheim 1");
+  });
+});
+
+describe("resolveOwnedLiveMatchSide", () => {
+  const ourTeamUuids = new Set(["league-uuid"]);
+  const ourTeamNames = getOwnedSamsTeamNames([{ name: "VC Müllheim 1" }]);
+
+  it("prefers UUID match over name rules", () => {
+    expect(
+      resolveOwnedLiveMatchSide(
+        {
+          team1Uuid: "league-uuid",
+          team2Uuid: "other",
+          team1Name: "Other label",
+          team2Name: "Gegner",
+          matchSeriesClass: "Competition",
+        },
+        ourTeamUuids,
+        ourTeamNames,
+      ),
+    ).toBe("team1");
+  });
+
+  it("skips name fallback for League series", () => {
+    expect(
+      resolveOwnedLiveMatchSide(
+        {
+          team1Uuid: "unknown",
+          team2Uuid: "other",
+          team1Name: "VC Müllheim 1",
+          team2Name: "Gegner",
+          matchSeriesClass: "League",
+        },
+        ourTeamUuids,
+        ourTeamNames,
+      ),
+    ).toBeNull();
+  });
+
+  it("matches Competition rows by configured team name", () => {
+    expect(
+      resolveOwnedLiveMatchSide(
+        {
+          team1Uuid: "pokal-uuid",
+          team2Uuid: "other",
+          team1Name: "VC Müllheim 1",
+          team2Name: "Gegner",
+          matchSeriesClass: "Competition",
+        },
+        ourTeamUuids,
+        ourTeamNames,
+      ),
+    ).toBe("team1");
+  });
+
+  it("matches Competition rows by primary club prefix on team2", () => {
+    expect(
+      resolveOwnedLiveMatchSide(
+        {
+          team1Uuid: "other",
+          team2Uuid: "pokal-uuid",
+          team1Name: "Gegner",
+          team2Name: "vc müllheim",
+          matchSeriesClass: "Competition",
+        },
+        ourTeamUuids,
+        ourTeamNames,
+      ),
+    ).toBe("team2");
+  });
+
+  it("matches Competition rows by secondary configured club name prefix", () => {
+    const namesWithoutMarkgraefler = getOwnedSamsTeamNames([{ name: "VC Müllheim 1" }]);
+    expect(
+      resolveOwnedLiveMatchSide(
+        {
+          team1Uuid: "pokal-uuid",
+          team2Uuid: "other",
+          team1Name: "Markgräfler Volleys 2",
+          team2Name: "Gegner",
+          matchSeriesClass: "Competition",
+        },
+        ourTeamUuids,
+        namesWithoutMarkgraefler,
+      ),
+    ).toBe("team1");
+  });
+
+  it("skips League series for secondary configured club labels", () => {
+    const namesWithoutMarkgraefler = getOwnedSamsTeamNames([{ name: "VC Müllheim 1" }]);
+    expect(
+      resolveOwnedLiveMatchSide(
+        {
+          team1Uuid: "unknown",
+          team2Uuid: "other",
+          team1Name: "Markgräfler Volleys 1",
+          team2Name: "Gegner",
+          matchSeriesClass: "League",
+        },
+        ourTeamUuids,
+        namesWithoutMarkgraefler,
+      ),
+    ).toBeNull();
+  });
+
+  it("does not false-positive unrelated club prefixes", () => {
+    expect(
+      resolveOwnedLiveMatchSide(
+        {
+          team1Uuid: "a",
+          team2Uuid: "b",
+          team1Name: "VC Müllheimhausen",
+          team2Name: "Club B",
+          matchSeriesClass: "Competition",
+        },
+        ourTeamUuids,
+        ourTeamNames,
+      ),
+    ).toBeNull();
   });
 });
 

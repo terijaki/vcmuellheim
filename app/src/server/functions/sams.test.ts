@@ -358,14 +358,89 @@ describe("handleServeTeamLogo", () => {
   });
 });
 
-describe("buildLiveMatchesFromRaw", () => {
-  it("returns empty without states", () => {
-    expect(buildLiveMatchesFromRaw({ matchDays: [], matchStates: {} })).toHaveLength(0);
-  });
-});
-
 const todayIso = berlinCalendarToday();
 const yesterdayIso = berlinCalendarYesterday();
+
+describe("buildLiveMatchesFromRaw", () => {
+  it("returns empty without states", () => {
+    expect(
+      buildLiveMatchesFromRaw({ matchDays: [], matchStates: {}, matchSeries: {} }),
+    ).toHaveLength(0);
+  });
+
+  it("propagates matchSeriesClass from matchSeries metadata", () => {
+    const result = buildLiveMatchesFromRaw({
+      matchDays: [
+        {
+          date: todayIso,
+          matches: [
+            {
+              id: "pokal-1",
+              date: todayIso,
+              team1: "t1",
+              team2: "t2",
+              matchSeries: "series-pokal",
+            },
+          ],
+        },
+      ],
+      matchSeries: {
+        "series-pokal": { class: "Competition" },
+        "series-league": { class: "League" },
+      },
+      matchStates: {
+        "pokal-1": { started: true, finished: false, matchSets: [] },
+      },
+    });
+
+    expect(result).toHaveLength(1);
+    expect(result[0]?.matchSeriesClass).toBe("Competition");
+  });
+
+  it("deduplicates by match id when the same match appears in multiple days", () => {
+    const result = buildLiveMatchesFromRaw({
+      matchDays: [
+        {
+          date: todayIso,
+          matches: [
+            {
+              id: "dup",
+              date: todayIso,
+              team1: "t1",
+              team2: "t2",
+              teamDescription1: "First",
+              matchSeries: "series-a",
+            },
+          ],
+        },
+        {
+          date: todayIso,
+          matches: [
+            {
+              id: "dup",
+              date: todayIso,
+              team1: "t1",
+              team2: "t2",
+              teamDescription1: "Second",
+              matchSeries: "series-b",
+            },
+          ],
+        },
+      ],
+      matchSeries: {
+        "series-a": { class: "League" },
+        "series-b": { class: "Competition" },
+      },
+      matchStates: {
+        dup: { started: true, finished: false, matchSets: [] },
+      },
+    });
+
+    expect(result).toHaveLength(1);
+    expect(result[0]?.team1Name).toBe("Second");
+    expect(result[0]?.matchSeriesClass).toBe("Competition");
+  });
+});
 
 describe("handleGetSamsTicker", () => {
   afterEach(() => {

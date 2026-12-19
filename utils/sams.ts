@@ -27,6 +27,9 @@ export const SAMS_TARGET_CLUB_SLUGS = SAMS_TARGET_CLUB_NAMES.map((name) => slugi
 /** Slug of the primary club (`SAMS.name`) — logos may be inverted on dark highlight rows. */
 export const SAMS_PRIMARY_CLUB_SLUG = slugify(SAMS.name);
 
+/** Primary configured club display name (`SAMS.name`), used for live-ticker name matching. */
+export const SAMS_PRIMARY_CLUB_NAME = SAMS.name;
+
 const samsTargetClubSlugSet = new Set<string>(SAMS_TARGET_CLUB_SLUGS);
 
 /** True when a SAMS ranking row belongs to the primary club (`SAMS.name`). */
@@ -167,6 +170,79 @@ export function getOwnedSamsTeamUuids<T extends TeamLike>(teams: readonly T[]): 
   }
 
   return teamUuids;
+}
+
+type TeamNameLike = {
+  name?: NullableString;
+};
+
+/** Normalizes SAMS ticker / team names for stable equality and prefix checks. */
+export function normalizeSamsLiveTickerTeamName(teamName: NullableString): string {
+  if (!teamName) return "";
+  return teamName.trim().replace(/\s+/g, " ").toLocaleLowerCase();
+}
+
+const normalizedTargetClubNames = SAMS_TARGET_CLUB_NAMES.map((clubName) =>
+  normalizeSamsLiveTickerTeamName(clubName),
+).filter((clubName) => clubName.length > 0);
+
+function isNormalizedOwnedTargetClubTeamName(normalizedTeamName: string): boolean {
+  if (!normalizedTeamName) return false;
+  for (const clubPrefix of normalizedTargetClubNames) {
+    if (normalizedTeamName === clubPrefix) return true;
+    if (normalizedTeamName.startsWith(`${clubPrefix} `)) return true;
+  }
+  return false;
+}
+
+function isOwnedSamsLiveTickerTeamName(
+  teamName: NullableString,
+  ourTeamNames: ReadonlySet<string>,
+): boolean {
+  const normalized = normalizeSamsLiveTickerTeamName(teamName);
+  if (!normalized) return false;
+  if (ourTeamNames.has(normalized)) return true;
+  return isNormalizedOwnedTargetClubTeamName(normalized);
+}
+
+/** Normalized configured SAMS team names from synced team records. */
+export function getOwnedSamsTeamNames<T extends TeamNameLike>(teams: readonly T[]): Set<string> {
+  const teamNames = new Set<string>();
+
+  for (const team of teams) {
+    const normalized = normalizeSamsLiveTickerTeamName(team.name);
+    if (normalized) teamNames.add(normalized);
+  }
+
+  return teamNames;
+}
+
+type OwnedLiveMatchSideLike = {
+  team1Uuid: string;
+  team2Uuid: string;
+  team1Name: string;
+  team2Name: string;
+  matchSeriesClass?: string;
+};
+
+/**
+ * Resolves which side of a live ticker match belongs to our club.
+ * UUID match is authoritative; name matching applies only to non-league series (e.g. Pokal).
+ */
+export function resolveOwnedLiveMatchSide(
+  match: OwnedLiveMatchSideLike,
+  ourTeamUuids: ReadonlySet<string>,
+  ourTeamNames: ReadonlySet<string>,
+): "team1" | "team2" | null {
+  if (ourTeamUuids.has(match.team1Uuid)) return "team1";
+  if (ourTeamUuids.has(match.team2Uuid)) return "team2";
+
+  const seriesClass = match.matchSeriesClass;
+  if (!seriesClass || seriesClass === "League") return null;
+
+  if (isOwnedSamsLiveTickerTeamName(match.team1Name, ourTeamNames)) return "team1";
+  if (isOwnedSamsLiveTickerTeamName(match.team2Name, ourTeamNames)) return "team2";
+  return null;
 }
 
 export function getOwnedSamsSportsclubUuids<T extends TeamLike>(teams: readonly T[]): Set<string> {

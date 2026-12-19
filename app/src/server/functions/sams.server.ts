@@ -695,6 +695,7 @@ const RawTickerMatchSchema = z
     team1: z.string(),
     teamDescription2: z.string().optional(),
     team2: z.string(),
+    matchSeries: z.string().optional(),
   })
   .loose();
 
@@ -726,6 +727,17 @@ const RawTickerResponseSchema = z
   .object({
     matchDays: z.array(RawTickerMatchDaySchema).optional().default([]),
     matchStates: z.record(z.string(), RawTickerMatchStateSchema).optional().default({}),
+    matchSeries: z
+      .record(
+        z.string(),
+        z
+          .object({
+            class: z.string().optional(),
+          })
+          .loose(),
+      )
+      .optional()
+      .default({}),
   })
   .loose();
 
@@ -740,6 +752,7 @@ export function buildLiveMatchesFromRaw(raw: z.infer<typeof RawTickerResponseSch
       team2Name: string;
       matchDate?: string | number;
       matchTime?: string;
+      matchSeries?: string;
     }
   >();
   for (const day of raw.matchDays) {
@@ -751,6 +764,7 @@ export function buildLiveMatchesFromRaw(raw: z.infer<typeof RawTickerResponseSch
         team2Name: match.teamDescription2 ?? match.team2,
         matchDate: match.date ?? day.date,
         matchTime: match.time,
+        matchSeries: match.matchSeries,
       });
     }
   }
@@ -764,6 +778,9 @@ export function buildLiveMatchesFromRaw(raw: z.infer<typeof RawTickerResponseSch
     if (!isBerlinCalendarDay(teams.matchDate)) continue;
     const matchDate = normalizeTickerMatchDate(teams.matchDate);
     if (!matchDate) continue;
+    const matchSeriesClass = teams.matchSeries
+      ? raw.matchSeries[teams.matchSeries]?.class
+      : undefined;
     liveMatches.push({
       matchUuid,
       team1Uuid: teams.team1Uuid,
@@ -772,6 +789,7 @@ export function buildLiveMatchesFromRaw(raw: z.infer<typeof RawTickerResponseSch
       team2Name: teams.team2Name,
       matchDate,
       matchTime: teams.matchTime,
+      ...(matchSeriesClass ? { matchSeriesClass } : {}),
       state: {
         started: state.started,
         finished: state.finished,
