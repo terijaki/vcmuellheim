@@ -64,25 +64,36 @@ test.describe("public smoke", () => {
 
     const teamsResponse = await page.goto("/teams", { waitUntil: "domcontentloaded" });
     expect(teamsResponse?.ok()).toBeTruthy();
+    await page.waitForLoadState("networkidle");
 
-    await page.getByRole("button", { name: "Team finden & Kontakt ›" }).click();
-    await expect(page.getByText("Wie viel Erfahrung hast du?")).toBeVisible();
+    const finder = page.locator("#team-kontakt");
+    const openFinder = finder.getByRole("button", { name: "Team finden & Kontakt ›" });
+    await expect(openFinder).toBeVisible();
+    await expect(async () => {
+      if (await openFinder.isVisible()) {
+        await openFinder.click();
+      }
+      await expect(finder.getByText("Wie viel Erfahrung hast du?")).toBeVisible({ timeout: 2_000 });
+    }).toPass({ timeout: 15_000 });
+
     await expect(
-      page.getByRole("button", { name: "Noch wenig oder keine Erfahrung" }),
+      finder.getByRole("button", { name: "Noch wenig oder keine Erfahrung" }),
     ).toBeVisible();
-    await expect(page.getByRole("button", { name: "Grundkenntnisse / Hobby" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Ich habe schon Liga gespielt" })).toBeVisible();
+    await expect(finder.getByRole("button", { name: "Grundkenntnisse / Hobby" })).toBeVisible();
+    await expect(
+      finder.getByRole("button", { name: "Ich habe schon Liga gespielt" }),
+    ).toBeVisible();
 
-    await page.getByRole("button", { name: "Ich habe schon Liga gespielt" }).click();
-    await expect(page.getByText("Ligabetrieb oder Freizeit?")).toBeVisible();
-    await page.getByRole("button", { name: "← Zurück" }).click();
-    await expect(page.getByText("Wie viel Erfahrung hast du?")).toBeVisible();
+    await finder.getByRole("button", { name: "Ich habe schon Liga gespielt" }).click();
+    await expect(finder.getByText("Ligabetrieb oder Freizeit?")).toBeVisible();
+    await finder.getByRole("button", { name: "← Zurück" }).click();
+    await expect(finder.getByText("Wie viel Erfahrung hast du?")).toBeVisible();
 
-    await page.getByRole("button", { name: "Noch wenig oder keine Erfahrung" }).click();
-    await expect(page.getByText("Jugend oder Erwachsene?")).toBeVisible();
-    await page.getByRole("button", { name: "Erwachsene" }).click();
-    await expect(page.getByText("Freizeit 2")).toBeVisible();
-    const finderMailto = page
+    await finder.getByRole("button", { name: "Noch wenig oder keine Erfahrung" }).click();
+    await expect(finder.getByText("Jugend oder Erwachsene?")).toBeVisible();
+    await finder.getByRole("button", { name: "Erwachsene" }).click();
+    await expect(finder.getByText("Freizeit 2")).toBeVisible();
+    const finderMailto = finder
       .locator('a[href^="mailto:"]')
       .filter({ hasText: "Kontakt aufnehmen" })
       .first();
