@@ -111,7 +111,6 @@ export default function TeamFinderContact({
               </Stack>
             )}
 
-
             {step.kind === "ageScope" && (
               <FinderQuestion
                 title="Jugend oder Erwachsene?"
