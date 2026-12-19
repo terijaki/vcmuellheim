@@ -33,13 +33,14 @@ export type AppTermineQueryOptions = {
   range?: "past" | "future";
   limit?: number;
   homeOnly?: boolean;
-  teamUuid?: string;
+  /** Parent and/or seasonal alias UUIDs that identify the same club team. */
+  teamUuids?: readonly string[];
 };
 
 const DEFAULT_PAGE_SIZE = 50;
 
-function matchInvolvesTeam(match: AppTermineMatchInput, teamUuid: string): boolean {
-  return match.team1.uuid === teamUuid || match.team2.uuid === teamUuid;
+function matchInvolvesTeam(match: AppTermineMatchInput, teamUuids: ReadonlySet<string>): boolean {
+  return teamUuids.has(match.team1.uuid) || teamUuids.has(match.team2.uuid);
 }
 
 export class AppTermineRepository {
@@ -70,7 +71,9 @@ export class AppTermineRepository {
     const rangePrefix =
       options.range === "past" ? "P#" : options.range === "future" ? "F#" : undefined;
     const order = options.range === "past" ? false : true;
-    const needsPostFilter = Boolean(options.teamUuid);
+    const teamUuidSet =
+      options.teamUuids && options.teamUuids.length > 0 ? new Set(options.teamUuids) : undefined;
+    const needsPostFilter = Boolean(teamUuidSet);
     const targetCount = options.limit;
 
     const collected: AppTermineMatchInput[] = [];
@@ -101,9 +104,8 @@ export class AppTermineRepository {
           "Failed to parse app Termine match",
         ),
       );
-      const teamUuid = options.teamUuid;
-      if (teamUuid) {
-        batch = batch.filter((match) => matchInvolvesTeam(match, teamUuid));
+      if (teamUuidSet) {
+        batch = batch.filter((match) => matchInvolvesTeam(match, teamUuidSet));
       }
 
       for (const match of batch) {

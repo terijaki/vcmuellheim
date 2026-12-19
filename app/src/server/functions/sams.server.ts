@@ -37,6 +37,7 @@ import { calculateLastResultCap } from "@webapp/utils/ranking";
 import { resolveConfiguredSamsClubsFromRecords } from "@/lib/sams/club-resolution";
 import {
   dedupeSamsMatchesByUuid,
+  expandSamsTeamUuidFilter,
   resolveSyncedSeasonUuidFromTeams,
   resolveEffectiveSamsSportsclubUuids,
   shouldResolveDefaultSamsSportsclubs,
@@ -212,10 +213,30 @@ async function loadMatchesFromProjections({
     matches = matches.filter((match) => match.leagueUuid === league);
   }
   if (team) {
-    matches = matches.filter((match) => match.team1.uuid === team || match.team2.uuid === team);
+    const { items: samsTeams } = await getAllSamsTeams();
+    const teamUuidSet = expandSamsTeamUuidFilter(team, samsTeams);
+    matches = matches.filter(
+      (match) => teamUuidSet.has(match.team1.uuid) || teamUuidSet.has(match.team2.uuid),
+    );
   }
 
   return dedupeSamsMatchesByUuid(matches);
+}
+
+/** Parent league UUIDs plus seasonal cup/tournament aliases from synced teams. */
+export async function resolveExpandedSamsTeamUuidSet(
+  teamUuids: readonly string[],
+): Promise<Set<string>> {
+  if (teamUuids.length === 0) return new Set();
+
+  const { items: samsTeams } = await getAllSamsTeams();
+  const teamUuidSet = new Set<string>();
+  for (const teamUuid of teamUuids) {
+    for (const expanded of expandSamsTeamUuidFilter(teamUuid, samsTeams)) {
+      teamUuidSet.add(expanded);
+    }
+  }
+  return teamUuidSet;
 }
 
 /** Schedule projection matches for one or more SAMS team UUIDs (ICS calendar, etc.). */
@@ -233,7 +254,12 @@ export async function loadScheduleMatchesForSamsTeamUuids(
   });
   if (!seasonUuid || sportsclubUuids.length === 0) return [];
 
-  const teamUuidSet = new Set(teamUuids);
+  const teamUuidSet = new Set<string>();
+  for (const teamUuid of teamUuids) {
+    for (const expanded of expandSamsTeamUuidFilter(teamUuid, samsTeams)) {
+      teamUuidSet.add(expanded);
+    }
+  }
   const projectionMatches = await samsScheduleProjectionRepository.listMatchesForSportsclubs(
     sportsclubUuids,
     seasonUuid,
@@ -299,7 +325,10 @@ function mapAppTermineMatchToLeagueMatch(match: AppTermineMatchInput): LeagueMat
     uuid: match.matchUuid,
     ...(match.date ? { date: match.date } : {}),
     ...(match.time ? { time: match.time } : {}),
+    ...(match.series ? { series: match.series } : {}),
     ...(match.leagueUuid ? { leagueUuid: match.leagueUuid } : {}),
+    ...(match.competitionUuid ? { competitionUuid: match.competitionUuid } : {}),
+    ...(match.competitionName ? { competitionName: match.competitionName } : {}),
     ...(match.seasonUuid ? { seasonUuid: match.seasonUuid } : {}),
     team1: match.team1,
     team2: match.team2,
@@ -373,11 +402,17 @@ export async function handleGetCurrentTermine(input?: {
   homeOnly?: boolean;
   team?: string;
 }) {
+  let teamUuids: string[] | undefined;
+  if (input?.team) {
+    const { items: samsTeams } = await getAllSamsTeams();
+    teamUuids = [...expandSamsTeamUuidFilter(input.team, samsTeams)];
+  }
+
   const matches = await appTermineRepository.query({
     range: input?.range,
     limit: input?.limit,
     homeOnly: input?.homeOnly,
-    teamUuid: input?.team,
+    teamUuids,
   });
 
   const ownedTeamUuids = [...new Set(matches.flatMap((match) => match.ownedTeamUuids))].sort(
@@ -399,6 +434,7 @@ export async function handleGetCurrentTermine(input?: {
     matchesWithMeta: matches.map((match) => ({
       ...mapAppTermineMatchToLeagueMatch(match),
       leagueName: match.leagueName,
+      competitionName: match.competitionName,
       isHomeGame: match.isHomeGame,
     })),
   };
@@ -671,7 +707,27 @@ export async function handleServeClubLogo(clubUuid: string): Promise<Response> {
 
 export async function handleServeTeamLogo(teamUuid: string): Promise<Response> {
   const logo = await samsTeamLogoRepository.get(teamUuid);
-  return serveStoredLogoUrl(logo?.logoUrl);
+  if (logo?.logoUrl) {
+    return serveStoredLogoUrl(logo.logoUrl);
+  }
+
+  // Cup/tournament alias UUID → parent league team or club logo.
+  const { items: samsTeams } = await getAllSamsTeams();
+  const parentTeam = samsTeams.find((team) =>
+    (team.aliases ?? []).some((alias) => alias.uuid === teamUuid),
+  );
+  if (parentTeam) {
+    const parentLogo = await samsTeamLogoRepository.get(parentTeam.uuid);
+    if (parentLogo?.logoUrl) {
+      return serveStoredLogoUrl(parentLogo.logoUrl);
+    }
+    const clubLogo = await samsClubLogoRepository.get(parentTeam.sportsclubUuid);
+    if (clubLogo?.logoUrl) {
+      return serveStoredLogoUrl(clubLogo.logoUrl);
+    }
+  }
+
+  return serveStoredLogoUrl(undefined);
 }
 
 // ── SAMS Live Ticker proxy ────────────────────────────────────────────────────
@@ -695,7 +751,6 @@ const RawTickerMatchSchema = z
     team1: z.string(),
     teamDescription2: z.string().optional(),
     team2: z.string(),
-    matchSeries: z.string().optional(),
   })
   .loose();
 
@@ -727,17 +782,6 @@ const RawTickerResponseSchema = z
   .object({
     matchDays: z.array(RawTickerMatchDaySchema).optional().default([]),
     matchStates: z.record(z.string(), RawTickerMatchStateSchema).optional().default({}),
-    matchSeries: z
-      .record(
-        z.string(),
-        z
-          .object({
-            class: z.string().optional(),
-          })
-          .loose(),
-      )
-      .optional()
-      .default({}),
   })
   .loose();
 
@@ -752,7 +796,6 @@ export function buildLiveMatchesFromRaw(raw: z.infer<typeof RawTickerResponseSch
       team2Name: string;
       matchDate?: string | number;
       matchTime?: string;
-      matchSeries?: string;
     }
   >();
   for (const day of raw.matchDays) {
@@ -764,7 +807,6 @@ export function buildLiveMatchesFromRaw(raw: z.infer<typeof RawTickerResponseSch
         team2Name: match.teamDescription2 ?? match.team2,
         matchDate: match.date ?? day.date,
         matchTime: match.time,
-        matchSeries: match.matchSeries,
       });
     }
   }
@@ -778,9 +820,6 @@ export function buildLiveMatchesFromRaw(raw: z.infer<typeof RawTickerResponseSch
     if (!isBerlinCalendarDay(teams.matchDate)) continue;
     const matchDate = normalizeTickerMatchDate(teams.matchDate);
     if (!matchDate) continue;
-    const matchSeriesClass = teams.matchSeries
-      ? raw.matchSeries[teams.matchSeries]?.class
-      : undefined;
     liveMatches.push({
       matchUuid,
       team1Uuid: teams.team1Uuid,
@@ -789,7 +828,6 @@ export function buildLiveMatchesFromRaw(raw: z.infer<typeof RawTickerResponseSch
       team2Name: teams.team2Name,
       matchDate,
       matchTime: teams.matchTime,
-      ...(matchSeriesClass ? { matchSeriesClass } : {}),
       state: {
         started: state.started,
         finished: state.finished,

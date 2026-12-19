@@ -2,12 +2,28 @@ import { Box, Flex, Grid, GridCol, Group, Stack, Text } from "@mantine/core";
 import dayjs from "dayjs";
 import "dayjs/locale/de";
 import { FaSquarePollVertical as IconResult } from "@webapp/components/icons";
-import type { LeagueMatchesResponse } from "@/lambda/sams/types";
-import { getOwnedSamsTeamUuids } from "@/utils/sams";
+import type { LeagueMatch, LeagueMatchesResponse } from "@/lambda/sams/types";
+import {
+  getOwnedSamsTeamUuids,
+  isHighlightedSamsTeamWin,
+  resolveSamsMatchSeriesLabel,
+} from "@/utils/sams";
 import { useSamsTeams } from "../hooks/dataQueries";
 import MapsLink from "./MapsLink";
 
 dayjs.locale("de");
+
+function matchSeriesLabel(
+  match: LeagueMatch,
+  leagues: ReadonlyMap<string, string>,
+  uniqueLeague: boolean,
+): string | undefined {
+  if (match.competitionName) {
+    return resolveSamsMatchSeriesLabel(match);
+  }
+  if (uniqueLeague) return undefined;
+  return match.leagueUuid ? leagues.get(match.leagueUuid) : undefined;
+}
 
 export default function Matches({
   matches = [],
@@ -27,7 +43,7 @@ export default function Matches({
   leagueNameByUuid?: Readonly<Record<string, string>>;
 }) {
   const { data: samsTeams } = useSamsTeams({
-    enabled: !ownedTeamUuids || !leagueNameByUuid,
+    enabled: !ownedTeamUuids || !leagueNameByUuid || Boolean(highlightTeamUuid),
   });
   if (!matches || matches.length === 0) return null;
   // define how dates should be displayed
@@ -62,15 +78,16 @@ export default function Matches({
         <Stack gap={0}>
           {matches.map((match, index) => {
             const winnerId = match.result?.winner;
-            // determine if this is a win for the club/team
-            let winForClubOrTeam = Boolean(winnerId && winnerId === highlightTeamUuid);
-            if (!highlightTeamUuid)
-              winForClubOrTeam = Boolean(winnerId && ourTeamUuids.has(winnerId));
+            const winForClubOrTeam = isHighlightedSamsTeamWin(winnerId, {
+              highlightTeamUuid,
+              ownedTeamUuids: ourTeamUuids,
+              teams: ourTeams || [],
+            });
             // determine if the index is odd or even for alternating background colors
             const oddIndex = Boolean((isOddMatches ? index : index + 1) % 2 === 0);
             const team1 = match.team1;
             const team2 = match.team2;
-            const leagueName = match.leagueUuid && leagues.get(match.leagueUuid);
+            const seriesLabel = matchSeriesLabel(match, leagues, uniqueLeague);
             return (
               <Grid
                 key={match.uuid}
@@ -132,9 +149,9 @@ export default function Matches({
                         {team2?.name}
                       </Text>
                     </Text>
-                    {!uniqueLeague && leagueName && (
+                    {seriesLabel && (
                       <Text c="lion" size="sm">
-                        {leagueName}
+                        {seriesLabel}
                       </Text>
                     )}
                   </Stack>
@@ -186,7 +203,7 @@ export default function Matches({
           const oddIndex = Boolean((isOddMatches ? index : index + 1) % 2 === 0);
           const team1 = match.team1;
           const team2 = match.team2;
-          const leagueName = match.leagueUuid && leagues.get(match.leagueUuid);
+          const seriesLabel = matchSeriesLabel(match, leagues, uniqueLeague);
 
           return (
             <Grid
@@ -241,9 +258,9 @@ export default function Matches({
                       {team2?.name}
                     </Text>
                   </Text>
-                  {!uniqueLeague && leagueName && (
+                  {seriesLabel && (
                     <Text c="lion" size="sm">
-                      {leagueName}
+                      {seriesLabel}
                     </Text>
                   )}
                 </Stack>

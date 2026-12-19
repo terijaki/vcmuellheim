@@ -229,6 +229,13 @@ export const samsClubSchema = z.object({
   ttl: z.number().int().positive().describe("Unix timestamp for DynamoDB TTL (1-year expiry)"),
 });
 
+/** Seasonal cup/tournament team UUID that aliases a parent league team. */
+export const samsTeamSeasonalAliasSchema = z.object({
+  uuid: z.string().min(1),
+  seasonUuid: z.string().min(1),
+  competitionUuid: z.string().min(1).optional(),
+});
+
 /** SAMS team record (from provider club-season team events) */
 export const samsTeamSchema = z.object({
   uuid: z.string().min(1),
@@ -240,6 +247,8 @@ export const samsTeamSchema = z.object({
   leagueUuid: z.string().min(1),
   leagueName: z.string().min(1),
   leagueHierarchyLevel: z.number().nonnegative().optional(),
+  /** Cup/tournament team UUIDs that resolve to this league team for a season. */
+  aliases: z.array(samsTeamSeasonalAliasSchema).optional(),
   seasonUuid: z.string().min(1),
   seasonName: z.string().min(1),
   snapshotVersion: z.string().min(1).optional(),
@@ -421,8 +430,11 @@ export const appTermineMatchSchema = z.object({
   matchUuid: z.string().min(1),
   date: z.string().optional(),
   time: z.string().optional(),
+  series: z.enum(["league", "competition"]).optional(),
   leagueUuid: z.string().min(1).optional(),
   leagueName: z.string().min(1).optional(),
+  competitionUuid: z.string().min(1).optional(),
+  competitionName: z.string().min(1).optional(),
   seasonUuid: z.string().min(1).optional(),
   team1: samsProjectionMatchSchema.shape.team1,
   team2: samsProjectionMatchSchema.shape.team2,
@@ -445,8 +457,11 @@ export const heimspielCardSchema = z.object({
   matchUuid: z.string().min(1),
   date: z.string().optional(),
   time: z.string().optional(),
+  series: z.enum(["league", "competition"]).optional(),
   leagueUuid: z.string().min(1).optional(),
   leagueName: z.string().min(1).optional(),
+  competitionUuid: z.string().min(1).optional(),
+  competitionName: z.string().min(1).optional(),
   team1Uuid: z.string().min(1),
   team2Uuid: z.string().min(1),
   opponentName: z.string().min(1),

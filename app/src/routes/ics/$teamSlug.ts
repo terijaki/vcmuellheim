@@ -7,11 +7,15 @@
  */
 
 import type { LeagueMatch } from "@/lambda/sams/types";
-import { loadScheduleMatchesForSamsTeamUuids } from "@webapp/server/functions/sams.server";
+import {
+  loadScheduleMatchesForSamsTeamUuids,
+  resolveExpandedSamsTeamUuidSet,
+} from "@webapp/server/functions/sams.server";
 import { Club } from "@project.config";
 import { createFileRoute } from "@tanstack/react-router";
 import { formatSamsMatchLocationLine } from "@/utils/format-sams-match-location";
 import { filterHomeMatches } from "@/utils/sams-match-filter";
+import { resolveSamsMatchSeriesLabel } from "@/utils/sams";
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
 import timezone from "dayjs/plugin/timezone";
@@ -85,8 +89,12 @@ function convertMatchToIcs(
       : match.team1
     : undefined;
 
+  const seriesLabel = resolveSamsMatchSeriesLabel({
+    competitionName: match.competitionName,
+    leagueName: teamLeagueName,
+  });
   const baseDesc = [
-    teamLeagueName,
+    seriesLabel,
     hostTeam ? `Heim: ${hostTeam.name}` : null,
     guestTeam ? `Gast: ${guestTeam.name}` : null,
   ]
@@ -94,13 +102,16 @@ function convertMatchToIcs(
     .join(", ");
   const score = match.result?.setPoints;
   const description = score ? `Ergebnis: ${score}, ${baseDesc}` : baseDesc;
+  const summary = seriesLabel
+    ? `${match.team1.name} vs ${match.team2.name} (${seriesLabel})`
+    : `${match.team1.name} vs ${match.team2.name}`;
 
   return {
     start: { date: startTime.toDate(), type: "DATE-TIME" },
     duration: { hours: 3 },
     stamp: { date: timestamp, type: "DATE-TIME" },
     uid: match.uuid,
-    summary: `${match.team1.name} vs ${match.team2.name}`,
+    summary,
     description,
     location: formatSamsMatchLocationLine(match.location),
   };
@@ -146,8 +157,11 @@ export const Route = createFileRoute("/ics/$teamSlug")({
 
           const timestamp = new Date();
           const matches = await loadScheduleMatchesForSamsTeamUuids(teamSamsUuids);
+          const ownedTeamUuids = homeGamesOnly
+            ? await resolveExpandedSamsTeamUuidSet(teamSamsUuids)
+            : new Set(teamSamsUuids);
           const scopedMatches = homeGamesOnly
-            ? filterHomeMatches(matches, new Set(teamSamsUuids))
+            ? filterHomeMatches(matches, ownedTeamUuids)
             : matches;
           const matchEvents = scopedMatches
             .map((match) => convertMatchToIcs(match, teamLeagueName, timestamp))
