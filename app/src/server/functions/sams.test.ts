@@ -159,13 +159,82 @@ describe("application read models", () => {
         ttl: 1,
       },
     ]);
+    mockTeams.mockResolvedValue({ items: [team], lastEvaluatedKey: undefined });
 
     const result = await handleGetCurrentTabelle();
     expect(result.leagueUuids).toEqual(["l1"]);
     expect(result.rankingsByLeagueUuid.l1?.teams?.[0]?.logoUrl).toBe(
       "https://cdn.example.com/logo.png",
     );
-    expect(mockTeams).not.toHaveBeenCalled();
+    expect(result.ownedTeamUuids).toEqual(["t1"]);
+    expect(result.lastResultCap).toBe(6);
+    expect(mockTeams).toHaveBeenCalled();
+  });
+
+  it("expands Tabelle ownedTeamUuids with cup aliases while keeping lastResultCap on league count", async () => {
+    mockAppTabelleList.mockResolvedValue([
+      {
+        datasetId: "current",
+        leagueSortKey: "00004#l1",
+        type: "apptabelle",
+        leagueUuid: "l1",
+        leagueName: "BL",
+        seasonUuid: "season-synced",
+        seasonName: "25/26",
+        teams: [
+          {
+            uuid: "team-a",
+            teamName: "VC 1",
+            rank: 1,
+            sportsclubUuid: "club-1",
+          },
+        ],
+        ownedTeamUuids: ["team-a"],
+        updatedAt: "2026-01-01T00:00:00.000Z",
+        ttl: 1,
+      },
+      {
+        datasetId: "current",
+        leagueSortKey: "00005#l2",
+        type: "apptabelle",
+        leagueUuid: "l2",
+        leagueName: "RL",
+        seasonUuid: "season-synced",
+        seasonName: "25/26",
+        teams: [
+          {
+            uuid: "team-b",
+            teamName: "VC 2",
+            rank: 2,
+            sportsclubUuid: "club-1",
+          },
+        ],
+        ownedTeamUuids: ["team-b"],
+        updatedAt: "2026-01-01T00:00:00.000Z",
+        ttl: 1,
+      },
+    ]);
+    mockTeams.mockResolvedValue({
+      items: [
+        {
+          ...team,
+          uuid: "team-a",
+          aliases: [{ uuid: "team-a-cup", seasonUuid: "season-synced" }],
+        },
+        {
+          ...team,
+          uuid: "team-b",
+          leagueUuid: "l2",
+          aliases: [{ uuid: "team-b-cup", seasonUuid: "season-synced" }],
+        },
+      ],
+      lastEvaluatedKey: undefined,
+    });
+
+    const result = await handleGetCurrentTabelle();
+    // Cap uses unexpanded league team count (2 → floor(2 * 2.3) = 4 → clamped to min 6).
+    expect(result.lastResultCap).toBe(6);
+    expect(result.ownedTeamUuids).toEqual(["team-a", "team-a-cup", "team-b", "team-b-cup"]);
   });
 
   it("uses Termine read model for default match queries", async () => {
