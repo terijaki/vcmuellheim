@@ -267,6 +267,7 @@ const API_KEY_SCOPE_OPTIONS: { value: ApiKeyScope; label: string }[] = [
   { value: "events", label: "Events" },
   { value: "volunteerEvents", label: "Helferevents" },
   { value: "bus", label: "Vereinsbus" },
+  { value: "teams", label: "Teams" },
 ];
 
 function isApiKeyScope(value: string): value is ApiKeyScope {

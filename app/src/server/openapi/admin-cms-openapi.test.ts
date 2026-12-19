@@ -14,8 +14,28 @@ describe("admin CMS OpenAPI document", () => {
     expect(doc.paths["/api/admin/news/{id}/publish"]).toBeDefined();
     expect(doc.paths["/api/admin/media/upload-url"]).toBeDefined();
     expect(doc.paths["/api/admin/media/process"]).toBeDefined();
-    expect(doc.paths["/api/admin/events"]).toBeDefined();
-    expect(doc.paths["/api/admin/events/{id}"]).toBeDefined();
+    const events = doc.paths["/api/admin/events"] as { get?: unknown; post?: unknown };
+    expect(events.get).toBeDefined();
+    expect(events.post).toBeDefined();
+    const eventById = doc.paths["/api/admin/events/{id}"] as {
+      get?: unknown;
+      patch?: unknown;
+      delete?: unknown;
+    };
+    expect(eventById.get).toBeDefined();
+    expect(eventById.patch).toBeDefined();
+    expect(eventById.delete).toBeDefined();
+    const teams = doc.paths["/api/admin/teams"] as { get?: unknown; post?: unknown };
+    expect(teams.get).toBeDefined();
+    expect(teams.post).toBeDefined();
+    const teamById = doc.paths["/api/admin/teams/{id}"] as {
+      get?: unknown;
+      patch?: unknown;
+      delete?: unknown;
+    };
+    expect(teamById.get).toBeDefined();
+    expect(teamById.patch).toBeDefined();
+    expect(teamById.delete).toBeDefined();
     const volunteerEvents = doc.paths["/api/admin/volunteer-events"] as {
       get?: unknown;
       post?: unknown;
@@ -42,6 +62,10 @@ describe("admin CMS OpenAPI document", () => {
     expect(busById.delete).toBeDefined();
     expect(doc.info.description).toContain("imageS3Keys");
     expect(doc.info.description).toContain("volunteerEvents");
+    expect(doc.info.description).toContain("teams");
+    expect(doc.components.schemas.CreateEventRequest).toBeDefined();
+    expect(doc.components.schemas.Team).toBeDefined();
+    expect(doc.components.schemas.TrainingSchedule).toBeDefined();
     const newsArticle = doc.components.schemas.NewsArticle as {
       properties?: Record<string, unknown>;
     };

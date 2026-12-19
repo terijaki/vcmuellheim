@@ -40,6 +40,11 @@ export async function handleGetTeamBySlug(slug: string) {
   return team ? parseServerData(teamSchema, team, "Failed to parse team data") : null;
 }
 
+export async function handleGetTeamById(id: string) {
+  const team = await teamRepository.getById(id);
+  return team ? parseServerData(teamSchema, team, "Failed to parse team data") : null;
+}
+
 export async function handleCreateTeam(data: TeamInput) {
   const id = crypto.randomUUID();
   const slug = slugify(data.name, true);

@@ -53,6 +53,7 @@ import { Route as ApiAdminBusRouteImport } from './routes/api/admin/bus'
 import { Route as ApiAdminEventsRouteImport } from './routes/api/admin/events'
 import { Route as ApiAdminNewsRouteImport } from './routes/api/admin/news'
 import { Route as ApiAdminOpenapiDotjsonRouteImport } from './routes/api/admin/openapi[.]json'
+import { Route as ApiAdminTeamsRouteImport } from './routes/api/admin/teams'
 import { Route as ApiAdminVolunteerEventsRouteImport } from './routes/api/admin/volunteer-events'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiDevSeedRouteImport } from './routes/api/dev/seed'
@@ -63,6 +64,7 @@ import { Route as ApiAdminEventsIdRouteImport } from './routes/api/admin/events.
 import { Route as ApiAdminMediaProcessRouteImport } from './routes/api/admin/media.process'
 import { Route as ApiAdminMediaUploadUrlRouteImport } from './routes/api/admin/media.upload-url'
 import { Route as ApiAdminNewsIdRouteImport } from './routes/api/admin/news.$id'
+import { Route as ApiAdminTeamsIdRouteImport } from './routes/api/admin/teams.$id'
 import { Route as ApiAdminVolunteerEventsIdRouteImport } from './routes/api/admin/volunteer-events.$id'
 import { Route as AdminLayoutVolunteerEventEventIdMessageRouteImport } from './routes/admin/_layout/volunteer-event_.$eventId.message'
 import { Route as ApiAdminNewsIdPublishRouteImport } from './routes/api/admin/news.$id.publish'
@@ -288,6 +290,11 @@ const ApiAdminOpenapiDotjsonRoute = ApiAdminOpenapiDotjsonRouteImport.update({
   path: '/api/admin/openapi.json',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAdminTeamsRoute = ApiAdminTeamsRouteImport.update({
+  id: '/api/admin/teams',
+  path: '/api/admin/teams',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAdminVolunteerEventsRoute = ApiAdminVolunteerEventsRouteImport.update({
   id: '/api/admin/volunteer-events',
   path: '/api/admin/volunteer-events',
@@ -337,6 +344,11 @@ const ApiAdminNewsIdRoute = ApiAdminNewsIdRouteImport.update({
   id: '/$id',
   path: '/$id',
   getParentRoute: () => ApiAdminNewsRoute,
+} as any)
+const ApiAdminTeamsIdRoute = ApiAdminTeamsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiAdminTeamsRoute,
 } as any)
 const ApiAdminVolunteerEventsIdRoute =
   ApiAdminVolunteerEventsIdRouteImport.update({
@@ -402,6 +414,7 @@ export interface FileRoutesByFullPath {
   '/api/admin/events': typeof ApiAdminEventsRouteWithChildren
   '/api/admin/news': typeof ApiAdminNewsRouteWithChildren
   '/api/admin/openapi.json': typeof ApiAdminOpenapiDotjsonRoute
+  '/api/admin/teams': typeof ApiAdminTeamsRouteWithChildren
   '/api/admin/volunteer-events': typeof ApiAdminVolunteerEventsRouteWithChildren
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/dev/seed': typeof ApiDevSeedRoute
@@ -416,6 +429,7 @@ export interface FileRoutesByFullPath {
   '/api/admin/media/process': typeof ApiAdminMediaProcessRoute
   '/api/admin/media/upload-url': typeof ApiAdminMediaUploadUrlRoute
   '/api/admin/news/$id': typeof ApiAdminNewsIdRouteWithChildren
+  '/api/admin/teams/$id': typeof ApiAdminTeamsIdRoute
   '/api/admin/volunteer-events/$id': typeof ApiAdminVolunteerEventsIdRouteWithChildren
   '/admin/volunteer-event/$eventId/message': typeof AdminLayoutVolunteerEventEventIdMessageRoute
   '/api/admin/news/$id/publish': typeof ApiAdminNewsIdPublishRoute
@@ -457,6 +471,7 @@ export interface FileRoutesByTo {
   '/api/admin/events': typeof ApiAdminEventsRouteWithChildren
   '/api/admin/news': typeof ApiAdminNewsRouteWithChildren
   '/api/admin/openapi.json': typeof ApiAdminOpenapiDotjsonRoute
+  '/api/admin/teams': typeof ApiAdminTeamsRouteWithChildren
   '/api/admin/volunteer-events': typeof ApiAdminVolunteerEventsRouteWithChildren
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/dev/seed': typeof ApiDevSeedRoute
@@ -471,6 +486,7 @@ export interface FileRoutesByTo {
   '/api/admin/media/process': typeof ApiAdminMediaProcessRoute
   '/api/admin/media/upload-url': typeof ApiAdminMediaUploadUrlRoute
   '/api/admin/news/$id': typeof ApiAdminNewsIdRouteWithChildren
+  '/api/admin/teams/$id': typeof ApiAdminTeamsIdRoute
   '/api/admin/volunteer-events/$id': typeof ApiAdminVolunteerEventsIdRouteWithChildren
   '/admin/volunteer-event/$eventId/message': typeof AdminLayoutVolunteerEventEventIdMessageRoute
   '/api/admin/news/$id/publish': typeof ApiAdminNewsIdPublishRoute
@@ -518,6 +534,7 @@ export interface FileRoutesById {
   '/api/admin/events': typeof ApiAdminEventsRouteWithChildren
   '/api/admin/news': typeof ApiAdminNewsRouteWithChildren
   '/api/admin/openapi.json': typeof ApiAdminOpenapiDotjsonRoute
+  '/api/admin/teams': typeof ApiAdminTeamsRouteWithChildren
   '/api/admin/volunteer-events': typeof ApiAdminVolunteerEventsRouteWithChildren
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/dev/seed': typeof ApiDevSeedRoute
@@ -532,6 +549,7 @@ export interface FileRoutesById {
   '/api/admin/media/process': typeof ApiAdminMediaProcessRoute
   '/api/admin/media/upload-url': typeof ApiAdminMediaUploadUrlRoute
   '/api/admin/news/$id': typeof ApiAdminNewsIdRouteWithChildren
+  '/api/admin/teams/$id': typeof ApiAdminTeamsIdRoute
   '/api/admin/volunteer-events/$id': typeof ApiAdminVolunteerEventsIdRouteWithChildren
   '/admin/_layout/volunteer-event_/$eventId/message': typeof AdminLayoutVolunteerEventEventIdMessageRoute
   '/api/admin/news/$id/publish': typeof ApiAdminNewsIdPublishRoute
@@ -579,6 +597,7 @@ export interface FileRouteTypes {
     | '/api/admin/events'
     | '/api/admin/news'
     | '/api/admin/openapi.json'
+    | '/api/admin/teams'
     | '/api/admin/volunteer-events'
     | '/api/auth/$'
     | '/api/dev/seed'
@@ -593,6 +612,7 @@ export interface FileRouteTypes {
     | '/api/admin/media/process'
     | '/api/admin/media/upload-url'
     | '/api/admin/news/$id'
+    | '/api/admin/teams/$id'
     | '/api/admin/volunteer-events/$id'
     | '/admin/volunteer-event/$eventId/message'
     | '/api/admin/news/$id/publish'
@@ -634,6 +654,7 @@ export interface FileRouteTypes {
     | '/api/admin/events'
     | '/api/admin/news'
     | '/api/admin/openapi.json'
+    | '/api/admin/teams'
     | '/api/admin/volunteer-events'
     | '/api/auth/$'
     | '/api/dev/seed'
@@ -648,6 +669,7 @@ export interface FileRouteTypes {
     | '/api/admin/media/process'
     | '/api/admin/media/upload-url'
     | '/api/admin/news/$id'
+    | '/api/admin/teams/$id'
     | '/api/admin/volunteer-events/$id'
     | '/admin/volunteer-event/$eventId/message'
     | '/api/admin/news/$id/publish'
@@ -694,6 +716,7 @@ export interface FileRouteTypes {
     | '/api/admin/events'
     | '/api/admin/news'
     | '/api/admin/openapi.json'
+    | '/api/admin/teams'
     | '/api/admin/volunteer-events'
     | '/api/auth/$'
     | '/api/dev/seed'
@@ -708,6 +731,7 @@ export interface FileRouteTypes {
     | '/api/admin/media/process'
     | '/api/admin/media/upload-url'
     | '/api/admin/news/$id'
+    | '/api/admin/teams/$id'
     | '/api/admin/volunteer-events/$id'
     | '/admin/_layout/volunteer-event_/$eventId/message'
     | '/api/admin/news/$id/publish'
@@ -727,6 +751,7 @@ export interface RootRouteChildren {
   ApiAdminEventsRoute: typeof ApiAdminEventsRouteWithChildren
   ApiAdminNewsRoute: typeof ApiAdminNewsRouteWithChildren
   ApiAdminOpenapiDotjsonRoute: typeof ApiAdminOpenapiDotjsonRoute
+  ApiAdminTeamsRoute: typeof ApiAdminTeamsRouteWithChildren
   ApiAdminVolunteerEventsRoute: typeof ApiAdminVolunteerEventsRouteWithChildren
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiDevSeedRoute: typeof ApiDevSeedRoute
@@ -1046,6 +1071,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAdminOpenapiDotjsonRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/admin/teams': {
+      id: '/api/admin/teams'
+      path: '/api/admin/teams'
+      fullPath: '/api/admin/teams'
+      preLoaderRoute: typeof ApiAdminTeamsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/admin/volunteer-events': {
       id: '/api/admin/volunteer-events'
       path: '/api/admin/volunteer-events'
@@ -1115,6 +1147,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/admin/news/$id'
       preLoaderRoute: typeof ApiAdminNewsIdRouteImport
       parentRoute: typeof ApiAdminNewsRoute
+    }
+    '/api/admin/teams/$id': {
+      id: '/api/admin/teams/$id'
+      path: '/$id'
+      fullPath: '/api/admin/teams/$id'
+      preLoaderRoute: typeof ApiAdminTeamsIdRouteImport
+      parentRoute: typeof ApiAdminTeamsRoute
     }
     '/api/admin/volunteer-events/$id': {
       id: '/api/admin/volunteer-events/$id'
@@ -1311,6 +1350,18 @@ const ApiAdminNewsRouteWithChildren = ApiAdminNewsRoute._addFileChildren(
   ApiAdminNewsRouteChildren,
 )
 
+interface ApiAdminTeamsRouteChildren {
+  ApiAdminTeamsIdRoute: typeof ApiAdminTeamsIdRoute
+}
+
+const ApiAdminTeamsRouteChildren: ApiAdminTeamsRouteChildren = {
+  ApiAdminTeamsIdRoute: ApiAdminTeamsIdRoute,
+}
+
+const ApiAdminTeamsRouteWithChildren = ApiAdminTeamsRoute._addFileChildren(
+  ApiAdminTeamsRouteChildren,
+)
+
 interface ApiAdminVolunteerEventsIdRouteChildren {
   ApiAdminVolunteerEventsIdRegistrationsRoute: typeof ApiAdminVolunteerEventsIdRegistrationsRoute
 }
@@ -1353,6 +1404,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAdminEventsRoute: ApiAdminEventsRouteWithChildren,
   ApiAdminNewsRoute: ApiAdminNewsRouteWithChildren,
   ApiAdminOpenapiDotjsonRoute: ApiAdminOpenapiDotjsonRoute,
+  ApiAdminTeamsRoute: ApiAdminTeamsRouteWithChildren,
   ApiAdminVolunteerEventsRoute: ApiAdminVolunteerEventsRouteWithChildren,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiDevSeedRoute: ApiDevSeedRoute,

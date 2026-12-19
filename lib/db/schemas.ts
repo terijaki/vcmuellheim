@@ -14,7 +14,7 @@ export const baseEntityFields = {
 } as const;
 
 /** Scope granted to a CMS API key. New areas are added here and chosen only when creating a key. */
-export const apiKeyScopeSchema = z.enum(["news", "events", "volunteerEvents", "bus"]);
+export const apiKeyScopeSchema = z.enum(["news", "events", "volunteerEvents", "bus", "teams"]);
 
 /** One or more scopes on a key. Legacy single-string values are coerced to a one-element array. */
 export const apiKeyScopesSchema = z.preprocess((value) => {

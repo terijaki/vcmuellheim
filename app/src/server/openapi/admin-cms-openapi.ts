@@ -25,9 +25,10 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
       description:
         "Programmatic access to CMS content. Authenticate with a CMS API key (Bearer token) created in the admin UI. A key may grant one or more resource scopes:\n\n" +
         "- `news` — news articles and media helpers (read/write)\n" +
-        "- `events` — club events (read-only)\n" +
+        "- `events` — club events (read/write)\n" +
         "- `volunteerEvents` — volunteer events (read/write)\n" +
-        "- `bus` — Vereinsbus bookings (read/write)\n\n" +
+        "- `bus` — Vereinsbus bookings (read/write)\n" +
+        "- `teams` — teams and training schedules (read/write)\n\n" +
         "**News images (gallery):** Article body `content` is HTML only (no inline image upload). Gallery images are stored separately in `imageS3Keys` and shown on the public news page. " +
         "To attach images via API: (1) `POST /api/admin/media/upload-url`, (2) `PUT` the file to `uploadUrl` with the same `Content-Type`, " +
         "(3) `POST /api/admin/media/process` with the returned `key` (skip for SVG), (4) set `imageS3Keys` on create or PATCH. " +
@@ -294,6 +295,33 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
             "403": { $ref: "#/components/responses/Forbidden" },
           },
         },
+        post: {
+          operationId: "createEvent",
+          summary: "Create a club event",
+          description: "Requires an API key with the `events` scope.",
+          security: [{ bearerApiKey: [] }],
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/CreateEventRequest" },
+              },
+            },
+          },
+          responses: {
+            "201": {
+              description: "Event created",
+              content: {
+                "application/json": {
+                  schema: { $ref: "#/components/schemas/Event" },
+                },
+              },
+            },
+            "400": { $ref: "#/components/responses/BadRequest" },
+            "401": { $ref: "#/components/responses/Unauthorized" },
+            "403": { $ref: "#/components/responses/Forbidden" },
+          },
+        },
       },
       "/api/admin/events/{id}": {
         get: {
@@ -307,6 +335,60 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
               content: {
                 "application/json": {
                   schema: { $ref: "#/components/schemas/Event" },
+                },
+              },
+            },
+            "401": { $ref: "#/components/responses/Unauthorized" },
+            "403": { $ref: "#/components/responses/Forbidden" },
+            "404": { $ref: "#/components/responses/NotFound" },
+          },
+        },
+        patch: {
+          operationId: "updateEvent",
+          summary: "Update a club event",
+          description:
+            "Partial update of event fields. Requires an API key with the `events` scope.",
+          security: [{ bearerApiKey: [] }],
+          parameters: [{ $ref: "#/components/parameters/EventId" }],
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/UpdateEventRequest" },
+              },
+            },
+          },
+          responses: {
+            "200": {
+              description: "Updated event",
+              content: {
+                "application/json": {
+                  schema: { $ref: "#/components/schemas/Event" },
+                },
+              },
+            },
+            "400": { $ref: "#/components/responses/BadRequest" },
+            "401": { $ref: "#/components/responses/Unauthorized" },
+            "403": { $ref: "#/components/responses/Forbidden" },
+            "404": { $ref: "#/components/responses/NotFound" },
+          },
+        },
+        delete: {
+          operationId: "deleteEvent",
+          summary: "Delete a club event",
+          description: "Requires an API key with the `events` scope.",
+          security: [{ bearerApiKey: [] }],
+          parameters: [{ $ref: "#/components/parameters/EventId" }],
+          responses: {
+            "200": {
+              description: "Event deleted",
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    required: ["success"],
+                    properties: { success: { type: "boolean", const: true } },
+                  },
                 },
               },
             },
@@ -559,6 +641,129 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
           },
         },
       },
+      "/api/admin/teams": {
+        get: {
+          operationId: "listTeams",
+          summary: "List teams",
+          description: "Requires an API key with the `teams` scope.",
+          security: [{ bearerApiKey: [] }],
+          responses: {
+            "200": {
+              description: "All teams",
+              content: {
+                "application/json": {
+                  schema: { $ref: "#/components/schemas/TeamListResponse" },
+                },
+              },
+            },
+            "401": { $ref: "#/components/responses/Unauthorized" },
+            "403": { $ref: "#/components/responses/Forbidden" },
+          },
+        },
+        post: {
+          operationId: "createTeam",
+          summary: "Create a team",
+          description:
+            "Creates a team with a server-generated id and URL slug from the name. Requires an API key with the `teams` scope.",
+          security: [{ bearerApiKey: [] }],
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/CreateTeamRequest" },
+              },
+            },
+          },
+          responses: {
+            "201": {
+              description: "Team created",
+              content: {
+                "application/json": {
+                  schema: { $ref: "#/components/schemas/Team" },
+                },
+              },
+            },
+            "400": { $ref: "#/components/responses/BadRequest" },
+            "401": { $ref: "#/components/responses/Unauthorized" },
+            "403": { $ref: "#/components/responses/Forbidden" },
+          },
+        },
+      },
+      "/api/admin/teams/{id}": {
+        get: {
+          operationId: "getTeamById",
+          summary: "Get one team",
+          security: [{ bearerApiKey: [] }],
+          parameters: [{ $ref: "#/components/parameters/TeamId" }],
+          responses: {
+            "200": {
+              description: "Team",
+              content: {
+                "application/json": {
+                  schema: { $ref: "#/components/schemas/Team" },
+                },
+              },
+            },
+            "401": { $ref: "#/components/responses/Unauthorized" },
+            "403": { $ref: "#/components/responses/Forbidden" },
+            "404": { $ref: "#/components/responses/NotFound" },
+          },
+        },
+        patch: {
+          operationId: "updateTeam",
+          summary: "Update a team",
+          description:
+            "Partial update of team fields including `trainingSchedules` (replaces the array when included). The slug is regenerated when `name` changes. Requires an API key with the `teams` scope.",
+          security: [{ bearerApiKey: [] }],
+          parameters: [{ $ref: "#/components/parameters/TeamId" }],
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/UpdateTeamRequest" },
+              },
+            },
+          },
+          responses: {
+            "200": {
+              description: "Updated team",
+              content: {
+                "application/json": {
+                  schema: { $ref: "#/components/schemas/Team" },
+                },
+              },
+            },
+            "400": { $ref: "#/components/responses/BadRequest" },
+            "401": { $ref: "#/components/responses/Unauthorized" },
+            "403": { $ref: "#/components/responses/Forbidden" },
+            "404": { $ref: "#/components/responses/NotFound" },
+          },
+        },
+        delete: {
+          operationId: "deleteTeam",
+          summary: "Delete a team",
+          description: "Requires an API key with the `teams` scope.",
+          security: [{ bearerApiKey: [] }],
+          parameters: [{ $ref: "#/components/parameters/TeamId" }],
+          responses: {
+            "200": {
+              description: "Team deleted",
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    required: ["success"],
+                    properties: { success: { type: "boolean", const: true } },
+                  },
+                },
+              },
+            },
+            "401": { $ref: "#/components/responses/Unauthorized" },
+            "403": { $ref: "#/components/responses/Forbidden" },
+            "404": { $ref: "#/components/responses/NotFound" },
+          },
+        },
+      },
     },
     components: {
       securitySchemes: {
@@ -589,6 +794,12 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
           schema: { type: "string", format: "uuid" },
         },
         BusId: {
+          name: "id",
+          in: "path",
+          required: true,
+          schema: { type: "string", format: "uuid" },
+        },
+        TeamId: {
           name: "id",
           in: "path",
           required: true,
@@ -813,6 +1024,129 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
             items: {
               type: "array",
               items: { $ref: "#/components/schemas/Event" },
+            },
+          },
+        },
+        CreateEventRequest: {
+          type: "object",
+          required: ["title", "startDate"],
+          properties: {
+            title: { type: "string", minLength: 1, maxLength: 200 },
+            description: { type: "string" },
+            startDate: { type: "string", format: "date-time" },
+            endDate: { type: "string", format: "date-time" },
+            location: { type: "string" },
+            variant: { type: "string" },
+            teamIds: { type: "array", items: { type: "string", format: "uuid" } },
+          },
+        },
+        UpdateEventRequest: {
+          type: "object",
+          minProperties: 1,
+          properties: {
+            title: { type: "string", minLength: 1, maxLength: 200 },
+            description: { type: ["string", "null"] },
+            startDate: { type: "string", format: "date-time" },
+            endDate: { type: "string", format: "date-time" },
+            location: { type: ["string", "null"] },
+            variant: { type: ["string", "null"] },
+            teamIds: { type: "array", items: { type: "string", format: "uuid" } },
+          },
+        },
+        TrainingSchedule: {
+          type: "object",
+          required: ["days", "startTime", "endTime", "locationId"],
+          properties: {
+            days: {
+              type: "array",
+              items: { type: "integer", minimum: 0, maximum: 6 },
+              description: "0 = Sunday through 6 = Saturday (dayjs convention)",
+            },
+            startTime: {
+              type: "string",
+              pattern: "^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$",
+              description: "HH:MM",
+            },
+            endTime: {
+              type: "string",
+              pattern: "^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$",
+              description: "HH:MM",
+            },
+            locationId: { type: "string", format: "uuid" },
+          },
+        },
+        Team: {
+          type: "object",
+          required: ["id", "type", "name", "slug", "gender", "createdAt", "updatedAt"],
+          properties: {
+            id: { type: "string", format: "uuid" },
+            type: { type: "string", const: "team" },
+            name: { type: "string" },
+            slug: { type: "string" },
+            description: { type: "string" },
+            sbvvTeamId: { type: "string" },
+            ageGroup: { type: "string" },
+            gender: { type: "string", enum: ["male", "female", "mixed"] },
+            league: { type: "string" },
+            isYouth: { type: "boolean" },
+            trainerIds: { type: "array", items: { type: "string" } },
+            pointOfContactIds: { type: "array", items: { type: "string" } },
+            pictureS3Keys: { type: "array", items: { type: "string" } },
+            trainingSchedules: {
+              type: "array",
+              items: { $ref: "#/components/schemas/TrainingSchedule" },
+            },
+            createdAt: { type: "string", format: "date-time" },
+            updatedAt: { type: "string", format: "date-time" },
+          },
+        },
+        TeamListResponse: {
+          type: "object",
+          required: ["items"],
+          properties: {
+            items: {
+              type: "array",
+              items: { $ref: "#/components/schemas/Team" },
+            },
+          },
+        },
+        CreateTeamRequest: {
+          type: "object",
+          required: ["name", "gender"],
+          properties: {
+            name: { type: "string", minLength: 1, maxLength: 100 },
+            description: { type: "string" },
+            sbvvTeamId: { type: "string" },
+            ageGroup: { type: "string" },
+            gender: { type: "string", enum: ["male", "female", "mixed"] },
+            league: { type: "string" },
+            isYouth: { type: "boolean" },
+            trainerIds: { type: "array", items: { type: "string" } },
+            pointOfContactIds: { type: "array", items: { type: "string" } },
+            pictureS3Keys: { type: "array", items: { type: "string" } },
+            trainingSchedules: {
+              type: "array",
+              items: { $ref: "#/components/schemas/TrainingSchedule" },
+            },
+          },
+        },
+        UpdateTeamRequest: {
+          type: "object",
+          minProperties: 1,
+          properties: {
+            name: { type: "string", minLength: 1, maxLength: 100 },
+            description: { type: ["string", "null"] },
+            sbvvTeamId: { type: ["string", "null"] },
+            ageGroup: { type: ["string", "null"] },
+            gender: { type: "string", enum: ["male", "female", "mixed"] },
+            league: { type: ["string", "null"] },
+            isYouth: { type: "boolean" },
+            trainerIds: { type: "array", items: { type: "string" } },
+            pointOfContactIds: { type: "array", items: { type: "string" } },
+            pictureS3Keys: { type: "array", items: { type: "string" } },
+            trainingSchedules: {
+              type: "array",
+              items: { $ref: "#/components/schemas/TrainingSchedule" },
             },
           },
         },
