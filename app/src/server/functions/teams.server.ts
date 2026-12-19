@@ -86,15 +86,17 @@ export async function handleUpdateTeam(id: string, updates: TeamUpdateInput) {
     ...(name !== undefined ? { name, slug: slugify(name, true) } : {}),
     updatedAt: new Date().toISOString(),
   } as Record<string, unknown>;
+  // `undefined` tells teamRepository.update to drop the attribute. Deleting the
+  // key here is not enough: update merges `{ ...existing, ...patch }`.
   for (const key of removeKeys) {
-    delete merged[key];
+    merged[key] = undefined;
   }
 
   if (
     experienceLevels === null ||
     (Array.isArray(experienceLevels) && experienceLevels.length === 0)
   ) {
-    delete merged.experienceLevels;
+    merged.experienceLevels = undefined;
   } else if (experienceLevels !== undefined) {
     merged.experienceLevels = storedExperienceLevels(experienceLevels);
   }

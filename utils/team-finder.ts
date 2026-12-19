@@ -66,7 +66,8 @@ function isExperienceLevel(value: string): value is ExperienceLevel {
 
 /**
  * Experience levels for a team. Explicit CMS values win; otherwise fall back
- * from league / youth flags so existing DynamoDB rows stay reachable.
+ * from youth / league flags so existing DynamoDB rows stay reachable.
+ * Youth wins over league, matching `resolveTeamBand`.
  */
 export function getTeamExperienceLevels(team: FinderTeam): ExperienceLevel[] {
   if (team.experienceLevels && team.experienceLevels.length > 0) {
@@ -77,8 +78,8 @@ export function getTeamExperienceLevels(team: FinderTeam): ExperienceLevel[] {
     const ordered = EXPERIENCE_LEVELS.filter((level) => seen.has(level));
     if (ordered.length > 0) return ordered;
   }
-  if (hasLeague(team)) return ["league"];
   if (isYouthTeam(team)) return ["beginner"];
+  if (hasLeague(team)) return ["league"];
   return ["hobby"];
 }
 

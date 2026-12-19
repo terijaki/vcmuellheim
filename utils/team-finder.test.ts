@@ -90,6 +90,16 @@ describe("getTeamExperienceLevels", () => {
     expect(getTeamExperienceLevels({ name: "Jugend", isYouth: true })).toEqual(["beginner"]);
   });
 
+  it("falls back to beginner for youth teams that also have a league", () => {
+    expect(
+      getTeamExperienceLevels({
+        name: "Jugend Jungs",
+        isYouth: true,
+        league: "Jugendliga",
+      }),
+    ).toEqual(["beginner"]);
+  });
+
   it("falls back to hobby for recreational adult teams", () => {
     expect(getTeamExperienceLevels({ name: "Freizeit", isYouth: false })).toEqual(["hobby"]);
   });
