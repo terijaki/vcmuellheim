@@ -57,7 +57,7 @@ describe("AppTermineRepository.query", () => {
     expect(ddbMock.commandCalls(QueryCommand)).toHaveLength(1);
   });
 
-  it("filters by teamUuid across pages without requiring a full partition load first", async () => {
+  it("filters by teamUuids across pages without requiring a full partition load first", async () => {
     ddbMock
       .on(QueryCommand)
       .resolvesOnce({
@@ -67,7 +67,7 @@ describe("AppTermineRepository.query", () => {
       .resolvesOnce({ Items: [matchItem()], LastEvaluatedKey: undefined });
 
     const repo = new AppTermineRepository(ddbMock as never, "sams-test");
-    const matches = await repo.query({ teamUuid: "t1", limit: 1 });
+    const matches = await repo.query({ teamUuids: ["t1", "t1-cup-alias"], limit: 1 });
 
     expect(matches).toHaveLength(1);
     expect(matches[0]?.team1.uuid).toBe("t1");

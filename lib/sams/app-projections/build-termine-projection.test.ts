@@ -53,8 +53,45 @@ describe("buildTermineProjection", () => {
     expect(projection[0]?.matchSortKey.startsWith("F#")).toBe(true);
     expect(projection[0]?.isHomeGame).toBe(false);
     expect(projection[0]?.leagueName).toBe("Bezirksliga");
-    expect(projection[1]?.matchSortKey.startsWith("P#")).toBe(true);
-    expect(projection[1]?.isHomeGame).toBe(true);
+  });
+
+  it("keeps competition matches with competitionName and no leagueUuid", () => {
+    const projection = buildTermineProjection({
+      datasetId: "current",
+      updatedAt: "2026-01-01T00:00:00.000Z",
+      ttl: 1,
+      configuredSportsclubUuids: new Set(["club-vcm"]),
+      ownedTeamUuids: new Set(["team-vcm-1", "cup-alias-vcm"]),
+      leagueNameByUuid: new Map<string, string>(),
+      matches: [
+        {
+          uuid: "cup-1",
+          date: "2026-11-01",
+          time: "18:00",
+          series: "competition",
+          competitionUuid: "comp-1",
+          competitionName: "Verbandspokal Herren",
+          seasonUuid: "season-1",
+          team1: {
+            uuid: "cup-alias-vcm",
+            name: "VC Müllheim 1",
+            sportsclubUuid: "club-vcm",
+          },
+          team2: {
+            uuid: "cup-opp",
+            name: "Gegner",
+            sportsclubUuid: "club-opp",
+          },
+          hasResult: false,
+        },
+      ],
+    });
+
+    expect(projection).toHaveLength(1);
+    expect(projection[0]?.competitionName).toBe("Verbandspokal Herren");
+    expect(projection[0]?.series).toBe("competition");
+    expect(projection[0]?.leagueUuid).toBeUndefined();
+    expect(projection[0]?.ownedTeamUuids).toEqual(["cup-alias-vcm"]);
   });
 
   it("marks Heimspiele from SAMS host, not team1 order", () => {

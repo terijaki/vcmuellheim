@@ -124,7 +124,7 @@ function HomeMatchesList({ homeMatches }: { homeMatches: HeimspielCard[] }) {
     const dateFormatted = dayjs(match.date).format("YYYY-MM-DD");
     const locationUuid = match.locationUuid || "unknown_location";
     const primaryKey = `${dateFormatted}_${locationUuid}`;
-    const secondaryKey = match.leagueUuid || "unknown_league";
+    const secondaryKey = match.competitionUuid || match.leagueUuid || "unknown_league";
     if (!acc[primaryKey]) acc[primaryKey] = {};
     if (!acc[primaryKey][secondaryKey]) acc[primaryKey][secondaryKey] = [];
     acc[primaryKey][secondaryKey].push(match);
@@ -188,7 +188,7 @@ function HomeMatchesList({ homeMatches }: { homeMatches: HeimspielCard[] }) {
                   <MapsLink name={locationName} />
                 </Flex>
                 {Object.entries(leagueGroups).map(([leagueUuid, matches]) => {
-                  const leagueName = matches[0]?.leagueName;
+                  const leagueName = matches[0]?.competitionName ?? matches[0]?.leagueName;
                   const matchesArray = matches;
                   const earliestStartTime = matchesArray.reduce((earliest, match) => {
                     const currentTime = dayjs(match.time, "HH:mm");

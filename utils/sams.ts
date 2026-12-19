@@ -9,11 +9,18 @@ type ClubLike = {
   sportsclubUuid?: NullableString;
 };
 
+type TeamAliasLike = {
+  uuid?: NullableString;
+  seasonUuid?: NullableString;
+  competitionUuid?: NullableString;
+};
+
 type TeamLike = {
   uuid?: NullableString;
   sportsclubUuid?: NullableString;
   seasonUuid?: NullableString;
   updatedAt?: NullableString;
+  aliases?: readonly TeamAliasLike[];
 };
 
 type MatchLike = {
@@ -26,9 +33,6 @@ export const SAMS_TARGET_CLUB_SLUGS = SAMS_TARGET_CLUB_NAMES.map((name) => slugi
 
 /** Slug of the primary club (`SAMS.name`) — logos may be inverted on dark highlight rows. */
 export const SAMS_PRIMARY_CLUB_SLUG = slugify(SAMS.name);
-
-/** Primary configured club display name (`SAMS.name`), used for live-ticker name matching. */
-export const SAMS_PRIMARY_CLUB_NAME = SAMS.name;
 
 const samsTargetClubSlugSet = new Set<string>(SAMS_TARGET_CLUB_SLUGS);
 
@@ -162,87 +166,61 @@ export function pickSyncedSeasonUuid<
   return resolveSyncedSeasonUuidFromTeams(teams);
 }
 
+/**
+ * Owned SAMS team UUIDs including seasonal cup/tournament aliases.
+ * Cup matches in the live ticker and schedules use alias UUIDs on match sides.
+ */
 export function getOwnedSamsTeamUuids<T extends TeamLike>(teams: readonly T[]): Set<string> {
   const teamUuids = new Set<string>();
 
   for (const team of teams) {
     if (team.uuid) teamUuids.add(team.uuid);
+    for (const alias of team.aliases ?? []) {
+      if (alias.uuid) teamUuids.add(alias.uuid);
+    }
   }
 
   return teamUuids;
 }
 
-type TeamNameLike = {
-  name?: NullableString;
-};
-
-/** Normalizes SAMS ticker / team names for stable equality and prefix checks. */
-export function normalizeSamsLiveTickerTeamName(teamName: NullableString): string {
-  if (!teamName) return "";
-  return teamName.trim().replace(/\s+/g, " ").toLocaleLowerCase();
-}
-
-const normalizedTargetClubNames = SAMS_TARGET_CLUB_NAMES.map((clubName) =>
-  normalizeSamsLiveTickerTeamName(clubName),
-).filter((clubName) => clubName.length > 0);
-
-function isNormalizedOwnedTargetClubTeamName(normalizedTeamName: string): boolean {
-  if (!normalizedTeamName) return false;
-  for (const clubPrefix of normalizedTargetClubNames) {
-    if (normalizedTeamName === clubPrefix) return true;
-    if (normalizedTeamName.startsWith(`${clubPrefix} `)) return true;
-  }
-  return false;
-}
-
-function isOwnedSamsLiveTickerTeamName(
-  teamName: NullableString,
-  ourTeamNames: ReadonlySet<string>,
-): boolean {
-  const normalized = normalizeSamsLiveTickerTeamName(teamName);
-  if (!normalized) return false;
-  if (ourTeamNames.has(normalized)) return true;
-  return isNormalizedOwnedTargetClubTeamName(normalized);
-}
-
-/** Normalized configured SAMS team names from synced team records. */
-export function getOwnedSamsTeamNames<T extends TeamNameLike>(teams: readonly T[]): Set<string> {
-  const teamNames = new Set<string>();
+/**
+ * Expands a team UUID filter to include the parent league team and its seasonal aliases.
+ * Accepts either a parent UUID or an alias UUID as the seed.
+ */
+export function expandSamsTeamUuidFilter(
+  teamUuid: string,
+  teams: readonly TeamLike[],
+): Set<string> {
+  const expanded = new Set<string>([teamUuid]);
 
   for (const team of teams) {
-    const normalized = normalizeSamsLiveTickerTeamName(team.name);
-    if (normalized) teamNames.add(normalized);
+    const aliasUuids = (team.aliases ?? [])
+      .map((alias) => alias.uuid)
+      .filter((uuid): uuid is string => !!uuid);
+    const isParent = team.uuid === teamUuid;
+    const isAlias = aliasUuids.includes(teamUuid);
+    if (!isParent && !isAlias) continue;
+
+    if (team.uuid) expanded.add(team.uuid);
+    for (const aliasUuid of aliasUuids) {
+      expanded.add(aliasUuid);
+    }
+    break;
   }
 
-  return teamNames;
+  return expanded;
 }
 
-type OwnedLiveMatchSideLike = {
-  team1Uuid: string;
-  team2Uuid: string;
-  team1Name: string;
-  team2Name: string;
-  matchSeriesClass?: string;
-};
-
-/**
- * Resolves which side of a live ticker match belongs to our club.
- * UUID match is authoritative; name matching applies only to non-league series (e.g. Pokal).
- */
-export function resolveOwnedLiveMatchSide(
-  match: OwnedLiveMatchSideLike,
-  ourTeamUuids: ReadonlySet<string>,
-  ourTeamNames: ReadonlySet<string>,
-): "team1" | "team2" | null {
-  if (ourTeamUuids.has(match.team1Uuid)) return "team1";
-  if (ourTeamUuids.has(match.team2Uuid)) return "team2";
-
-  const seriesClass = match.matchSeriesClass;
-  if (!seriesClass || seriesClass === "League") return null;
-
-  if (isOwnedSamsLiveTickerTeamName(match.team1Name, ourTeamNames)) return "team1";
-  if (isOwnedSamsLiveTickerTeamName(match.team2Name, ourTeamNames)) return "team2";
-  return null;
+/** Series / competition label for schedule rows and iCal descriptions. */
+export function resolveSamsMatchSeriesLabel(match: {
+  competitionName?: NullableString;
+  leagueName?: NullableString;
+}): string | undefined {
+  const competitionName = match.competitionName?.trim();
+  if (competitionName) return competitionName;
+  const leagueName = match.leagueName?.trim();
+  if (leagueName) return leagueName;
+  return undefined;
 }
 
 export function getOwnedSamsSportsclubUuids<T extends TeamLike>(teams: readonly T[]): Set<string> {

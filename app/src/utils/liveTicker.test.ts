@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { LiveMatch } from "@/lambda/sams/types";
-import { getOwnedSamsTeamNames } from "@/utils/sams";
+import { getOwnedSamsTeamUuids } from "@/utils/sams";
 import {
   getLiveTickerScoreDisplay,
   toLiveTickerDisplayMatches,
@@ -8,12 +8,14 @@ import {
 } from "./liveTicker";
 
 const OUR_UUID = "team-ours";
+const OUR_CUP_ALIAS_UUID = "team-ours-cup-alias";
 const THEIR_UUID = "team-theirs";
-const ourTeamUuids = new Set([OUR_UUID]);
-const ourTeamNames = getOwnedSamsTeamNames([{ name: "VC Müllheim" }, { name: "VC Müllheim 1" }]);
+const ourTeamUuids = getOwnedSamsTeamUuids([
+  { uuid: OUR_UUID, aliases: [{ uuid: OUR_CUP_ALIAS_UUID, seasonUuid: "season-a" }] },
+]);
 
 function displayMatches(liveMatches: LiveMatch[]) {
-  return toLiveTickerDisplayMatches({ liveMatches, ourTeamUuids, ourTeamNames });
+  return toLiveTickerDisplayMatches({ liveMatches, ourTeamUuids });
 }
 
 const makeMatch = (overrides: Partial<LiveMatch> = {}): LiveMatch => ({
@@ -161,18 +163,7 @@ describe("toLiveTickerDisplayMatches", () => {
     expect(result?.team2Uuid).toBe(THEIR_UUID);
   });
 
-  it("does not match League ticker rows by team name when UUIDs are unknown", () => {
-    const match = makeMatch({
-      team1Uuid: "pokal-uuid-unknown",
-      team2Uuid: "other-uuid",
-      team1Name: "VC Müllheim 1",
-      team2Name: "Gegner",
-      matchSeriesClass: "League",
-    });
-    expect(displayMatches([match])).toHaveLength(0);
-  });
-
-  it("does not match by team name when matchSeriesClass is missing", () => {
+  it("does not match by team name when UUIDs are unknown", () => {
     const match = makeMatch({
       team1Uuid: "pokal-uuid-unknown",
       team2Uuid: "other-uuid",
@@ -182,13 +173,12 @@ describe("toLiveTickerDisplayMatches", () => {
     expect(displayMatches([match])).toHaveLength(0);
   });
 
-  it("includes Competition matches via configured team name", () => {
+  it("includes Competition matches via exact cup alias UUID", () => {
     const match = makeMatch({
-      team1Uuid: "pokal-team-uuid",
+      team1Uuid: OUR_CUP_ALIAS_UUID,
       team2Uuid: "other-uuid",
       team1Name: "VC Müllheim 1",
       team2Name: "Gegner",
-      matchSeriesClass: "Competition",
       state: {
         started: true,
         finished: false,
@@ -197,69 +187,16 @@ describe("toLiveTickerDisplayMatches", () => {
       },
     });
     const [result] = displayMatches([match]);
-    expect(result?.team1Name).toBe("VC Müllheim 1");
+    expect(result?.team1Uuid).toBe(OUR_CUP_ALIAS_UUID);
     expect(result?.weAreWinning).toBe(true);
   });
 
-  it("includes Competition matches via primary club name prefix", () => {
-    const match = makeMatch({
-      team1Uuid: "other-uuid",
-      team2Uuid: "pokal-team-uuid",
-      team1Name: "Gegner",
-      team2Name: "VC Müllheim",
-      matchSeriesClass: "Competition",
-      state: {
-        started: true,
-        finished: false,
-        setPoints: { team1: 2, team2: 0 },
-        matchSets: [],
-      },
-    });
-    const [result] = displayMatches([match]);
-    expect(result?.weAreWinning).toBe(false);
-  });
-
-  it("includes Competition matches for a second configured club via name prefix", () => {
-    const match = makeMatch({
-      team1Uuid: "pokal-mv-uuid",
-      team2Uuid: "other-uuid",
-      team1Name: "Markgräfler Volleys 1",
-      team2Name: "Gegner",
-      matchSeriesClass: "Competition",
-    });
-    const teamNamesOnlyMuellheim = getOwnedSamsTeamNames([{ name: "VC Müllheim 1" }]);
-    const result = toLiveTickerDisplayMatches({
-      liveMatches: [match],
-      ourTeamUuids: new Set(),
-      ourTeamNames: teamNamesOnlyMuellheim,
-    });
-    expect(result).toHaveLength(1);
-  });
-
-  it("does not include League matches for a second configured club without UUID", () => {
-    const match = makeMatch({
-      team1Uuid: "league-mv-uuid",
-      team2Uuid: "other-uuid",
-      team1Name: "Markgräfler Volleys 1",
-      team2Name: "Gegner",
-      matchSeriesClass: "League",
-    });
-    const teamNamesOnlyMuellheim = getOwnedSamsTeamNames([{ name: "VC Müllheim 1" }]);
-    const result = toLiveTickerDisplayMatches({
-      liveMatches: [match],
-      ourTeamUuids: new Set(),
-      ourTeamNames: teamNamesOnlyMuellheim,
-    });
-    expect(result).toHaveLength(0);
-  });
-
-  it("filters unrelated Competition matches", () => {
+  it("filters unrelated Competition matches without owned UUIDs", () => {
     const match = makeMatch({
       team1Uuid: "club-a",
       team2Uuid: "club-b",
       team1Name: "Club A",
       team2Name: "Club B",
-      matchSeriesClass: "Competition",
     });
     expect(displayMatches([match])).toHaveLength(0);
   });

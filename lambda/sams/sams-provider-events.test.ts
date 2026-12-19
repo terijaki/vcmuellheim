@@ -92,6 +92,130 @@ describe("processSamsProviderEvent", () => {
     repos = createMockRepos();
   });
 
+  it("persists Team.aliases on parent league teams without creating cup team rows", async () => {
+    repos.teams.listAll = vi.fn().mockResolvedValue([
+      {
+        uuid: "existing-vcm",
+        sportsclubUuid: SEED_VCM_CLUB.uuid,
+        seasonUuid: SEED_SEASON.uuid,
+        associationUuid: "assoc-1",
+        updatedAt: "2020-01-01T00:00:00.000Z",
+      },
+    ]);
+
+    await processSamsProviderEvent(
+      parseSamsEventFromSqsBody(
+        JSON.stringify({
+          detail: {
+            schemaVersion: "1.0.0",
+            eventId: "evt-aliases",
+            occurredAt: "2026-08-27T12:00:00.000Z",
+            source: "sams-provider",
+            type: SamsEventType.clubSeasonTeamsUpdated,
+            sourceSyncId: "sync-aliases",
+            snapshotVersion: "snap-aliases",
+            payload: {
+              club: { ...SEED_VCM_CLUB, logoUrl: null },
+              season: { ...SEED_SEASON, current: true },
+              teams: [
+                {
+                  uuid: "league-team-1",
+                  name: "VC Müllheim 1",
+                  slug: "vc-muellheim-1",
+                  leagueUuid: "league-1",
+                  leagueName: "Bezirksliga",
+                  aliases: [
+                    {
+                      uuid: "cup-alias-1",
+                      seasonUuid: SEED_SEASON.uuid,
+                      competitionUuid: "comp-pokal",
+                    },
+                  ],
+                },
+              ],
+              projectedAt: "2026-08-27T12:00:00.000Z",
+            },
+          },
+        }),
+      ),
+      repos,
+    );
+
+    expect(repos.teams.upsert).toHaveBeenCalledOnce();
+    const upserted = vi.mocked(repos.teams.upsert).mock.calls[0]?.[0];
+    expect(upserted?.uuid).toBe("league-team-1");
+    expect(upserted?.aliases).toEqual([
+      {
+        uuid: "cup-alias-1",
+        seasonUuid: SEED_SEASON.uuid,
+        competitionUuid: "comp-pokal",
+      },
+    ]);
+    const upsertedUuids = vi.mocked(repos.teams.upsert).mock.calls.map((call) => call[0].uuid);
+    expect(upsertedUuids).not.toContain("cup-alias-1");
+  });
+
+  it("indexes own and opponent cup team logos from competition schedule matches", async () => {
+    await processSamsProviderEvent(
+      parseSamsEventFromSqsBody(
+        JSON.stringify({
+          detail: {
+            schemaVersion: "1.0.0",
+            eventId: "evt-cup-schedule",
+            occurredAt: "2026-08-27T12:00:00.000Z",
+            source: "sams-provider",
+            type: SamsEventType.clubMatchScheduleUpdated,
+            sourceSyncId: "sync-cup",
+            snapshotVersion: "snap-cup",
+            payload: {
+              club: { ...SEED_VCM_CLUB, logoUrl: null },
+              season: { ...SEED_SEASON, current: true },
+              matches: [
+                {
+                  uuid: "cup-match-1",
+                  date: "2026-10-15",
+                  time: "19:00",
+                  series: "competition",
+                  competitionUuid: "comp-pokal",
+                  competitionName: "Verbandspokal Herren",
+                  seasonUuid: SEED_SEASON.uuid,
+                  team1: {
+                    uuid: "cup-alias-home",
+                    name: "VC Müllheim 1",
+                    sportsclubUuid: SEED_VCM_CLUB.uuid,
+                    logoUrl: "https://cdn.example/home.svg",
+                  },
+                  team2: {
+                    uuid: "cup-opponent",
+                    name: "Gegner Pokal",
+                    sportsclubUuid: "opponent-club",
+                    logoUrl: "https://cdn.example/opp.svg",
+                  },
+                  hasResult: false,
+                },
+              ],
+              projectedAt: "2026-08-27T12:00:00.000Z",
+              cachedAt: "2026-08-27T12:00:00.000Z",
+              isStale: false,
+            },
+          },
+        }),
+      ),
+      repos,
+    );
+
+    expect(repos.schedules.replace).toHaveBeenCalledOnce();
+    const schedule = vi.mocked(repos.schedules.replace).mock.calls[0]?.[0];
+    expect(schedule?.matches[0]?.series).toBe("competition");
+    expect(schedule?.matches[0]?.competitionName).toBe("Verbandspokal Herren");
+
+    const teamLogoUuids = vi
+      .mocked(repos.teamLogos.upsert)
+      .mock.calls.map((call) => call[0].teamUuid)
+      .sort();
+    expect(teamLogoUuids).toEqual(["cup-alias-home", "cup-opponent"]);
+  });
+
   it("upserts club-season teams and removes stale teams only for the same club and season", async () => {
     repos.teams.listAll = vi.fn().mockResolvedValue([
       {

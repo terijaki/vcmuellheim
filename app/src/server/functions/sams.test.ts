@@ -185,9 +185,14 @@ describe("application read models", () => {
       team1: { uuid: "team-a", name: "VCM", sportsclubUuid: "uuid-a" },
       team2: { uuid: "opp", name: "Opp", sportsclubUuid: "uuid-b" },
     });
+    mockTeams.mockResolvedValue({
+      items: [{ ...team, uuid: "team-a", aliases: [{ uuid: "team-a-cup", seasonUuid: "season" }] }],
+      lastEvaluatedKey: undefined,
+    });
     mockAppTermineQuery.mockImplementation(async (options) => {
-      // Repository applies teamUuid filtering; the mock mirrors that contract.
-      if (options?.teamUuid === "team-a") return [matchA];
+      // Repository applies teamUuids filtering (parent + seasonal aliases).
+      const teamUuids = new Set(options?.teamUuids ?? []);
+      if (teamUuids.has("team-a") || teamUuids.has("team-a-cup")) return [matchA];
       return [
         matchA,
         sampleAppTermine({
@@ -202,7 +207,7 @@ describe("application read models", () => {
     const result = await handleGetSamsMatches({ team: "team-a" });
     expect(result.matches.map((match) => match.uuid)).toEqual(["a1"]);
     expect(mockAppTermineQuery).toHaveBeenCalledWith(
-      expect.objectContaining({ teamUuid: "team-a" }),
+      expect.objectContaining({ teamUuids: expect.arrayContaining(["team-a", "team-a-cup"]) }),
     );
     expect(mockList).not.toHaveBeenCalled();
   });
@@ -353,8 +358,40 @@ describe("handleServeTeamLogo", () => {
 
   it("returns 404 when the team logo index has no entry", async () => {
     mockTeamLogoGet.mockResolvedValue(null);
+    mockTeams.mockResolvedValue({ items: [], lastEvaluatedKey: undefined });
     const response = await handleServeTeamLogo("team-1");
     expect(response.status).toBe(404);
+  });
+
+  it("resolves cup alias UUIDs via the parent league team logo", async () => {
+    const svg = "<svg xmlns='http://www.w3.org/2000/svg'></svg>";
+    mockTeamLogoGet.mockImplementation(async (teamUuid: string) => {
+      if (teamUuid === "cup-alias") return null;
+      if (teamUuid === "league-team") {
+        return {
+          type: "samsteamlogo",
+          teamUuid: "league-team",
+          logoUrl: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`,
+          updatedAt: "2026-01-01T00:00:00.000Z",
+          ttl: 1,
+        };
+      }
+      return null;
+    });
+    mockTeams.mockResolvedValue({
+      items: [
+        {
+          ...team,
+          uuid: "league-team",
+          aliases: [{ uuid: "cup-alias", seasonUuid: "season" }],
+        },
+      ],
+      lastEvaluatedKey: undefined,
+    });
+
+    const response = await handleServeTeamLogo("cup-alias");
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe(svg);
   });
 });
 
@@ -363,38 +400,7 @@ const yesterdayIso = berlinCalendarYesterday();
 
 describe("buildLiveMatchesFromRaw", () => {
   it("returns empty without states", () => {
-    expect(
-      buildLiveMatchesFromRaw({ matchDays: [], matchStates: {}, matchSeries: {} }),
-    ).toHaveLength(0);
-  });
-
-  it("propagates matchSeriesClass from matchSeries metadata", () => {
-    const result = buildLiveMatchesFromRaw({
-      matchDays: [
-        {
-          date: todayIso,
-          matches: [
-            {
-              id: "pokal-1",
-              date: todayIso,
-              team1: "t1",
-              team2: "t2",
-              matchSeries: "series-pokal",
-            },
-          ],
-        },
-      ],
-      matchSeries: {
-        "series-pokal": { class: "Competition" },
-        "series-league": { class: "League" },
-      },
-      matchStates: {
-        "pokal-1": { started: true, finished: false, matchSets: [] },
-      },
-    });
-
-    expect(result).toHaveLength(1);
-    expect(result[0]?.matchSeriesClass).toBe("Competition");
+    expect(buildLiveMatchesFromRaw({ matchDays: [], matchStates: {} })).toHaveLength(0);
   });
 
   it("deduplicates by match id when the same match appears in multiple days", () => {
@@ -409,7 +415,6 @@ describe("buildLiveMatchesFromRaw", () => {
               team1: "t1",
               team2: "t2",
               teamDescription1: "First",
-              matchSeries: "series-a",
             },
           ],
         },
@@ -422,15 +427,10 @@ describe("buildLiveMatchesFromRaw", () => {
               team1: "t1",
               team2: "t2",
               teamDescription1: "Second",
-              matchSeries: "series-b",
             },
           ],
         },
       ],
-      matchSeries: {
-        "series-a": { class: "League" },
-        "series-b": { class: "Competition" },
-      },
       matchStates: {
         dup: { started: true, finished: false, matchSets: [] },
       },
@@ -438,7 +438,6 @@ describe("buildLiveMatchesFromRaw", () => {
 
     expect(result).toHaveLength(1);
     expect(result[0]?.team1Name).toBe("Second");
-    expect(result[0]?.matchSeriesClass).toBe("Competition");
   });
 });
 

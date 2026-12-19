@@ -1,5 +1,4 @@
 import type { LiveMatch } from "@/lambda/sams/types";
-import { resolveOwnedLiveMatchSide } from "@/utils/sams";
 
 type TeamSide = "team1" | "team2";
 
@@ -23,6 +22,12 @@ export type LiveTickerDisplayMatch = {
   isFinished: boolean;
   weAreWinning: boolean;
 };
+
+function getOurSide(match: LiveMatch, ourTeamUuids: Set<string>): TeamSide | null {
+  if (ourTeamUuids.has(match.team1Uuid)) return "team1";
+  if (ourTeamUuids.has(match.team2Uuid)) return "team2";
+  return null;
+}
 
 /** Primary (large) and optional secondary (small) scores for the live card center. */
 export function getLiveTickerScoreDisplay(match: LiveTickerDisplayMatch): {
@@ -51,14 +56,13 @@ export function getLiveTickerScoreDisplay(match: LiveTickerDisplayMatch): {
 export function toLiveTickerDisplayMatches(args: {
   liveMatches: LiveMatch[];
   ourTeamUuids: Set<string>;
-  ourTeamNames: Set<string>;
 }): LiveTickerDisplayMatch[] {
-  const { liveMatches, ourTeamUuids, ourTeamNames } = args;
+  const { liveMatches, ourTeamUuids } = args;
 
   const result: LiveTickerDisplayMatch[] = [];
 
   for (const match of liveMatches) {
-    const ourSide = resolveOwnedLiveMatchSide(match, ourTeamUuids, ourTeamNames);
+    const ourSide = getOurSide(match, ourTeamUuids);
     if (!ourSide) continue;
 
     const otherSide: TeamSide = ourSide === "team1" ? "team2" : "team1";

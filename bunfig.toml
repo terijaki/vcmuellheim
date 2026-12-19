@@ -7,3 +7,5 @@ linker = "hoisted"
 auto = "disable"
 # Only install package versions published at least 3 days ago
 minimumReleaseAge = 259200
+# First-party package: allow installing versions published today.
+minimumReleaseAgeExcludes = ["sams-provider-events"]
