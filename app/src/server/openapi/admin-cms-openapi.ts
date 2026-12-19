@@ -30,9 +30,12 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
         "- `bus` — Vereinsbus bookings (read/write)\n" +
         "- `teams` — teams and training schedules (read/write)\n\n" +
         "**News images (gallery):** Article body `content` is HTML only (no inline image upload). Gallery images are stored separately in `imageS3Keys` and shown on the public news page. " +
-        "To attach images via API: (1) `POST /api/admin/media/upload-url`, (2) `PUT` the file to `uploadUrl` with the same `Content-Type`, " +
+        "To attach images via API: (1) `POST /api/admin/media/upload-url` (default `folder` is `news`), (2) `PUT` the file to `uploadUrl` with the same `Content-Type`, " +
         "(3) `POST /api/admin/media/process` with the returned `key` (skip for SVG), (4) set `imageS3Keys` on create or PATCH. " +
-        "Responses include `imageUrls` (CDN URLs, same order as keys) and `publicUrl` for the article page (works for drafts).",
+        "Responses include `imageUrls` (CDN URLs, same order as keys) and `publicUrl` for the article page (works for drafts).\n\n" +
+        '**Team photos:** Store S3 keys in `pictureS3Keys` (under the `teams/` prefix). Workflow: (1) `POST /api/admin/media/upload-url` with `folder: "teams"` and a `teams`-scoped API key, ' +
+        "(2) `PUT` to `uploadUrl`, (3) `POST /api/admin/media/process` with the returned key, (4) set `pictureS3Keys` on team create or PATCH. " +
+        "Team API responses include `pictureUrls` (CDN URLs, same order as keys). Media upload/process endpoints require the scope matching the folder or key prefix (`news` or `teams`).",
     },
     servers: [{ url: serverUrl, description: "Current deployment" }],
     paths: {
@@ -191,10 +194,10 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
       },
       "/api/admin/media/upload-url": {
         post: {
-          operationId: "createNewsImageUploadUrl",
-          summary: "Presigned URL for a news gallery image",
+          operationId: "createCmsMediaUploadUrl",
+          summary: "Presigned URL for a CMS image upload",
           description:
-            "Returns a short-lived S3 PUT URL and the `news/{uuid}.{ext}` key. Upload the file directly to S3, then call `/api/admin/media/process` for raster images before attaching the key via news create/PATCH.",
+            "Returns a short-lived S3 PUT URL and an S3 key under `news/{uuid}.{ext}` or `teams/{uuid}.{ext}` depending on `folder` (default `news`). Requires an API key with the matching scope (`news` or `teams`). Upload the file directly to S3, then call `/api/admin/media/process` for raster images before attaching the key via news or team create/PATCH.",
           security: [{ bearerApiKey: [] }],
           requestBody: {
             required: true,
@@ -221,10 +224,10 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
       },
       "/api/admin/media/process": {
         post: {
-          operationId: "processNewsImage",
+          operationId: "processCmsMediaImage",
           summary: "Trigger responsive image processing",
           description:
-            "Queues the image processor Lambda for a key under `news/`. Omit for SVG uploads. Call after a successful S3 PUT.",
+            "Queues the image processor Lambda for a key under `news/` or `teams/`. Requires an API key with the scope matching the key prefix. Omit for SVG uploads. Call after a successful S3 PUT.",
           security: [{ bearerApiKey: [] }],
           requestBody: {
             required: true,
@@ -909,6 +912,12 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
               type: "string",
               enum: ["image/png", "image/jpeg", "image/gif", "image/webp", "image/svg+xml"],
             },
+            folder: {
+              type: "string",
+              enum: ["news", "teams"],
+              default: "news",
+              description: "S3 key prefix / required API key scope (`news` or `teams`)",
+            },
           },
         },
         MediaUploadUrlResponse: {
@@ -916,7 +925,10 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
           required: ["uploadUrl", "key", "expiresIn"],
           properties: {
             uploadUrl: { type: "string", format: "uri" },
-            key: { type: "string", description: "S3 object key, e.g. news/{uuid}.jpg" },
+            key: {
+              type: "string",
+              description: "S3 object key, e.g. news/{uuid}.jpg or teams/{uuid}.jpg",
+            },
             expiresIn: { type: "integer", description: "Presigned PUT validity in seconds" },
           },
         },
@@ -926,7 +938,7 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
           properties: {
             s3Key: {
               type: "string",
-              description: "Key returned from upload-url; must start with news/",
+              description: "Key returned from upload-url; must start with news/ or teams/",
             },
           },
         },
@@ -1091,7 +1103,16 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
             isYouth: { type: "boolean" },
             trainerIds: { type: "array", items: { type: "string" } },
             pointOfContactIds: { type: "array", items: { type: "string" } },
-            pictureS3Keys: { type: "array", items: { type: "string" } },
+            pictureS3Keys: {
+              type: "array",
+              items: { type: "string" },
+              description: "S3 keys under `teams/` from the media upload flow",
+            },
+            pictureUrls: {
+              type: "array",
+              items: { type: "string", format: "uri" },
+              description: "CDN URLs for `pictureS3Keys` (same order)",
+            },
             trainingSchedules: {
               type: "array",
               items: { $ref: "#/components/schemas/TrainingSchedule" },
@@ -1123,7 +1144,11 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
             isYouth: { type: "boolean" },
             trainerIds: { type: "array", items: { type: "string" } },
             pointOfContactIds: { type: "array", items: { type: "string" } },
-            pictureS3Keys: { type: "array", items: { type: "string" } },
+            pictureS3Keys: {
+              type: "array",
+              items: { type: "string" },
+              description: "S3 keys under `teams/` from the media upload flow",
+            },
             trainingSchedules: {
               type: "array",
               items: { $ref: "#/components/schemas/TrainingSchedule" },
@@ -1143,7 +1168,11 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
             isYouth: { type: "boolean" },
             trainerIds: { type: "array", items: { type: "string" } },
             pointOfContactIds: { type: "array", items: { type: "string" } },
-            pictureS3Keys: { type: "array", items: { type: "string" } },
+            pictureS3Keys: {
+              type: "array",
+              items: { type: "string" },
+              description: "S3 keys under `teams/` from the media upload flow",
+            },
             trainingSchedules: {
               type: "array",
               items: { $ref: "#/components/schemas/TrainingSchedule" },

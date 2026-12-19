@@ -66,6 +66,13 @@ describe("admin CMS OpenAPI document", () => {
     expect(doc.components.schemas.CreateEventRequest).toBeDefined();
     expect(doc.components.schemas.Team).toBeDefined();
     expect(doc.components.schemas.TrainingSchedule).toBeDefined();
+    const teamSchema = doc.components.schemas.Team as { properties?: Record<string, unknown> };
+    expect(teamSchema.properties?.pictureUrls).toBeDefined();
+    const uploadRequest = doc.components.schemas.MediaUploadUrlRequest as {
+      properties?: Record<string, unknown>;
+    };
+    expect(uploadRequest.properties?.folder).toBeDefined();
+    expect(doc.info.description).toContain('folder: "teams"');
     const newsArticle = doc.components.schemas.NewsArticle as {
       properties?: Record<string, unknown>;
     };

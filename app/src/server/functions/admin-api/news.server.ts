@@ -10,11 +10,7 @@ import {
   zodValidationDetails,
   zodValidationMessage,
 } from "../../admin-api-errors";
-import {
-  isCmsNewsImageContentType,
-  toAdminNewsArticleResponse,
-  validateNewsGalleryS3Keys,
-} from "../../admin-news-images";
+import { toAdminNewsArticleResponse, validateNewsGalleryS3Keys } from "../../admin-news-images";
 import { authenticateApiKey } from "../../api-keys.server";
 import { resolveNewsPublicOrigin } from "../../news-public-url";
 import { JSON_HEADERS, resourceId } from "./http.server";
@@ -26,9 +22,6 @@ import {
   handlePublishNews,
   handleUpdateNewsContent,
 } from "../news.server";
-import { handleGetPresignedUrl, handleProcessMediaImage } from "../upload.server";
-
-const PRESIGNED_UPLOAD_EXPIRES_SECONDS = 300;
 
 const newsContentFieldsSchema = newsSchema.pick({
   title: true,
@@ -43,18 +36,6 @@ const createNewsBodySchema = newsContentFieldsSchema;
 const updateNewsBodySchema = newsContentFieldsSchema
   .partial()
   .refine((value) => Object.keys(value).length > 0, { message: "At least one field is required" });
-
-const mediaUploadUrlBodySchema = z.object({
-  filename: z.string().trim().min(1, "filename is required"),
-  contentType: z
-    .string()
-    .min(1)
-    .refine(isCmsNewsImageContentType, { message: "Unsupported content type" }),
-});
-
-const mediaProcessBodySchema = z.object({
-  s3Key: z.string().min(1),
-});
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: JSON_HEADERS });
@@ -316,66 +297,5 @@ export async function deleteNewsApi(request: Request, idParam: string): Promise<
   } catch (error) {
     console.error(error);
     return errorResponse(500, "internal", "Failed to delete news");
-  }
-}
-
-export async function mediaUploadUrlApi(request: Request): Promise<Response> {
-  const denied = await requireNewsKey(request);
-  if (denied) return denied;
-
-  let raw: unknown;
-  try {
-    raw = await request.json();
-  } catch {
-    return errorResponse(400, "invalid", "Invalid JSON body");
-  }
-
-  const parsed = mediaUploadUrlBodySchema.safeParse(raw);
-  if (!parsed.success) return invalidBodyResponse(parsed.error);
-
-  try {
-    const result = await handleGetPresignedUrl({
-      filename: parsed.data.filename,
-      contentType: parsed.data.contentType,
-      folder: "news",
-    });
-    return json({
-      uploadUrl: result.uploadUrl,
-      key: result.key,
-      expiresIn: PRESIGNED_UPLOAD_EXPIRES_SECONDS,
-    });
-  } catch (error) {
-    console.error(error);
-    return errorResponse(500, "internal", "Failed to create upload URL");
-  }
-}
-
-export async function mediaProcessApi(request: Request): Promise<Response> {
-  const denied = await requireNewsKey(request);
-  if (denied) return denied;
-
-  let raw: unknown;
-  try {
-    raw = await request.json();
-  } catch {
-    return errorResponse(400, "invalid", "Invalid JSON body");
-  }
-
-  const parsed = mediaProcessBodySchema.safeParse(raw);
-  if (!parsed.success) return invalidBodyResponse(parsed.error);
-
-  const keyError = validateNewsGalleryS3Keys([parsed.data.s3Key]);
-  if (keyError) {
-    return errorResponse(400, "invalid", keyError, {
-      details: [{ path: "s3Key", message: keyError }],
-    });
-  }
-
-  try {
-    await handleProcessMediaImage(parsed.data.s3Key);
-    return json({ ok: true as const });
-  } catch (error) {
-    console.error(error);
-    return errorResponse(500, "internal", "Failed to process image");
   }
 }

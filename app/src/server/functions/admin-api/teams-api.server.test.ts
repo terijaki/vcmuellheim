@@ -7,6 +7,7 @@ const {
   mockCreateTeam,
   mockUpdateTeam,
   mockDeleteTeam,
+  mockGetFileUrls,
 } = vi.hoisted(() => ({
   mockAuthenticate: vi.fn(),
   mockListTeams: vi.fn(),
@@ -14,6 +15,7 @@ const {
   mockCreateTeam: vi.fn(),
   mockUpdateTeam: vi.fn(),
   mockDeleteTeam: vi.fn(),
+  mockGetFileUrls: vi.fn(),
 }));
 
 vi.mock("../../api-keys.server", () => ({
@@ -26,6 +28,10 @@ vi.mock("../teams.server", () => ({
   handleCreateTeam: (...args: unknown[]) => mockCreateTeam(...args),
   handleUpdateTeam: (...args: unknown[]) => mockUpdateTeam(...args),
   handleDeleteTeam: (...args: unknown[]) => mockDeleteTeam(...args),
+}));
+
+vi.mock("../upload.server", () => ({
+  handleGetFileUrls: (...args: unknown[]) => mockGetFileUrls(...args),
 }));
 
 const teamId = "55555555-5555-4555-8555-555555555555";
@@ -50,6 +56,10 @@ describe("teams CMS HTTP API", () => {
     mockCreateTeam.mockReset();
     mockUpdateTeam.mockReset();
     mockDeleteTeam.mockReset();
+    mockGetFileUrls.mockReset();
+    mockGetFileUrls.mockImplementation(async (keys: string[]) =>
+      keys.map((key) => `https://cdn.example/${key}`),
+    );
     mockAuthenticate.mockResolvedValue({
       ok: true,
       apiKey: { id: "key" },
@@ -68,7 +78,7 @@ describe("teams CMS HTTP API", () => {
     expect(response.status).toBe(200);
     expect(mockAuthenticate).toHaveBeenCalledWith("Bearer token", "teams", undefined);
     await expect(response.json()).resolves.toEqual({
-      items: [{ id: teamId, name: "Herren 1" }],
+      items: [{ id: teamId, name: "Herren 1", pictureUrls: [] }],
     });
   });
 
@@ -119,7 +129,32 @@ describe("teams CMS HTTP API", () => {
       teamId,
     );
     expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toEqual(team);
+    await expect(response.json()).resolves.toEqual({ ...team, pictureUrls: [] });
+  });
+
+  it("includes pictureUrls when pictureS3Keys are set", async () => {
+    const team = {
+      id: teamId,
+      type: "team",
+      name: "Herren 1",
+      slug: "herren-1",
+      gender: "male",
+      pictureS3Keys: ["teams/photo.jpg"],
+      createdAt: "2030-01-01T00:00:00.000Z",
+      updatedAt: "2030-01-01T00:00:00.000Z",
+    };
+    mockGetTeam.mockResolvedValue(team);
+    const { getTeamApi } = await import("./teams.server");
+    const response = await getTeamApi(
+      request(`/api/admin/teams/${teamId}`, "GET", undefined, "Bearer token"),
+      teamId,
+    );
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({
+      ...team,
+      pictureUrls: ["https://cdn.example/teams/photo.jpg"],
+    });
+    expect(mockGetFileUrls).toHaveBeenCalledWith(["teams/photo.jpg"]);
   });
 
   it("returns 404 for a missing team", async () => {
@@ -193,6 +228,20 @@ describe("teams CMS HTTP API", () => {
     const { createTeamApi } = await import("./teams.server");
     const response = await createTeamApi(
       request("/api/admin/teams", "POST", { name: "" }, "Bearer token"),
+    );
+    expect(response.status).toBe(400);
+    expect(mockCreateTeam).not.toHaveBeenCalled();
+  });
+
+  it("rejects invalid pictureS3Keys on create", async () => {
+    const { createTeamApi } = await import("./teams.server");
+    const response = await createTeamApi(
+      request(
+        "/api/admin/teams",
+        "POST",
+        { name: "A", gender: "mixed", pictureS3Keys: ["news/x.jpg"] },
+        "Bearer token",
+      ),
     );
     expect(response.status).toBe(400);
     expect(mockCreateTeam).not.toHaveBeenCalled();
