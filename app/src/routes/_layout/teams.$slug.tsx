@@ -63,11 +63,15 @@ dayjs.extend(weekday);
 export const Route = createFileRoute("/_layout/teams/$slug")({
   loader: async ({ params }) => {
     const { slug } = params;
-    const [team, members, locations] = await Promise.all([
+    const [team, members, locationsResult] = await Promise.all([
       getTeamBySlugFn({ data: { slug } }),
       getHomeMembersFn(),
-      listLocationsFn(),
+      listLocationsFn().catch((error: unknown) => {
+        console.error("teams/$slug: failed to load locations for JSON-LD", error);
+        return { items: [] };
+      }),
     ]);
+    const locations = locationsResult;
 
     if (!team) {
       throw notFound();

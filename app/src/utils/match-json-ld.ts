@@ -17,6 +17,20 @@ export function leagueMatchToSportsEventJsonLd(match: LeagueMatch, pagePath: str
   if (!start.isValid()) {
     return null;
   }
+
+  const hostUuid = match.host?.trim();
+  const hostTeam =
+    hostUuid && (match.team1.uuid === hostUuid || match.team2.uuid === hostUuid)
+      ? match.team1.uuid === hostUuid
+        ? match.team1
+        : match.team2
+      : undefined;
+  const guestTeam = hostTeam
+    ? hostTeam.uuid === match.team1.uuid
+      ? match.team2
+      : match.team1
+    : undefined;
+
   return buildSportsEventJsonLd({
     name: `${match.team1.name} vs ${match.team2.name}`,
     startDate: start.toISOString(),
@@ -24,8 +38,9 @@ export function leagueMatchToSportsEventJsonLd(match: LeagueMatch, pagePath: str
     locationStreet: match.location?.street?.trim() || undefined,
     locationPostal: match.location?.postal?.trim() || undefined,
     locationCity: match.location?.city?.trim() || undefined,
-    homeTeamName: match.team1.name,
-    awayTeamName: match.team2.name,
+    ...(hostTeam && guestTeam
+      ? { homeTeamName: hostTeam.name, awayTeamName: guestTeam.name }
+      : { competitorNames: [match.team1.name, match.team2.name] }),
     url: canonicalUrl(pagePath),
   });
 }
