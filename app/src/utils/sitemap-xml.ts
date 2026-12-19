@@ -1,3 +1,4 @@
+import { escapeXml } from "./escape-xml";
 import { canonicalUrl } from "./seo";
 
 export type SitemapUrlEntry = {
@@ -27,15 +28,6 @@ export function buildSitemapXml(entries: SitemapUrlEntry[], baseUrl?: string): s
     "</urlset>",
     "",
   ].join("\n");
-}
-
-function escapeXml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;");
 }
 
 export const STATIC_SITEMAP_PATHS = [

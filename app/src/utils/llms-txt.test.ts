@@ -12,6 +12,8 @@ describe("buildLlmsTxt", () => {
     expect(text).toContain("Team A");
     expect(text).toContain("/teams/team-a");
     expect(text).toContain("info@vcmuellheim.de");
+    expect(text).toContain("/llms-full.txt");
+    expect(text).toContain("/rss.xml");
     expect(text).not.toMatch(/Nachname|Vorname/);
   });
 });

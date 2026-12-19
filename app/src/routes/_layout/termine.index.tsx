@@ -14,7 +14,7 @@ import { Fragment, useState } from "react";
 import { FaBullhorn as IconSubscribe } from "@webapp/components/icons";
 import type { SamsMatchesHookOptions } from "@webapp/utils/sams-ssr";
 import { leagueMatchToSportsEventJsonLd } from "@webapp/utils/match-json-ld";
-import { buildRouteHead, jsonLdScriptPayload } from "@webapp/utils/seo";
+import { buildCalendarAlternateLink, buildRouteHead, jsonLdScriptPayload } from "@webapp/utils/seo";
 
 export const Route = createFileRoute("/_layout/termine/")({
   loader: async () => {
@@ -65,6 +65,10 @@ export const Route = createFileRoute("/_layout/termine/")({
       description:
         "Veranstaltungen, Ligaspiele und Kalender-Abos für den Volleyballclub Müllheim e.V.",
       path: "/termine",
+      links: [
+        buildCalendarAlternateLink("/ics/all.ics", "Vereinskalender"),
+        buildCalendarAlternateLink("/ics/home.ics", "Heimspiele"),
+      ],
       scripts,
     });
   },

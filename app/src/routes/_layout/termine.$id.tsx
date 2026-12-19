@@ -4,7 +4,13 @@ import PageWithHeading from "@webapp/components/layout/PageWithHeading";
 import SharingButton from "@webapp/components/SharingButton";
 import { getEventByIdFn } from "@/app/src/server/functions/events";
 import { listTeamsFn } from "@/app/src/server/functions/teams";
-import { buildRouteHead } from "@webapp/utils/seo";
+import {
+  buildBreadcrumbListJsonLd,
+  buildRouteHead,
+  buildSportsEventJsonLd,
+  canonicalUrl,
+  jsonLdScriptPayload,
+} from "@webapp/utils/seo";
 import dayjs from "dayjs";
 import { Calendar, Clock, Info, MapPin } from "lucide-react";
 import { z } from "zod";
@@ -29,14 +35,35 @@ export const Route = createFileRoute("/_layout/termine/$id")({
     if (!loaderData?.event) {
       return {};
     }
-    const { event } = loaderData;
+    const { event, teams } = loaderData;
+    const path = `/termine/${event.id}`;
     const description =
       event.description?.trim().slice(0, 160) ||
       `Veranstaltung: ${event.title} am ${dayjs(event.startDate).format("DD.MM.YYYY")}`;
+
+    const associatedTeams =
+      event.teamIds && teams ? teams.filter((team) => event.teamIds?.includes(team.id)) : [];
+    const sportsEvent = buildSportsEventJsonLd({
+      name: event.title,
+      startDate: event.startDate,
+      locationName: event.location?.trim() || undefined,
+      competitorNames: associatedTeams.map((team) => team.name),
+      url: canonicalUrl(path),
+    });
+    const breadcrumbs = buildBreadcrumbListJsonLd([
+      { name: "Startseite", path: "/" },
+      { name: "Termine", path: "/termine" },
+      { name: event.title, path },
+    ]);
+
     return buildRouteHead({
       title: event.title,
       description,
-      path: `/termine/${event.id}`,
+      path,
+      scripts: [
+        { type: "application/ld+json", children: jsonLdScriptPayload(sportsEvent) },
+        { type: "application/ld+json", children: jsonLdScriptPayload(breadcrumbs) },
+      ],
     });
   },
   component: RouteComponent,

@@ -39,6 +39,7 @@ import {
   loadSamsMatchesForSsrFn,
   peekSamsRankingsCacheFn,
 } from "@webapp/server/functions/sams";
+import { listLocationsFn } from "@webapp/server/functions/locations";
 import { getHomeMembersFn } from "@webapp/server/functions/members";
 import { getTeamBySlugFn } from "@webapp/server/functions/teams";
 import type { SamsMatchesHookOptions } from "@webapp/utils/sams-ssr";
@@ -48,7 +49,13 @@ import {
   rosterOfficialSortGivenName,
 } from "@utils/sams-roster-officials";
 import { shouldRenderTeamMatchSection, teamHasSamsId } from "@utils/team-sams";
-import { buildRouteHead } from "@webapp/utils/seo";
+import {
+  buildBreadcrumbListJsonLd,
+  buildCalendarAlternateLink,
+  buildRouteHead,
+  buildSportsTeamJsonLd,
+  jsonLdScriptPayload,
+} from "@webapp/utils/seo";
 
 dayjs.locale(de);
 dayjs.extend(weekday);
@@ -56,9 +63,10 @@ dayjs.extend(weekday);
 export const Route = createFileRoute("/_layout/teams/$slug")({
   loader: async ({ params }) => {
     const { slug } = params;
-    const [team, members] = await Promise.all([
+    const [team, members, locations] = await Promise.all([
       getTeamBySlugFn({ data: { slug } }),
       getHomeMembersFn(),
+      listLocationsFn(),
     ]);
 
     if (!team) {
@@ -69,6 +77,7 @@ export const Route = createFileRoute("/_layout/teams/$slug")({
       return {
         team,
         members,
+        locations,
         samsTeam: undefined,
         rankings: undefined,
         matchesQueryOptions: undefined,
@@ -82,6 +91,7 @@ export const Route = createFileRoute("/_layout/teams/$slug")({
       return {
         team,
         members,
+        locations,
         samsTeam: undefined,
         rankings: undefined,
         matchesQueryOptions: undefined,
@@ -99,24 +109,80 @@ export const Route = createFileRoute("/_layout/teams/$slug")({
     const matchesQueryOptions: SamsMatchesHookOptions =
       matchesSsr.status === "fulfilled" ? matchesSsr.value.hookOptions : { team: samsTeam.uuid };
 
-    return { team, members, samsTeam, rankings, matchesQueryOptions };
+    return { team, members, locations, samsTeam, rankings, matchesQueryOptions };
   },
   head: ({ loaderData, params }) => {
     if (!loaderData?.team) {
       return {};
     }
-    const { team } = loaderData;
+    const { team, members, locations, samsTeam } = loaderData;
+    const path = `/teams/${params.slug}`;
+    const plainDescription = team.description
+      ?.replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
     const description =
-      team.description
-        ?.replace(/<[^>]+>/g, " ")
-        .replace(/\s+/g, " ")
-        .trim()
-        .slice(0, 160) ||
+      plainDescription?.slice(0, 160) ||
       `Mannschaft ${team.name}${team.league ? ` – ${team.league}` : ""} beim VC Müllheim.`;
+
+    const memberById = new Map((members?.items ?? []).map((member) => [member.id, member]));
+    const coaches = (team.trainerIds ?? [])
+      .map((id) => memberById.get(id))
+      .filter((member): member is NonNullable<typeof member> => member != null)
+      .map((member) => ({
+        name: member.name,
+        email: member.proxyEmail,
+      }));
+
+    const locationById = new Map(
+      (locations?.items ?? []).map((location) => [location.id, location]),
+    );
+    const trainingLocations = (team.trainingSchedules ?? [])
+      .map((schedule) => locationById.get(schedule.locationId))
+      .filter((location): location is NonNullable<typeof location> => location != null)
+      .map((location) => ({
+        name: location.name,
+        street: location.street,
+        postal: location.postal,
+        city: location.city,
+      }));
+
+    // Dedupe venues by id-equivalent name+street (schedules may share a hall).
+    const seenLocations = new Set<string>();
+    const uniqueLocations = trainingLocations.filter((location) => {
+      const key = `${location.name}|${location.street}|${location.postal}|${location.city}`;
+      if (seenLocations.has(key)) return false;
+      seenLocations.add(key);
+      return true;
+    });
+
+    const sportsTeam = buildSportsTeamJsonLd({
+      name: team.name,
+      path,
+      description: plainDescription || undefined,
+      league: team.league,
+      coaches,
+      locations: uniqueLocations,
+    });
+    const breadcrumbs = buildBreadcrumbListJsonLd([
+      { name: "Startseite", path: "/" },
+      { name: "Mannschaften", path: "/teams" },
+      { name: team.name, path },
+    ]);
+
+    const links = samsTeam
+      ? [buildCalendarAlternateLink(`/ics/${params.slug}.ics`, `${team.name} Kalender`)]
+      : [];
+
     return buildRouteHead({
       title: team.name,
       description,
-      path: `/teams/${params.slug}`,
+      path,
+      links,
+      scripts: [
+        { type: "application/ld+json", children: jsonLdScriptPayload(sportsTeam) },
+        { type: "application/ld+json", children: jsonLdScriptPayload(breadcrumbs) },
+      ],
     });
   },
   component: RouteComponent,

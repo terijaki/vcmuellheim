@@ -1,4 +1,5 @@
 import { handleListTeams } from "@webapp/server/functions/teams.server";
+import { PLAIN_TEXT_DISCOVERY_HEADERS } from "@webapp/utils/discoverability-headers";
 import { buildLlmsTxt } from "@webapp/utils/llms-txt";
 import { createFileRoute } from "@tanstack/react-router";
 
@@ -20,10 +21,7 @@ export const Route = createFileRoute("/llms.txt")({
 
         return new Response(buildLlmsTxt(teams), {
           status: 200,
-          headers: {
-            "Content-Type": "text/plain; charset=utf-8",
-            "Cache-Control": "public, max-age=3600, s-maxage=3600",
-          },
+          headers: PLAIN_TEXT_DISCOVERY_HEADERS,
         });
       },
     },

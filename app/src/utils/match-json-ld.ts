@@ -17,13 +17,15 @@ export function leagueMatchToSportsEventJsonLd(match: LeagueMatch, pagePath: str
   if (!start.isValid()) {
     return null;
   }
-  const locationParts = [match.location?.name, match.location?.street, match.location?.city].filter(
-    Boolean,
-  );
   return buildSportsEventJsonLd({
     name: `${match.team1.name} vs ${match.team2.name}`,
     startDate: start.toISOString(),
-    locationName: locationParts.length > 0 ? locationParts.join(", ") : undefined,
+    locationName: match.location?.name?.trim() || undefined,
+    locationStreet: match.location?.street?.trim() || undefined,
+    locationPostal: match.location?.postal?.trim() || undefined,
+    locationCity: match.location?.city?.trim() || undefined,
+    homeTeamName: match.team1.name,
+    awayTeamName: match.team2.name,
     url: canonicalUrl(pagePath),
   });
 }
