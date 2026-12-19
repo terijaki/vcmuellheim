@@ -52,4 +52,47 @@ test.describe("public smoke", () => {
       await expect(page.getByRole("heading", { name: "Freizeit" })).toBeVisible();
     }
   });
+
+  test("Team-Finder uses experience levels and skips empty schedule on non-SAMS teams", async ({
+    page,
+  }) => {
+    // Production teams may not have experienceLevels yet; fixture seed sets them.
+    test.skip(
+      process.env.SAMS_SEEDED !== "true",
+      "Requires SAMS_SEEDED=true against a fixture-seeded preview",
+    );
+
+    const teamsResponse = await page.goto("/teams", { waitUntil: "domcontentloaded" });
+    expect(teamsResponse?.ok()).toBeTruthy();
+
+    await page.getByRole("button", { name: "Team finden & Kontakt ›" }).click();
+    await expect(page.getByText("Wie viel Erfahrung hast du?")).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Noch wenig oder keine Erfahrung" }),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Grundkenntnisse / Hobby" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Ich habe schon Liga gespielt" })).toBeVisible();
+
+    await page.getByRole("button", { name: "Ich habe schon Liga gespielt" }).click();
+    await expect(page.getByText("Ligabetrieb oder Freizeit?")).toBeVisible();
+    await page.getByRole("button", { name: "← Zurück" }).click();
+    await expect(page.getByText("Wie viel Erfahrung hast du?")).toBeVisible();
+
+    await page.getByRole("button", { name: "Noch wenig oder keine Erfahrung" }).click();
+    await expect(page.getByText("Jugend oder Erwachsene?")).toBeVisible();
+    await page.getByRole("button", { name: "Erwachsene" }).click();
+    await expect(page.getByText("Freizeit 2")).toBeVisible();
+    const finderMailto = page
+      .locator('a[href^="mailto:"]')
+      .filter({ hasText: "Kontakt aufnehmen" })
+      .first();
+    await expect(finderMailto).toBeVisible();
+    await expect(finderMailto).toHaveAttribute("href", /Noch%20wenig%20oder%20keine%20Erfahrung/);
+
+    const detailResponse = await page.goto("/teams/freizeit2", { waitUntil: "domcontentloaded" });
+    expect(detailResponse?.ok()).toBeTruthy();
+    await expect(page.getByRole("heading", { name: "Freizeit 2" })).toBeVisible();
+    await expect(page.getByText("Keine Spieltermine gefunden")).toHaveCount(0);
+    await expect(page.getByText("Trainingszeiten")).toBeVisible();
+  });
 });

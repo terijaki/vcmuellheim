@@ -18,6 +18,7 @@ export async function seedTeamsData(ctx: SeedContext): Promise<void> {
       ageGroup: "ab 16",
       league: "Landesliga",
       isYouth: false,
+      experienceLevels: ["league"] as const,
       trainerIds: [ctx.membersCache[0]?.id, ctx.membersCache[1]?.id].filter(Boolean),
       pointOfContactIds: [ctx.membersCache[3]?.id].filter(Boolean),
       pictureS3Keys: [],
@@ -37,6 +38,7 @@ export async function seedTeamsData(ctx: SeedContext): Promise<void> {
       ageGroup: "18",
       league: "Oberliga",
       isYouth: false,
+      experienceLevels: ["league"] as const,
       trainerIds: [ctx.membersCache[1]?.id].filter(Boolean),
       pointOfContactIds: [ctx.membersCache[2]?.id].filter(Boolean),
       pictureS3Keys: [],
@@ -55,6 +57,7 @@ export async function seedTeamsData(ctx: SeedContext): Promise<void> {
       gender: "female" as const,
       league: "Verbandsliga",
       isYouth: false,
+      experienceLevels: ["league"] as const,
       trainerIds: [ctx.membersCache[5]?.id].filter(Boolean),
       trainingSchedules: [
         {
@@ -71,6 +74,7 @@ export async function seedTeamsData(ctx: SeedContext): Promise<void> {
       gender: "female" as const,
       ageGroup: "U16",
       isYouth: true,
+      experienceLevels: ["beginner"] as const,
       pointOfContactIds: [ctx.membersCache[3]?.id].filter(Boolean),
       trainingSchedules: [
         {
@@ -87,6 +91,7 @@ export async function seedTeamsData(ctx: SeedContext): Promise<void> {
       gender: "male" as const,
       ageGroup: "U16",
       isYouth: true,
+      experienceLevels: ["beginner", "hobby"] as const,
       pointOfContactIds: [ctx.membersCache[3]?.id].filter(Boolean),
       trainingSchedules: [
         {
@@ -103,6 +108,7 @@ export async function seedTeamsData(ctx: SeedContext): Promise<void> {
       gender: "mixed" as const,
       ageGroup: "10-14 Jahre",
       isYouth: true,
+      experienceLevels: ["beginner"] as const,
       pointOfContactIds: [ctx.membersCache[2]?.id].filter(Boolean),
       trainingSchedules: [
         {
@@ -114,11 +120,12 @@ export async function seedTeamsData(ctx: SeedContext): Promise<void> {
       ],
     },
     {
-      name: "Hobby",
-      description: "Freizeitvolleyball ohne Ligadruck",
+      name: "Freizeit 1",
+      description: "Freizeitmannschaft für Spielerinnen und Spieler mit Liga-Erfahrung",
       gender: "mixed" as const,
       ageGroup: "ab 16",
       isYouth: false,
+      experienceLevels: ["league"] as const,
       pointOfContactIds: [ctx.membersCache[4]?.id].filter(Boolean),
       trainingSchedules: [
         {
@@ -126,6 +133,23 @@ export async function seedTeamsData(ctx: SeedContext): Promise<void> {
           startTime: "20:00",
           endTime: "22:00",
           locationId: locationId(0),
+        },
+      ],
+    },
+    {
+      name: "Freizeit 2",
+      description: "Freizeitvolleyball ohne Ligadruck, auch für Einsteiger",
+      gender: "mixed" as const,
+      ageGroup: "ab 16",
+      isYouth: false,
+      experienceLevels: ["beginner", "hobby"] as const,
+      pointOfContactIds: [ctx.membersCache[4]?.id].filter(Boolean),
+      trainingSchedules: [
+        {
+          days: [3],
+          startTime: "20:00",
+          endTime: "22:00",
+          locationId: locationId(1),
         },
       ],
     },
@@ -142,7 +166,7 @@ export async function seedTeamsData(ctx: SeedContext): Promise<void> {
 
   const validatedTeams = teamsWithBaseMeta.map((team) => teamSchema.parse(team));
 
-  const teamPictureCounts = [1, 1, 0, 0, 0, 0, 0];
+  const teamPictureCounts = [1, 1, 0, 0, 0, 0, 0, 0];
 
   console.log("  Uploading team pictures...");
   for (let i = 0; i < validatedTeams.length; i++) {
