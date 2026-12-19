@@ -37,6 +37,8 @@ export function buildLlmsTxt(teams: LlmsTeamSummary[]): string {
     "",
     "## Wichtige Seiten",
     "",
+    `- Ausführliche Agenten-Übersicht: ${canonicalUrl("/llms-full.txt")}`,
+    `- News-Feed (RSS): ${canonicalUrl("/rss.xml")}`,
     `- News: ${canonicalUrl("/news")}`,
     `- Termine & Spielplan: ${canonicalUrl("/termine")}`,
     `- Live-Ergebnisse: ${canonicalUrl("/live")}`,

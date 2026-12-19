@@ -22,7 +22,9 @@ import { theme } from "../lib/theme";
 dayjs.locale("de");
 
 import {
+  buildSiteDiscoveryLinks,
   buildSportsOrganizationJsonLd,
+  buildWebSiteJsonLd,
   DEFAULT_OG_IMAGE,
   DEFAULT_SITE_DESCRIPTION,
   jsonLdScriptPayload,
@@ -60,11 +62,16 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       },
       { rel: "apple-touch-icon", href: "/assets/logos/logo-366273-500.png" },
       { rel: "manifest", href: "/assets/manifest.webmanifest" },
+      ...buildSiteDiscoveryLinks(),
     ],
     scripts: [
       {
         type: "application/ld+json",
         children: jsonLdScriptPayload(buildSportsOrganizationJsonLd()),
+      },
+      {
+        type: "application/ld+json",
+        children: jsonLdScriptPayload(buildWebSiteJsonLd()),
       },
     ],
   }),
