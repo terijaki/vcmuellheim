@@ -362,12 +362,17 @@ function rankingResponseFromAppTabelle(league: {
 export async function handleGetCurrentTabelle() {
   const leagues = await appTabelleRepository.listByDataset();
   const rankings = leagues.map(rankingResponseFromAppTabelle);
-  const ownedTeamUuids = [...new Set(leagues.flatMap((league) => league.ownedTeamUuids))].sort(
-    (a, b) => a.localeCompare(b),
-  );
+  // League-team UUIDs only — used for lastResultCap so cup aliases do not inflate the cap.
+  const leagueOwnedTeamUuids = [
+    ...new Set(leagues.flatMap((league) => league.ownedTeamUuids)),
+  ].sort((a, b) => a.localeCompare(b));
   const lastResultCap = calculateLastResultCap(
-    Math.max(ownedTeamUuids.length, 1),
+    Math.max(leagueOwnedTeamUuids.length, 1),
     GAMES_PER_TEAM_FOR_LAST_RESULTS,
+  );
+  // Expand with seasonal cup/tournament aliases so Matches can bold and win-highlight cup sides.
+  const ownedTeamUuids = [...(await resolveExpandedSamsTeamUuidSet(leagueOwnedTeamUuids))].sort(
+    (a, b) => a.localeCompare(b),
   );
 
   const rankingsByLeagueUuid: Record<string, RankingResponse> = {};
