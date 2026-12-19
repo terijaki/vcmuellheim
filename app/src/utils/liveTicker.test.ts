@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { LiveMatch } from "@/lambda/sams/types";
+import { getOwnedSamsTeamNames } from "@/utils/sams";
 import {
   getLiveTickerScoreDisplay,
   toLiveTickerDisplayMatches,
@@ -9,6 +10,11 @@ import {
 const OUR_UUID = "team-ours";
 const THEIR_UUID = "team-theirs";
 const ourTeamUuids = new Set([OUR_UUID]);
+const ourTeamNames = getOwnedSamsTeamNames([{ name: "VC Müllheim" }, { name: "VC Müllheim 1" }]);
+
+function displayMatches(liveMatches: LiveMatch[]) {
+  return toLiveTickerDisplayMatches({ liveMatches, ourTeamUuids, ourTeamNames });
+}
 
 const makeMatch = (overrides: Partial<LiveMatch> = {}): LiveMatch => ({
   matchUuid: "match-1",
@@ -28,19 +34,19 @@ const makeMatch = (overrides: Partial<LiveMatch> = {}): LiveMatch => ({
 describe("toLiveTickerDisplayMatches", () => {
   it("filters out matches where neither team is ours", () => {
     const match = makeMatch({ team1Uuid: "other-1", team2Uuid: "other-2" });
-    const result = toLiveTickerDisplayMatches({ liveMatches: [match], ourTeamUuids });
+    const result = displayMatches([match]);
     expect(result).toHaveLength(0);
   });
 
   it("includes match where team1 is ours", () => {
     const match = makeMatch({ team1Uuid: OUR_UUID });
-    const result = toLiveTickerDisplayMatches({ liveMatches: [match], ourTeamUuids });
+    const result = displayMatches([match]);
     expect(result).toHaveLength(1);
   });
 
   it("includes match where team2 is ours", () => {
     const match = makeMatch({ team1Uuid: THEIR_UUID, team2Uuid: OUR_UUID });
-    const result = toLiveTickerDisplayMatches({ liveMatches: [match], ourTeamUuids });
+    const result = displayMatches([match]);
     expect(result).toHaveLength(1);
   });
 
@@ -48,10 +54,7 @@ describe("toLiveTickerDisplayMatches", () => {
     const match = makeMatch({
       state: { started: true, finished: false, setPoints: { team1: 2, team2: 1 }, matchSets: [] },
     });
-    const [result] = toLiveTickerDisplayMatches({
-      liveMatches: [match],
-      ourTeamUuids,
-    });
+    const [result] = displayMatches([match]);
     expect(result?.setPointsText).toBe("2:1");
   });
 
@@ -59,10 +62,7 @@ describe("toLiveTickerDisplayMatches", () => {
     const match = makeMatch({
       state: { started: true, finished: false, setPoints: { team1: 3, team2: 2 }, matchSets: [] },
     });
-    const [result] = toLiveTickerDisplayMatches({
-      liveMatches: [match],
-      ourTeamUuids,
-    });
+    const [result] = displayMatches([match]);
     expect(result?.team1SetPoints).toBe(3);
     expect(result?.team2SetPoints).toBe(2);
   });
@@ -71,10 +71,7 @@ describe("toLiveTickerDisplayMatches", () => {
     const match = makeMatch({
       state: { started: true, finished: true, setPoints: { team1: 3, team2: 1 }, matchSets: [] },
     });
-    const [result] = toLiveTickerDisplayMatches({
-      liveMatches: [match],
-      ourTeamUuids,
-    });
+    const [result] = displayMatches([match]);
     expect(result?.isFinished).toBe(true);
   });
 
@@ -82,10 +79,7 @@ describe("toLiveTickerDisplayMatches", () => {
     const match = makeMatch({
       state: { started: true, finished: false, setPoints: { team1: 2, team2: 1 }, matchSets: [] },
     });
-    const [result] = toLiveTickerDisplayMatches({
-      liveMatches: [match],
-      ourTeamUuids,
-    });
+    const [result] = displayMatches([match]);
     expect(result?.weAreWinning).toBe(true);
   });
 
@@ -95,10 +89,7 @@ describe("toLiveTickerDisplayMatches", () => {
       team2Uuid: OUR_UUID,
       state: { started: true, finished: false, setPoints: { team1: 2, team2: 1 }, matchSets: [] },
     });
-    const [result] = toLiveTickerDisplayMatches({
-      liveMatches: [match],
-      ourTeamUuids,
-    });
+    const [result] = displayMatches([match]);
     expect(result?.weAreWinning).toBe(false);
   });
 
@@ -115,10 +106,7 @@ describe("toLiveTickerDisplayMatches", () => {
         ],
       },
     });
-    const [result] = toLiveTickerDisplayMatches({
-      liveMatches: [match],
-      ourTeamUuids,
-    });
+    const [result] = displayMatches([match]);
     expect(result?.setScores.map((s) => s.setNumber)).toEqual([1, 2, 3]);
   });
 
@@ -134,10 +122,7 @@ describe("toLiveTickerDisplayMatches", () => {
         ],
       },
     });
-    const [result] = toLiveTickerDisplayMatches({
-      liveMatches: [match],
-      ourTeamUuids,
-    });
+    const [result] = displayMatches([match]);
     expect(result?.activeSetNumber).toBe(2);
   });
 
@@ -150,10 +135,7 @@ describe("toLiveTickerDisplayMatches", () => {
         matchSets: [{ setNumber: 4, setScore: { team1: 15, team2: 10 } }],
       },
     });
-    const [result] = toLiveTickerDisplayMatches({
-      liveMatches: [match],
-      ourTeamUuids,
-    });
+    const [result] = displayMatches([match]);
     expect(result?.activeSetNumber).toBeNull();
   });
 
@@ -161,31 +143,91 @@ describe("toLiveTickerDisplayMatches", () => {
     const match = makeMatch({
       state: { started: true, finished: false, setPoints: { team1: 0, team2: 0 }, matchSets: [] },
     });
-    const [result] = toLiveTickerDisplayMatches({
-      liveMatches: [match],
-      ourTeamUuids,
-    });
+    const [result] = displayMatches([match]);
     expect(result?.activeSetNumber).toBeNull();
   });
 
   it("uses team name directly from match", () => {
     const match = makeMatch({ team1Name: "VC Müllheim 1", team2Name: "Gegner 2" });
-    const [result] = toLiveTickerDisplayMatches({
-      liveMatches: [match],
-      ourTeamUuids,
-    });
+    const [result] = displayMatches([match]);
     expect(result?.team1Name).toBe("VC Müllheim 1");
     expect(result?.team2Name).toBe("Gegner 2");
   });
 
   it("passes through team UUIDs for logo proxy lookup", () => {
     const match = makeMatch({ team1Name: "VC Müllheim 1", team2Name: "Mighty Ducks 2" });
-    const [result] = toLiveTickerDisplayMatches({
-      liveMatches: [match],
-      ourTeamUuids,
-    });
+    const [result] = displayMatches([match]);
     expect(result?.team1Uuid).toBe(OUR_UUID);
     expect(result?.team2Uuid).toBe(THEIR_UUID);
+  });
+
+  it("does not match League ticker rows by team name when UUIDs are unknown", () => {
+    const match = makeMatch({
+      team1Uuid: "pokal-uuid-unknown",
+      team2Uuid: "other-uuid",
+      team1Name: "VC Müllheim 1",
+      team2Name: "Gegner",
+      matchSeriesClass: "League",
+    });
+    expect(displayMatches([match])).toHaveLength(0);
+  });
+
+  it("does not match by team name when matchSeriesClass is missing", () => {
+    const match = makeMatch({
+      team1Uuid: "pokal-uuid-unknown",
+      team2Uuid: "other-uuid",
+      team1Name: "VC Müllheim 1",
+      team2Name: "Gegner",
+    });
+    expect(displayMatches([match])).toHaveLength(0);
+  });
+
+  it("includes Competition matches via configured team name", () => {
+    const match = makeMatch({
+      team1Uuid: "pokal-team-uuid",
+      team2Uuid: "other-uuid",
+      team1Name: "VC Müllheim 1",
+      team2Name: "Gegner",
+      matchSeriesClass: "Competition",
+      state: {
+        started: true,
+        finished: false,
+        setPoints: { team1: 2, team2: 1 },
+        matchSets: [],
+      },
+    });
+    const [result] = displayMatches([match]);
+    expect(result?.team1Name).toBe("VC Müllheim 1");
+    expect(result?.weAreWinning).toBe(true);
+  });
+
+  it("includes Competition matches via primary club name prefix", () => {
+    const match = makeMatch({
+      team1Uuid: "other-uuid",
+      team2Uuid: "pokal-team-uuid",
+      team1Name: "Gegner",
+      team2Name: "VC Müllheim",
+      matchSeriesClass: "Competition",
+      state: {
+        started: true,
+        finished: false,
+        setPoints: { team1: 2, team2: 0 },
+        matchSets: [],
+      },
+    });
+    const [result] = displayMatches([match]);
+    expect(result?.weAreWinning).toBe(false);
+  });
+
+  it("filters unrelated Competition matches", () => {
+    const match = makeMatch({
+      team1Uuid: "club-a",
+      team2Uuid: "club-b",
+      team1Name: "Club A",
+      team2Name: "Club B",
+      matchSeriesClass: "Competition",
+    });
+    expect(displayMatches([match])).toHaveLength(0);
   });
 });
 
