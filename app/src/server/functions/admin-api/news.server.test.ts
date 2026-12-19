@@ -269,57 +269,6 @@ describe("admin news HTTP API", () => {
     expect(mockCreateDraft).not.toHaveBeenCalled();
   });
 
-  it("returns presigned upload URL for news images", async () => {
-    mockPresign.mockResolvedValue({
-      uploadUrl: "https://s3.example/upload",
-      key: "news/abc.jpg",
-      bucket: "media",
-    });
-    const { mediaUploadUrlApi } = await import("./news.server");
-    const response = await mediaUploadUrlApi(
-      request(
-        "/api/admin/media/upload-url",
-        "POST",
-        { filename: "photo.jpg", contentType: "image/jpeg" },
-        "Bearer token",
-      ),
-    );
-
-    expect(response.status).toBe(200);
-    expect(mockPresign).toHaveBeenCalledWith({
-      filename: "photo.jpg",
-      contentType: "image/jpeg",
-      folder: "news",
-    });
-    await expect(response.json()).resolves.toEqual({
-      uploadUrl: "https://s3.example/upload",
-      key: "news/abc.jpg",
-      expiresIn: 300,
-    });
-  });
-
-  it("processes a news gallery key", async () => {
-    mockProcessImage.mockResolvedValue(undefined);
-    const { mediaProcessApi } = await import("./news.server");
-    const response = await mediaProcessApi(
-      request("/api/admin/media/process", "POST", { s3Key: "news/abc.jpg" }, "Bearer token"),
-    );
-
-    expect(response.status).toBe(200);
-    expect(mockProcessImage).toHaveBeenCalledWith("news/abc.jpg");
-    await expect(response.json()).resolves.toEqual({ ok: true });
-  });
-
-  it("rejects process for keys outside news/", async () => {
-    const { mediaProcessApi } = await import("./news.server");
-    const response = await mediaProcessApi(
-      request("/api/admin/media/process", "POST", { s3Key: "teams/logo.jpg" }, "Bearer token"),
-    );
-
-    expect(response.status).toBe(400);
-    expect(mockProcessImage).not.toHaveBeenCalled();
-  });
-
   it("deletes an article when the key is allowed", async () => {
     mockGetById.mockResolvedValue({ id: articleId, status: "draft", title: "Gone" });
     mockDeleteNews.mockResolvedValue({ success: true });

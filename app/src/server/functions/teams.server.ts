@@ -41,6 +41,11 @@ export async function handleGetTeamBySlug(slug: string) {
   return team ? parseServerData(teamSchema, team, "Failed to parse team data") : null;
 }
 
+export async function handleGetTeamById(id: string) {
+  const team = await teamRepository.getById(id);
+  return team ? parseServerData(teamSchema, team, "Failed to parse team data") : null;
+}
+
 function storedExperienceLevels(
   levels: TeamInput["experienceLevels"] | null | undefined,
 ): TeamInput["experienceLevels"] | undefined {

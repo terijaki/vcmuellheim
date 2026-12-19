@@ -1,14 +1,15 @@
 /**
- * Programmatic CMS API — events collection (read-only)
+ * Programmatic CMS API — events collection
  */
 
-import { listEventsApi } from "@webapp/server/functions/admin-api/events.server";
+import { createEventApi, listEventsApi } from "@webapp/server/functions/admin-api/events.server";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/api/admin/events")({
   server: {
     handlers: {
       GET: ({ request }) => listEventsApi(request),
+      POST: ({ request }) => createEventApi(request),
     },
   },
 });

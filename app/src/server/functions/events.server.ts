@@ -86,8 +86,9 @@ export async function handleUpdateEvent(id: string, updates: EventUpdateInput) {
       : {}),
     updatedAt: new Date().toISOString(),
   } as Record<string, unknown>;
+  // `undefined` in the patch tells EventRepository.update to drop the attribute.
   for (const key of removeKeys) {
-    delete merged[key];
+    merged[key] = undefined;
   }
 
   const event = await eventRepository.update(id, merged);
