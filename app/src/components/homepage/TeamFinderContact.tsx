@@ -3,12 +3,10 @@ import { buildTeamContactMailto, resolveTeamContactEmails } from "@utils/team-co
 import {
   AGE_SCOPE_LABELS,
   EXPERIENCE_FINDER_LABELS,
-  LEAGUE_SCOPE_LABELS,
   nextFinderStep,
   previousFinderAnswers,
   type AgeScope,
   type FinderAnswers,
-  type LeagueScope,
   type TeamGender,
 } from "@utils/team-finder";
 import { formatTrainingSlots } from "@utils/team-training-format";
@@ -101,7 +99,6 @@ export default function TeamFinderContact({
                       onClick={() =>
                         setAnswers({
                           experience: option,
-                          leagueScope: null,
                           ageScope: null,
                           gender: null,
                         })
@@ -112,24 +109,6 @@ export default function TeamFinderContact({
                   ))}
                 </Group>
               </Stack>
-            )}
-
-            {step.kind === "leagueScope" && (
-              <FinderQuestion
-                title="Ligabetrieb oder Freizeit?"
-                onBack={goBack}
-                options={step.options.map((option) => ({
-                  value: option,
-                  label: LEAGUE_SCOPE_LABELS[option],
-                }))}
-                onSelect={(value) =>
-                  setAnswers((current) => ({
-                    ...current,
-                    leagueScope: value as LeagueScope,
-                    gender: null,
-                  }))
-                }
-              />
             )}
 
             {step.kind === "ageScope" && (
