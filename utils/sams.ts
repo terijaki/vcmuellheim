@@ -211,6 +211,25 @@ export function expandSamsTeamUuidFilter(
   return expanded;
 }
 
+/**
+ * True when a result belongs to the highlighted team (including seasonal aliases)
+ * or, when no highlight is set, to any owned club team.
+ */
+export function isHighlightedSamsTeamWin(
+  winnerUuid: NullableString,
+  args: {
+    highlightTeamUuid?: string;
+    ownedTeamUuids: ReadonlySet<string>;
+    teams: readonly TeamLike[];
+  },
+): boolean {
+  if (!winnerUuid) return false;
+  if (args.highlightTeamUuid) {
+    return expandSamsTeamUuidFilter(args.highlightTeamUuid, args.teams).has(winnerUuid);
+  }
+  return args.ownedTeamUuids.has(winnerUuid);
+}
+
 /** Series / competition label for schedule rows and iCal descriptions. */
 export function resolveSamsMatchSeriesLabel(match: {
   competitionName?: NullableString;

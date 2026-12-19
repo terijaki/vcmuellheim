@@ -7,7 +7,10 @@
  */
 
 import type { LeagueMatch } from "@/lambda/sams/types";
-import { loadScheduleMatchesForSamsTeamUuids } from "@webapp/server/functions/sams.server";
+import {
+  loadScheduleMatchesForSamsTeamUuids,
+  resolveExpandedSamsTeamUuidSet,
+} from "@webapp/server/functions/sams.server";
 import { Club } from "@project.config";
 import { createFileRoute } from "@tanstack/react-router";
 import { formatSamsMatchLocationLine } from "@/utils/format-sams-match-location";
@@ -154,8 +157,11 @@ export const Route = createFileRoute("/ics/$teamSlug")({
 
           const timestamp = new Date();
           const matches = await loadScheduleMatchesForSamsTeamUuids(teamSamsUuids);
+          const ownedTeamUuids = homeGamesOnly
+            ? await resolveExpandedSamsTeamUuidSet(teamSamsUuids)
+            : new Set(teamSamsUuids);
           const scopedMatches = homeGamesOnly
-            ? filterHomeMatches(matches, new Set(teamSamsUuids))
+            ? filterHomeMatches(matches, ownedTeamUuids)
             : matches;
           const matchEvents = scopedMatches
             .map((match) => convertMatchToIcs(match, teamLeagueName, timestamp))

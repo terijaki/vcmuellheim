@@ -223,6 +223,22 @@ async function loadMatchesFromProjections({
   return dedupeSamsMatchesByUuid(matches);
 }
 
+/** Parent league UUIDs plus seasonal cup/tournament aliases from synced teams. */
+export async function resolveExpandedSamsTeamUuidSet(
+  teamUuids: readonly string[],
+): Promise<Set<string>> {
+  if (teamUuids.length === 0) return new Set();
+
+  const { items: samsTeams } = await getAllSamsTeams();
+  const teamUuidSet = new Set<string>();
+  for (const teamUuid of teamUuids) {
+    for (const expanded of expandSamsTeamUuidFilter(teamUuid, samsTeams)) {
+      teamUuidSet.add(expanded);
+    }
+  }
+  return teamUuidSet;
+}
+
 /** Schedule projection matches for one or more SAMS team UUIDs (ICS calendar, etc.). */
 export async function loadScheduleMatchesForSamsTeamUuids(
   teamUuids: string[],

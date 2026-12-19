@@ -4,6 +4,7 @@ import {
   expandSamsTeamUuidFilter,
   getOwnedSamsSportsclubUuids,
   getOwnedSamsTeamUuids,
+  isHighlightedSamsTeamWin,
   isPrimarySamsClubRankingTeamName,
   resolveConfiguredSamsSportsclubUuids,
   resolveSamsMatchSeriesLabel,
@@ -145,6 +146,46 @@ describe("expandSamsTeamUuidFilter", () => {
 
   it("keeps an unknown UUID as a single-element set", () => {
     expect([...expandSamsTeamUuidFilter("unknown", teams)]).toEqual(["unknown"]);
+  });
+});
+
+describe("isHighlightedSamsTeamWin", () => {
+  const teams = [
+    {
+      uuid: "league-team",
+      aliases: [{ uuid: "cup-alias", seasonUuid: "season-a" }],
+    },
+    { uuid: "other-club-team" },
+  ];
+  const ownedTeamUuids = getOwnedSamsTeamUuids(teams);
+
+  it("counts a cup alias win for the highlighted parent team", () => {
+    expect(
+      isHighlightedSamsTeamWin("cup-alias", {
+        highlightTeamUuid: "league-team",
+        ownedTeamUuids,
+        teams,
+      }),
+    ).toBe(true);
+  });
+
+  it("does not treat another club team's win as a highlighted-team win", () => {
+    expect(
+      isHighlightedSamsTeamWin("other-club-team", {
+        highlightTeamUuid: "league-team",
+        ownedTeamUuids,
+        teams,
+      }),
+    ).toBe(false);
+  });
+
+  it("uses club ownership when no highlight team is set", () => {
+    expect(
+      isHighlightedSamsTeamWin("other-club-team", {
+        ownedTeamUuids,
+        teams,
+      }),
+    ).toBe(true);
   });
 });
 

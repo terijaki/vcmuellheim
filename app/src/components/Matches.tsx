@@ -3,7 +3,11 @@ import dayjs from "dayjs";
 import "dayjs/locale/de";
 import { FaSquarePollVertical as IconResult } from "@webapp/components/icons";
 import type { LeagueMatch, LeagueMatchesResponse } from "@/lambda/sams/types";
-import { getOwnedSamsTeamUuids, resolveSamsMatchSeriesLabel } from "@/utils/sams";
+import {
+  getOwnedSamsTeamUuids,
+  isHighlightedSamsTeamWin,
+  resolveSamsMatchSeriesLabel,
+} from "@/utils/sams";
 import { useSamsTeams } from "../hooks/dataQueries";
 import MapsLink from "./MapsLink";
 
@@ -39,7 +43,7 @@ export default function Matches({
   leagueNameByUuid?: Readonly<Record<string, string>>;
 }) {
   const { data: samsTeams } = useSamsTeams({
-    enabled: !ownedTeamUuids || !leagueNameByUuid,
+    enabled: !ownedTeamUuids || !leagueNameByUuid || Boolean(highlightTeamUuid),
   });
   if (!matches || matches.length === 0) return null;
   // define how dates should be displayed
@@ -74,12 +78,11 @@ export default function Matches({
         <Stack gap={0}>
           {matches.map((match, index) => {
             const winnerId = match.result?.winner;
-            // Parent UUID or seasonal cup alias both count as a club win.
-            const winForClubOrTeam = Boolean(
-              winnerId &&
-              (ourTeamUuids.has(winnerId) ||
-                (highlightTeamUuid ? winnerId === highlightTeamUuid : false)),
-            );
+            const winForClubOrTeam = isHighlightedSamsTeamWin(winnerId, {
+              highlightTeamUuid,
+              ownedTeamUuids: ourTeamUuids,
+              teams: ourTeams || [],
+            });
             // determine if the index is odd or even for alternating background colors
             const oddIndex = Boolean((isOddMatches ? index : index + 1) % 2 === 0);
             const team1 = match.team1;

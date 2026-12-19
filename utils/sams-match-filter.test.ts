@@ -85,4 +85,15 @@ describe("filterHomeMatches", () => {
     const result = filterHomeMatches(matches, new Set(["nobody"]));
     expect(result).toEqual([]);
   });
+
+  it("keeps cup home games when the host UUID is a seasonal alias", () => {
+    const cupHome = {
+      uuid: "cup-home",
+      host: "cup-alias",
+      team1: { uuid: "cup-alias" },
+      team2: { uuid: "opponent-cup" },
+    };
+    expect(filterHomeMatches([cupHome], new Set(["league-team"]))).toEqual([]);
+    expect(filterHomeMatches([cupHome], new Set(["league-team", "cup-alias"]))).toEqual([cupHome]);
+  });
 });
