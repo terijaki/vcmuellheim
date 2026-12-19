@@ -4,12 +4,18 @@ import HomeTeamGrid from "@webapp/components/homepage/HomeTeamGrid";
 import PageWithHeading from "@webapp/components/layout/PageWithHeading";
 import { getHomeMembersFn } from "@webapp/server/functions/members";
 import { listTeamsFn } from "@webapp/server/functions/teams";
+import { berlinCalendarToday } from "@webapp/utils/berlinCalendarDay";
 import { buildRouteHead } from "@webapp/utils/seo";
 
 export const Route = createFileRoute("/_layout/teams/")({
   loader: async () => {
     const [data, members] = await Promise.all([listTeamsFn(), getHomeMembersFn()]);
-    return { teams: data.items, members };
+    return {
+      teams: data.items,
+      members,
+      /** Europe/Berlin calendar day — shared by SSR HTML and client hydration. */
+      pictureSeed: berlinCalendarToday(),
+    };
   },
   head: () =>
     buildRouteHead({
@@ -22,7 +28,7 @@ export const Route = createFileRoute("/_layout/teams/")({
 });
 
 function RouteComponent() {
-  const { teams, members } = Route.useLoaderData();
+  const { teams, members, pictureSeed } = Route.useLoaderData();
   return (
     <PageWithHeading title="Mannschaften">
       <Stack gap="md">
@@ -32,7 +38,7 @@ function RouteComponent() {
             {teams.length > 1 ? "Mannschaften" : "Mannschaft"}:
           </Text>
         </Center>
-        <HomeTeamGrid teams={teams} initialMembers={members} />
+        <HomeTeamGrid teams={teams} initialMembers={members} pictureSeed={pictureSeed} />
       </Stack>
     </PageWithHeading>
   );

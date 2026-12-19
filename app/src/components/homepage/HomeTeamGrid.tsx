@@ -9,9 +9,12 @@ import TeamFinderContact from "./TeamFinderContact";
 export default function HomeTeamGrid({
   teams,
   initialMembers,
+  pictureSeed,
 }: {
   teams: Team[];
   initialMembers?: Awaited<ReturnType<typeof useMembers>>["data"];
+  /** Europe/Berlin calendar day — shared by SSR HTML and client hydration. */
+  pictureSeed?: string;
 }) {
   const [bandFilter, setBandFilter] = useState<TeamBandFilter>("all");
   const [finderOpen, setFinderOpen] = useState(false);
@@ -86,7 +89,12 @@ export default function HomeTeamGrid({
 
               <Stack gap="xs">
                 {band.teams.map((team) => (
-                  <TeamBandRow key={team.id} team={team} members={members} />
+                  <TeamBandRow
+                    key={team.id}
+                    team={team}
+                    members={members}
+                    pictureSeed={pictureSeed}
+                  />
                 ))}
               </Stack>
             </Box>

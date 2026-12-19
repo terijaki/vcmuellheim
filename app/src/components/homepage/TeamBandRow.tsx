@@ -3,6 +3,7 @@ import { buildTeamContactMailto, resolveTeamContactEmails } from "@utils/team-co
 import { formatTrainingSlots } from "@utils/team-training-format";
 import { useFileUrl, useLocations } from "@webapp/hooks/dataQueries";
 import type { PublicMember } from "@webapp/server/functions/members";
+import { DEFAULT_SHUFFLE_SEED, pickDailyTeamPictureKey } from "@webapp/utils/seededShuffle";
 import type { Team } from "@/lib/db/types";
 import { ButtonLink } from "../CustomLink";
 
@@ -11,12 +12,15 @@ const CLUB_LOGO_FALLBACK = "/assets/logos/logo-366273-250.png";
 export default function TeamBandRow({
   team,
   members,
+  pictureSeed = DEFAULT_SHUFFLE_SEED,
 }: {
   team: Team;
   members: readonly PublicMember[];
+  /** Europe/Berlin calendar day — shared by SSR HTML and client hydration. */
+  pictureSeed?: string;
 }) {
   const { data: locations } = useLocations();
-  const pictureKey = team.pictureS3Keys?.[0];
+  const pictureKey = pickDailyTeamPictureKey(team.pictureS3Keys, team.id, pictureSeed);
   const { data: pictureUrl } = useFileUrl(pictureKey);
 
   const metaParts = [team.league, team.ageGroup].filter(Boolean);

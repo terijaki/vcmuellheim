@@ -8,9 +8,12 @@ import ScrollAnchor from "./ScrollAnchor";
 export default function HomeTeams({
   initialTeams,
   initialMembers,
+  pictureSeed,
 }: {
   initialTeams?: Awaited<ReturnType<typeof useTeams>>["data"];
   initialMembers?: Awaited<ReturnType<typeof useMembers>>["data"];
+  /** Europe/Berlin calendar day — shared by SSR HTML and client hydration. */
+  pictureSeed?: string;
 } = {}) {
   const { data, isLoading } = useTeams(initialTeams ? { initialData: initialTeams } : undefined);
   const teams = data?.items;
@@ -54,7 +57,9 @@ export default function HomeTeams({
               </Center>
             )}
           </Stack>
-          {hasTeamResults && <HomeTeamGrid teams={teams} initialMembers={initialMembers} />}
+          {hasTeamResults && (
+            <HomeTeamGrid teams={teams} initialMembers={initialMembers} pictureSeed={pictureSeed} />
+          )}
         </Stack>
       </Container>
     </Box>
