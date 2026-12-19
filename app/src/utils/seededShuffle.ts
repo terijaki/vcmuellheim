@@ -38,3 +38,21 @@ export function seededShuffle<T>(items: readonly T[], seed: string = DEFAULT_SHU
   }
   return result;
 }
+
+/**
+ * Deterministic daily pick of one S3 key from a team's picture list.
+ * Keyed by `${seed}:${teamId}` so the same team keeps the same photo for a
+ * given calendar-day seed, independently of other teams.
+ * Returns `undefined` when the list is empty/undefined; the sole item when length is 1.
+ */
+export function pickDailyTeamPictureKey(
+  pictureS3Keys: readonly string[] | undefined,
+  teamId: string,
+  seed: string = DEFAULT_SHUFFLE_SEED,
+): string | undefined {
+  if (!pictureS3Keys || pictureS3Keys.length === 0) return undefined;
+  if (pictureS3Keys.length === 1) return pictureS3Keys[0];
+  const random = mulberry32(hashStringFnv1a(`${seed}:${teamId}`));
+  const index = Math.floor(random() * pictureS3Keys.length);
+  return pictureS3Keys[index];
+}

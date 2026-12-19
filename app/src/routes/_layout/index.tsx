@@ -37,7 +37,7 @@ export const Route = createFileRoute("/_layout/")({
     return {
       introBackgroundImageId,
       /** Europe/Berlin calendar day — shared by SSR HTML and client hydration. */
-      membersShuffleSeed: berlinCalendarToday(),
+      dailyShuffleSeed: berlinCalendarToday(),
       instagramPosts: getInstagramPostsFn(),
       news: getHomeNewsFn(),
       heimspiele: Promise.all([getUpcomingEventsFn(), getHomeHeimspieleFn()]),
@@ -80,14 +80,20 @@ function HomePage() {
         )}
       </Await>
       <Await promise={data.teams} fallback={<HomeSectionFallback title="Mannschaften" />}>
-        {([teams, members]) => <HomeTeams initialTeams={teams} initialMembers={members} />}
+        {([teams, members]) => (
+          <HomeTeams
+            initialTeams={teams}
+            initialMembers={members}
+            pictureSeed={data.dailyShuffleSeed}
+          />
+        )}
       </Await>
       <Await promise={data.sponsors} fallback={<HomeSectionFallback title="Sponsoren" />}>
         {(sponsors) => <HomeSponsors initialSponsors={sponsors} />}
       </Await>
       <Await promise={data.teams} fallback={<HomeSectionFallback title="Funktionäre" />}>
         {([, members]) => (
-          <HomeMembers initialMembers={members} shuffleSeed={data.membersShuffleSeed} />
+          <HomeMembers initialMembers={members} shuffleSeed={data.dailyShuffleSeed} />
         )}
       </Await>
       <HomeFotos />
