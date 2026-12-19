@@ -38,6 +38,7 @@ export const updateTeamFn = createServerFn({ method: "POST" })
           sbvvTeamId: z.string().nullable().optional(),
           ageGroup: z.string().nullable().optional(),
           league: z.string().nullable().optional(),
+          experienceLevels: teamSchema.shape.experienceLevels.nullable().optional(),
         }),
     }),
   )

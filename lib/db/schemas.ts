@@ -75,6 +75,10 @@ export const eventSchema = z.object({
   ttl: z.number().int().positive().optional().describe("Unix timestamp for DynamoDB TTL"),
 });
 
+/** Erfahrung / Spielniveau a team is aimed at. */
+export const experienceLevelSchema = z.enum(["beginner", "hobby", "league"]);
+export type ExperienceLevel = z.infer<typeof experienceLevelSchema>;
+
 /** Training schedule schema */
 export const trainingScheduleSchema = z.object({
   days: z
@@ -104,6 +108,8 @@ export const teamSchema = z.object({
   league: z.string().optional(),
   /** Youth / Nachwuchs team — missing values are treated as false. */
   isYouth: z.boolean().optional(),
+  /** Experience levels this team is aimed at. Missing/empty uses Team-Finder fallbacks. */
+  experienceLevels: z.array(experienceLevelSchema).optional(),
   trainerIds: z.array(z.string()).optional(),
   pointOfContactIds: z.array(z.string()).optional(),
   pictureS3Keys: z.array(z.string()).optional(),

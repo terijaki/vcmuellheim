@@ -28,6 +28,7 @@ export type PublicApiKey = z.infer<typeof publicApiKeySchema>;
 export type News = z.infer<typeof newsSchema>;
 export type Event = z.infer<typeof eventSchema>;
 export type Team = z.infer<typeof teamSchema>;
+export type { ExperienceLevel } from "./schemas";
 export type Member = z.infer<typeof memberSchema>;
 export type Media = z.infer<typeof mediaSchema>;
 export type Sponsor = z.infer<typeof sponsorSchema>;

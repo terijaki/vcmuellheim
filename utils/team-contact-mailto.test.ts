@@ -30,28 +30,27 @@ describe("resolveTeamContactEmails", () => {
 });
 
 describe("buildTeamContactMailto", () => {
-  it("encodes subject and body with %20 (not +) and includes experience when set", () => {
+  it("encodes subject and body with %20 (not +) and includes the selected experience label", () => {
     const href = buildTeamContactMailto({
       teamName: "Jugend Mädchen",
       recipients: ["kontakt@vcmuellheim.de"],
-      experience: "youth",
+      experience: "beginner",
     });
 
     expect(href.startsWith("mailto:kontakt@vcmuellheim.de?")).toBe(true);
     expect(href).toContain("subject=Probetraining%20%2F%20Anfrage%3A%20Jugend%20M%C3%A4dchen");
     expect(href).toContain("body=");
-    expect(href).toContain("Jugend%20%2F%20Einsteiger");
+    expect(href).toContain(encodeURIComponent("Noch wenig oder keine Erfahrung"));
     expect(href).not.toMatch(/subject=[^&]*\+/);
     expect(href).not.toMatch(/body=[^&]*\+/);
   });
 
-  it("uses the short Freizeit experience label in the body", () => {
+  it("uses the Liga-Erfahrung finder label in the body", () => {
     const href = buildTeamContactMailto({
-      teamName: "Hobby",
+      teamName: "Damen 1",
       recipients: ["info@vcmuellheim.de"],
-      experience: "freizeit",
+      experience: "league",
     });
-    expect(href).toContain(encodeURIComponent("Erfahrung: Freizeit"));
-    expect(href).not.toContain(encodeURIComponent("Freizeit & Hobby"));
+    expect(href).toContain(encodeURIComponent("Erfahrung: Ich habe schon Liga gespielt"));
   });
 });

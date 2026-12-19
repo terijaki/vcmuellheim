@@ -47,6 +47,7 @@ import {
   rosterOfficialDisplayName,
   rosterOfficialSortGivenName,
 } from "@utils/sams-roster-officials";
+import { shouldRenderTeamMatchSection, teamHasSamsId } from "@utils/team-sams";
 import { buildRouteHead } from "@webapp/utils/seo";
 
 dayjs.locale(de);
@@ -55,9 +56,8 @@ dayjs.extend(weekday);
 export const Route = createFileRoute("/_layout/teams/$slug")({
   loader: async ({ params }) => {
     const { slug } = params;
-    const [team, samsTeamsResult, members] = await Promise.all([
+    const [team, members] = await Promise.all([
       getTeamBySlugFn({ data: { slug } }),
-      listSamsTeamsFn(),
       getHomeMembersFn(),
     ]);
 
@@ -65,6 +65,17 @@ export const Route = createFileRoute("/_layout/teams/$slug")({
       throw notFound();
     }
 
+    if (!teamHasSamsId(team)) {
+      return {
+        team,
+        members,
+        samsTeam: undefined,
+        rankings: undefined,
+        matchesQueryOptions: undefined,
+      };
+    }
+
+    const samsTeamsResult = await listSamsTeamsFn();
     const samsTeam = samsTeamsResult.teams.find((t) => t.uuid === team.sbvvTeamId);
 
     if (!samsTeam) {
@@ -152,15 +163,19 @@ function RouteComponent() {
             />
           )}
         </Suspense>
-        <Suspense fallback={<CenteredLoader text="Lade Spielplan..." />}>
-          <TeamCalendar slug={slug} loaderSamsTeam={loaderData.samsTeam} />
-        </Suspense>
-        <Suspense fallback={<CenteredLoader text="Lade Spielplan..." />}>
-          <TeamMatches
-            loaderSamsTeam={loaderData.samsTeam}
-            matchesQueryOptions={loaderData.matchesQueryOptions}
-          />
-        </Suspense>
+        {shouldRenderTeamMatchSection(team) && (
+          <>
+            <Suspense fallback={<CenteredLoader text="Lade Spielplan..." />}>
+              <TeamCalendar slug={slug} loaderSamsTeam={loaderData.samsTeam} />
+            </Suspense>
+            <Suspense fallback={<CenteredLoader text="Lade Spielplan..." />}>
+              <TeamMatches
+                loaderSamsTeam={loaderData.samsTeam}
+                matchesQueryOptions={loaderData.matchesQueryOptions}
+              />
+            </Suspense>
+          </>
+        )}
         <Center>
           <Button component={Link} to="/#mannschaften">
             zu den anderen Mannschaften
@@ -205,10 +220,12 @@ function TeamMatches({
   loaderSamsTeam: ReturnType<typeof Route.useLoaderData>["samsTeam"];
   matchesQueryOptions: SamsMatchesHookOptions | undefined;
 }) {
+  const matchTeamUuid = matchesQueryOptions?.team ?? loaderSamsTeam?.uuid;
   const { data: matches, isLoading: isLoadingMatches } = useSamsMatches({
     ...(matchesQueryOptions ?? { team: loaderSamsTeam?.uuid }),
     initialData: matchesQueryOptions?.initialData,
     initialDataUpdatedAt: matchesQueryOptions?.initialDataUpdatedAt,
+    enabled: Boolean(matchTeamUuid),
   });
   const resolvedMatches = matches ?? matchesQueryOptions?.initialData;
 

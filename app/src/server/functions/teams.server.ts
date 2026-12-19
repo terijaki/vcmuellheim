@@ -22,6 +22,7 @@ const teamUpdateDataSchema = teamSchema
     sbvvTeamId: z.string().nullable().optional(),
     ageGroup: z.string().nullable().optional(),
     league: z.string().nullable().optional(),
+    experienceLevels: teamSchema.shape.experienceLevels.nullable().optional(),
   });
 
 type TeamInput = z.infer<typeof teamInputSchema>;
@@ -40,11 +41,21 @@ export async function handleGetTeamBySlug(slug: string) {
   return team ? parseServerData(teamSchema, team, "Failed to parse team data") : null;
 }
 
+function storedExperienceLevels(
+  levels: TeamInput["experienceLevels"] | null | undefined,
+): TeamInput["experienceLevels"] | undefined {
+  if (!levels || levels.length === 0) return undefined;
+  return [...new Set(levels)];
+}
+
 export async function handleCreateTeam(data: TeamInput) {
   const id = crypto.randomUUID();
   const slug = slugify(data.name, true);
+  const { experienceLevels, ...rest } = data;
+  const storedLevels = storedExperienceLevels(experienceLevels);
   const team = withTimestamps({
-    ...data,
+    ...rest,
+    ...(storedLevels ? { experienceLevels: storedLevels } : {}),
     id,
     slug,
   });
@@ -59,7 +70,8 @@ export async function handleUpdateTeam(id: string, updates: TeamUpdateInput) {
   const existing = await teamRepository.getById(id);
   if (!existing) throw new Error("Team not found");
 
-  const { description, sbvvTeamId, ageGroup, league, name, ...restUpdates } = updates;
+  const { description, sbvvTeamId, ageGroup, league, name, experienceLevels, ...restUpdates } =
+    updates;
   const { setFields: nullableFields, removeKeys } = resolveNullableUpdates({
     description,
     sbvvTeamId,
@@ -74,8 +86,19 @@ export async function handleUpdateTeam(id: string, updates: TeamUpdateInput) {
     ...(name !== undefined ? { name, slug: slugify(name, true) } : {}),
     updatedAt: new Date().toISOString(),
   } as Record<string, unknown>;
+  // `undefined` tells teamRepository.update to drop the attribute. Deleting the
+  // key here is not enough: update merges `{ ...existing, ...patch }`.
   for (const key of removeKeys) {
-    delete merged[key];
+    merged[key] = undefined;
+  }
+
+  if (
+    experienceLevels === null ||
+    (Array.isArray(experienceLevels) && experienceLevels.length === 0)
+  ) {
+    merged.experienceLevels = undefined;
+  } else if (experienceLevels !== undefined) {
+    merged.experienceLevels = storedExperienceLevels(experienceLevels);
   }
 
   const team = await teamRepository.update(id, merged);

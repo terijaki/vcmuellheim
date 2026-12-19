@@ -1,10 +1,14 @@
 import { Box, Button, Card, Flex, Group, Stack, Text, Title } from "@mantine/core";
 import { buildTeamContactMailto, resolveTeamContactEmails } from "@utils/team-contact-mailto";
 import {
-  experienceGenderLabels,
+  AGE_SCOPE_LABELS,
+  EXPERIENCE_FINDER_LABELS,
+  LEAGUE_SCOPE_LABELS,
   nextFinderStep,
-  TEAM_EXPERIENCE_LABELS,
-  type TeamExperienceId,
+  previousFinderAnswers,
+  type AgeScope,
+  type FinderAnswers,
+  type LeagueScope,
   type TeamGender,
 } from "@utils/team-finder";
 import { formatTrainingSlots } from "@utils/team-training-format";
@@ -28,18 +32,17 @@ export default function TeamFinderContact({
   contactSectionRef: RefObject<HTMLDivElement | null>;
 }) {
   const { data: locations } = useLocations();
-  const [experience, setExperience] = useState<TeamExperienceId | null>(null);
-  const [gender, setGender] = useState<TeamGender | null>(null);
+  const [answers, setAnswers] = useState<FinderAnswers>({});
 
-  const step = useMemo(
-    () => nextFinderStep(teams, experience, gender),
-    [teams, experience, gender],
-  );
+  const step = useMemo(() => nextFinderStep(teams, answers), [teams, answers]);
 
   const openFinder = () => {
-    setExperience(null);
-    setGender(null);
+    setAnswers({});
     onOpenFinder();
+  };
+
+  const goBack = () => {
+    setAnswers((current) => previousFinderAnswers(teams, current));
   };
 
   return (
@@ -95,47 +98,73 @@ export default function TeamFinderContact({
                       variant="outline"
                       color="blumine"
                       aria-pressed={false}
-                      onClick={() => {
-                        setExperience(option);
-                        setGender(null);
-                      }}
+                      onClick={() =>
+                        setAnswers({
+                          experience: option,
+                          leagueScope: null,
+                          ageScope: null,
+                          gender: null,
+                        })
+                      }
                     >
-                      {TEAM_EXPERIENCE_LABELS[option]}
+                      {EXPERIENCE_FINDER_LABELS[option]}
                     </Button>
                   ))}
                 </Group>
               </Stack>
             )}
 
+            {step.kind === "leagueScope" && (
+              <FinderQuestion
+                title="Ligabetrieb oder Freizeit?"
+                onBack={goBack}
+                options={step.options.map((option) => ({
+                  value: option,
+                  label: LEAGUE_SCOPE_LABELS[option],
+                }))}
+                onSelect={(value) =>
+                  setAnswers((current) => ({
+                    ...current,
+                    leagueScope: value as LeagueScope,
+                    gender: null,
+                  }))
+                }
+              />
+            )}
+
+            {step.kind === "ageScope" && (
+              <FinderQuestion
+                title="Jugend oder Erwachsene?"
+                onBack={goBack}
+                options={step.options.map((option) => ({
+                  value: option,
+                  label: AGE_SCOPE_LABELS[option],
+                }))}
+                onSelect={(value) =>
+                  setAnswers((current) => ({
+                    ...current,
+                    ageScope: value as AgeScope,
+                    gender: null,
+                  }))
+                }
+              />
+            )}
+
             {step.kind === "gender" && (
-              <Stack gap="sm">
-                <Button
-                  variant="subtle"
-                  color="blumine"
-                  size="compact-sm"
-                  w="fit-content"
-                  onClick={() => {
-                    setExperience(null);
-                    setGender(null);
-                  }}
-                >
-                  ← Zurück
-                </Button>
-                <Text fw={600}>Welches Angebot suchst du?</Text>
-                <Group gap="xs">
-                  {step.options.map((option) => (
-                    <Button
-                      key={option}
-                      variant="outline"
-                      color="blumine"
-                      aria-pressed={false}
-                      onClick={() => setGender(option)}
-                    >
-                      {experienceGenderLabels(step.experience)[option]}
-                    </Button>
-                  ))}
-                </Group>
-              </Stack>
+              <FinderQuestion
+                title="Welches Angebot suchst du?"
+                onBack={goBack}
+                options={step.options.map((option) => ({
+                  value: option,
+                  label: step.labels[option],
+                }))}
+                onSelect={(value) =>
+                  setAnswers((current) => ({
+                    ...current,
+                    gender: value as TeamGender,
+                  }))
+                }
+              />
             )}
 
             {step.kind === "results" && (
@@ -145,14 +174,7 @@ export default function TeamFinderContact({
                   color="blumine"
                   size="compact-sm"
                   w="fit-content"
-                  onClick={() => {
-                    if (step.gender != null) {
-                      setGender(null);
-                    } else {
-                      setExperience(null);
-                      setGender(null);
-                    }
-                  }}
+                  onClick={goBack}
                 >
                   ← Zurück
                 </Button>
@@ -223,5 +245,39 @@ export default function TeamFinderContact({
         </Card>
       )}
     </Box>
+  );
+}
+
+function FinderQuestion({
+  title,
+  options,
+  onBack,
+  onSelect,
+}: {
+  title: string;
+  options: Array<{ value: string; label: string }>;
+  onBack: () => void;
+  onSelect: (value: string) => void;
+}) {
+  return (
+    <Stack gap="sm">
+      <Button variant="subtle" color="blumine" size="compact-sm" w="fit-content" onClick={onBack}>
+        ← Zurück
+      </Button>
+      <Text fw={600}>{title}</Text>
+      <Group gap="xs">
+        {options.map((option) => (
+          <Button
+            key={option.value}
+            variant="outline"
+            color="blumine"
+            aria-pressed={false}
+            onClick={() => onSelect(option.value)}
+          >
+            {option.label}
+          </Button>
+        ))}
+      </Group>
+    </Stack>
   );
 }
