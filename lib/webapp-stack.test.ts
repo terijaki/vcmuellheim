@@ -391,23 +391,64 @@ describe("WebAppStack", () => {
     template.hasResourceProperties("AWS::CloudFront::Distribution", {
       DistributionConfig: {
         Aliases: Match.arrayWith(["vcmuellheim.de", "www.vcmuellheim.de"]),
+        DefaultCacheBehavior: Match.objectLike({
+          FunctionAssociations: Match.arrayWith([
+            Match.objectLike({
+              EventType: "viewer-request",
+            }),
+          ]),
+        }),
         CacheBehaviors: Match.arrayWith([
           Match.objectLike({
             PathPattern: "/api/admin/*",
             AllowedMethods: ["GET", "HEAD", "OPTIONS", "PUT", "PATCH", "POST", "DELETE"],
+            FunctionAssociations: Match.arrayWith([
+              Match.objectLike({
+                EventType: "viewer-request",
+              }),
+            ]),
           }),
           Match.objectLike({
             PathPattern: "/api/dev/seed",
             AllowedMethods: ["GET", "HEAD", "OPTIONS", "PUT", "PATCH", "POST", "DELETE"],
+            FunctionAssociations: Match.arrayWith([
+              Match.objectLike({
+                EventType: "viewer-request",
+              }),
+            ]),
+          }),
+        ]),
+      },
+    });
+
+    template.hasResourceProperties("AWS::CloudFront::Distribution", {
+      DistributionConfig: {
+        CacheBehaviors: Match.arrayWith([
+          Match.objectLike({
+            PathPattern: "/assets/*",
+            FunctionAssociations: Match.arrayWith([
+              Match.objectLike({
+                EventType: "viewer-request",
+              }),
+            ]),
           }),
         ]),
       },
     });
 
     template.hasResourceProperties("AWS::CloudFront::Function", {
-      Name: "vcm-webapp-block-seed-prod",
+      Name: "vcm-webapp-viewer-request-prod",
+      FunctionCode: Match.stringLikeRegexp("statusCode: 301"),
+    });
+    template.hasResourceProperties("AWS::CloudFront::Function", {
+      Name: "vcm-webapp-viewer-request-prod",
+      FunctionCode: Match.stringLikeRegexp("www\\.vcmuellheim\\.de"),
+    });
+    template.hasResourceProperties("AWS::CloudFront::Function", {
+      Name: "vcm-webapp-viewer-request-prod",
       FunctionCode: Match.stringLikeRegexp("statusCode: 404"),
     });
+    template.resourceCountIs("AWS::CloudFront::Function", 1);
 
     template.resourceCountIs("AWS::Route53::RecordSet", 2);
 

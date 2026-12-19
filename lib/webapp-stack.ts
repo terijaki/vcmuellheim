@@ -6,6 +6,7 @@
  * Architecture:
  * - Lambda Function URL (streaming) ← Nitro server handler (.output/server/index.mjs)
  * - CloudFront distribution
+ *   · Prod viewer-request Function: 301 www → apex; 404 /api/dev/seed
  *   · Default behavior → Lambda Function URL (all requests: SSR + API routes)
  *   · /api/admin/* → Lambda Function URL (caching disabled; Authorization is not a cache key)
  *   · /api/sams/logos → Lambda Function URL (cached per club query string)
@@ -14,7 +15,7 @@
  *   · /docs/* behavior → S3 static assets origin (downloadable documents)
  *   · /fixture-seed/* → S3 static assets (committed seed images for previews)
  * - S3 bucket for static assets (.output/public/)
- * - Route53 A record pointing to CloudFront
+ * - Route53 A records for apex (+ www in prod) pointing to CloudFront
  */
 
 import { execFileSync } from "node:child_process";
@@ -30,6 +31,7 @@ import * as s3 from "aws-cdk-lib/aws-s3";
 import * as s3deploy from "aws-cdk-lib/aws-s3-deployment";
 import type { Construct } from "constructs";
 import { Club } from "@project.config";
+import { buildWwwToApexRedirectFunctionCode } from "./cloudfront/www-to-apex-redirect";
 import {
   CONTENT_TABLE_ENV_VAR,
   SOCIAL_TABLE_ENV_VAR,
@@ -246,17 +248,33 @@ export class WebAppStack extends cdk.Stack {
         })
       : cloudfront.CachePolicy.CACHING_DISABLED;
 
-    // Prod never invokes the seed handler. The viewer-request function returns 404
-    // before CloudFront contacts the Lambda origin.
-    const blockSeedRoute = isProd
-      ? new cloudfront.Function(this, "BlockSeedRoute", {
-          functionName: `vcm-webapp-block-seed-${environment}${branchSuffix}`,
-          comment: "Reject /api/dev/seed before it reaches the webapp Lambda",
+    // Prod viewer-request: 301 www → apex, and reject /api/dev/seed before origin.
+    // One function is associated with every cache behavior (CloudFront allows only
+    // one viewer-request function per behavior).
+    const viewerRequestFunction = isProd
+      ? new cloudfront.Function(this, "ViewerRequest", {
+          functionName: `vcm-webapp-viewer-request-${environment}${branchSuffix}`,
+          comment: "Redirect www to apex; reject /api/dev/seed before origin",
           code: cloudfront.FunctionCode.fromInline(
-            "function handler() { return { statusCode: 404, statusDescription: 'Not Found' }; }",
+            buildWwwToApexRedirectFunctionCode({
+              wwwHost: `www.${webappDomain}`,
+              apexUrl: `https://${webappDomain}`,
+              blockSeedPath: "/api/dev/seed",
+            }),
           ),
         })
       : undefined;
+
+    const viewerRequestAssociation = viewerRequestFunction
+      ? {
+          functionAssociations: [
+            {
+              function: viewerRequestFunction,
+              eventType: cloudfront.FunctionEventType.VIEWER_REQUEST,
+            },
+          ],
+        }
+      : {};
 
     const clubLogosCachePolicy = isProd
       ? new cloudfront.CachePolicy(this, "ClubLogosCachePolicy", {
@@ -293,6 +311,7 @@ export class WebAppStack extends cdk.Stack {
         originRequestPolicy: cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
         responseHeadersPolicy: cloudfront.ResponseHeadersPolicy.SECURITY_HEADERS,
         compress: true,
+        ...viewerRequestAssociation,
       },
       additionalBehaviors: {
         // Nitro outputs static assets under /assets/ (Vite build)
@@ -303,6 +322,7 @@ export class WebAppStack extends cdk.Stack {
           cachedMethods: cloudfront.CachedMethods.CACHE_GET_HEAD_OPTIONS,
           cachePolicy: staticAssetsCachePolicy,
           compress: true,
+          ...viewerRequestAssociation,
         },
         // Public root-level static files (favicon, robots.txt, etc.)
         "/_build/*": {
@@ -312,6 +332,7 @@ export class WebAppStack extends cdk.Stack {
           cachedMethods: cloudfront.CachedMethods.CACHE_GET_HEAD_OPTIONS,
           cachePolicy: staticAssetsCachePolicy,
           compress: true,
+          ...viewerRequestAssociation,
         },
         // Fixture seed. Non-prod allows a longer origin read for image downloads.
         // Prod allows every method on this path so POST cannot fall through to the Lambda,
@@ -324,6 +345,7 @@ export class WebAppStack extends cdk.Stack {
           cachePolicy: cloudfront.CachePolicy.CACHING_DISABLED,
           originRequestPolicy: cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
           responseHeadersPolicy: cloudfront.ResponseHeadersPolicy.SECURITY_HEADERS,
+          ...viewerRequestAssociation,
         },
         "/api/dev/seed": {
           origin: isProd
@@ -336,16 +358,7 @@ export class WebAppStack extends cdk.Stack {
           cachePolicy: cloudfront.CachePolicy.CACHING_DISABLED,
           originRequestPolicy: cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
           responseHeadersPolicy: cloudfront.ResponseHeadersPolicy.SECURITY_HEADERS,
-          ...(blockSeedRoute
-            ? {
-                functionAssociations: [
-                  {
-                    function: blockSeedRoute,
-                    eventType: cloudfront.FunctionEventType.VIEWER_REQUEST,
-                  },
-                ],
-              }
-            : {}),
+          ...viewerRequestAssociation,
         },
         // Same-origin club logo proxy (provider URLs are not used as <img src>)
         "/api/sams/logos": {
@@ -357,6 +370,7 @@ export class WebAppStack extends cdk.Stack {
           originRequestPolicy: cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
           responseHeadersPolicy: cloudfront.ResponseHeadersPolicy.SECURITY_HEADERS,
           compress: true,
+          ...viewerRequestAssociation,
         },
         "/api/sams/team-logos": {
           origin: lambdaOrigin,
@@ -367,6 +381,7 @@ export class WebAppStack extends cdk.Stack {
           originRequestPolicy: cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
           responseHeadersPolicy: cloudfront.ResponseHeadersPolicy.SECURITY_HEADERS,
           compress: true,
+          ...viewerRequestAssociation,
         },
         // Downloadable documents (PDFs, spreadsheets, etc.)
         "/docs/*": {
@@ -376,6 +391,7 @@ export class WebAppStack extends cdk.Stack {
           cachedMethods: cloudfront.CachedMethods.CACHE_GET_HEAD_OPTIONS,
           cachePolicy: staticAssetsCachePolicy,
           compress: true,
+          ...viewerRequestAssociation,
         },
         "/fixture-seed/*": {
           origin: s3Origin,
@@ -384,6 +400,7 @@ export class WebAppStack extends cdk.Stack {
           cachedMethods: cloudfront.CachedMethods.CACHE_GET_HEAD_OPTIONS,
           cachePolicy: staticAssetsCachePolicy,
           compress: true,
+          ...viewerRequestAssociation,
         },
       },
       priceClass: cloudfront.PriceClass.PRICE_CLASS_100,
