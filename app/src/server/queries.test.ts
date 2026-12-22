@@ -4,7 +4,7 @@ import {
   QueryCommand,
 } from "@aws-sdk/lib-dynamodb";
 import { mockClient } from "aws-sdk-client-mock";
-import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it } from "bun:test";
 import type { News } from "@/lib/db/types";
 
 const ddbMock = mockClient(DynamoDBDocumentClient);

@@ -1,5 +1,5 @@
 import samplePayload from "./fixtures/volunteer-event-sample-payload.json";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import {
   normalizeVolunteerEventShiftsForUpdate,
   parseVolunteerEventCreateBody,

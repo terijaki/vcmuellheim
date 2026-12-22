@@ -1,7 +1,7 @@
 {
   "extends": "../tsconfig.json",
   "compilerOptions": {
-    "types": ["vite/client", "node"]
+    "types": ["vite/client", "bun"]
   },
   "include": ["src"],
   "exclude": ["node_modules"]

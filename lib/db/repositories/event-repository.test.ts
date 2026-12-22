@@ -4,7 +4,7 @@ import {
   PutCommand,
 } from "@aws-sdk/lib-dynamodb";
 import { mockClient } from "aws-sdk-client-mock";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "bun:test";
 import { EventRepository } from "./content-entities-repository";
 
 const ddbMock = mockClient(DynamoDBDocumentClient);

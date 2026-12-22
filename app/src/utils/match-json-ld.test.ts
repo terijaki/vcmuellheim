@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import type { LeagueMatch } from "@/lambda/sams/types";
 import { leagueMatchToSportsEventJsonLd } from "./match-json-ld";
 

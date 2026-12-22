@@ -1,5 +1,5 @@
 import dayjs from "dayjs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { filterTodaysUpcomingMatches } from "./liveTodayPreview";
 
 const now = dayjs("2026-10-10T13:00:00");

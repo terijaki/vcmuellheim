@@ -1,5 +1,5 @@
 import samplePayload from "./fixtures/volunteer-event-sample-payload.json";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 
 const {
   mockAuthenticate,

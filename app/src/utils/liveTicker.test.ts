@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import type { LiveMatch } from "@/lambda/sams/types";
 import { getOwnedSamsTeamUuids } from "@/utils/sams";
 import {

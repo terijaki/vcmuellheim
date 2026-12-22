@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { Template } from "aws-cdk-lib/assertions";
 import { MediaStack } from "./media-stack";
 import { createTestApp } from "./test-helpers";

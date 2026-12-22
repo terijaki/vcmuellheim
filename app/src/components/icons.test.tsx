@@ -5,7 +5,7 @@ import {
 } from "@webapp/components/icons";
 import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import * as Icons from "@webapp/components/icons";
 
 const iconEntries = Object.entries(Icons).filter(

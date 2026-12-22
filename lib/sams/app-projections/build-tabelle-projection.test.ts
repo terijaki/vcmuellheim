@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { sortTeamsByLeagueLevel } from "@utils/team-league-order";
 import { buildTabelleProjection } from "./build-tabelle-projection";
 

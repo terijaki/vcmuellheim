@@ -1,4 +1,4 @@
-import { describe, it } from "vitest";
+import { describe, it } from "bun:test";
 import { Template } from "aws-cdk-lib/assertions";
 import { BUN_TIME_LAYER_SSM_NAME, BUN_VERSION } from "@utils/buntime";
 import { BunTimeStack } from "./buntime-stack";

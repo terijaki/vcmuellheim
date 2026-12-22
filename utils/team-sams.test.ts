@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { shouldRenderTeamMatchSection, teamHasSamsId } from "./team-sams";
 
 describe("team SAMS schedule visibility", () => {

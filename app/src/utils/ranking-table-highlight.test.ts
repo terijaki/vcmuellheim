@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { resolveRankingRowHighlight } from "./ranking-table-highlight";
 
 describe("resolveRankingRowHighlight", () => {

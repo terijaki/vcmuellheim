@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { samsProjectionMatchSchema } from "@/lib/db/schemas";
 
 describe("samsProjectionMatchSchema location address fields", () => {

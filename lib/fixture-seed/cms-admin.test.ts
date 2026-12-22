@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 import { grantCmsAdmin } from "./cms-admin";
 
 const memberRepoMocks = vi.hoisted(() => ({

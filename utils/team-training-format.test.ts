@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { formatTrainingSlot } from "./team-training-format";
 
 const locations = [{ id: "hall-1", name: "Römerhalle Müllheim" }];

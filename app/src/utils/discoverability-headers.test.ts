@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import {
   PLAIN_TEXT_DISCOVERY_HEADERS,
   RSS_FEED_HEADERS,

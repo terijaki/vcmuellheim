@@ -1,7 +1,7 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import {
   assertCanonicalBunVersion,
   readCanonicalBunVersion,
@@ -29,7 +29,7 @@ function writeFixture(root: string, canonical: string, pinned: string): void {
   writeFileSync(join(root, ".tool-versions"), `bun ${pinned}\n`);
   writeFileSync(
     join(root, "package-deps.json"),
-    `{"devDependencies":{"bun-types":"${pinned}"}}\n`,
+    `{"devDependencies":{"@types/bun":"${pinned}"}}\n`,
   );
   writeFileSync(
     join(root, "runtime.ts"),
