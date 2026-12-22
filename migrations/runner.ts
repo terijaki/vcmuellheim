@@ -156,29 +156,9 @@ export async function runSingleMigration(
     };
   }
 
+  let result;
   try {
-    const result = await migration.apply(createMigrationContext(options));
-    const appliedAt = new Date().toISOString();
-    await markMigrationDone(
-      options.docClient,
-      options.migrationsTableName,
-      migration.id,
-      {
-        appliedAt,
-        stats: result.stats,
-      },
-    );
-    return {
-      exitCode: 0,
-      row: {
-        migrationId: migration.id,
-        phase: migration.phase,
-        risk: migration.risk,
-        mode: "apply",
-        status: "done",
-        statsSummary: formatStatsSummary(result.stats),
-      },
-    };
+    result = await migration.apply(createMigrationContext(options));
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     try {
@@ -210,6 +190,46 @@ export async function runSingleMigration(
       },
     };
   }
+
+  const appliedAt = new Date().toISOString();
+  try {
+    await markMigrationDone(
+      options.docClient,
+      options.migrationsTableName,
+      migration.id,
+      {
+        appliedAt,
+        stats: result.stats,
+      },
+    );
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    const ledgerError = `Migration ${migration.id} applied, but ledger finalization failed; leaving lock in running state: ${message}`;
+    logger.error(ledgerError, { error: message });
+    return {
+      exitCode: 1,
+      row: {
+        migrationId: migration.id,
+        phase: migration.phase,
+        risk: migration.risk,
+        mode: "apply",
+        status: "ledger-finalization-failed",
+        statsSummary: ledgerError,
+      },
+    };
+  }
+
+  return {
+    exitCode: 0,
+    row: {
+      migrationId: migration.id,
+      phase: migration.phase,
+      risk: migration.risk,
+      mode: "apply",
+      status: "done",
+      statsSummary: formatStatsSummary(result.stats),
+    },
+  };
 }
 
 export type RunDeployPhaseOptions = {

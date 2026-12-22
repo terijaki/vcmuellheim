@@ -410,6 +410,68 @@ describe("runSingleMigration", () => {
     expect(result.exitCode).toBe(1);
     expect(result.row.status).toBe("blocked-running");
   });
+
+  it("does not mark failed when apply succeeds but markMigrationDone rejects", async () => {
+    const apply = mock(async () => ({ stats: { updated: 1 } }));
+    const migration = defineMigration({
+      id: "2026-01-01-ledger-done",
+      phase: "post-deploy",
+      risk: "low",
+      description: "ledger finalization failure",
+      dryRun: async () => ({ stats: {} }),
+      apply,
+    });
+
+    const store: Record<string, Record<string, unknown>> = {};
+    const failedMarks: UpdateCommand[] = [];
+
+    const docClient = {
+      send: mock(async (command: GetCommand | PutCommand | UpdateCommand) => {
+        if (command instanceof GetCommand) {
+          const key = command.input.Key?.migrationId as string;
+          return { Item: store[key] };
+        }
+        if (command instanceof PutCommand) {
+          const item = command.input.Item as Record<string, unknown>;
+          const migrationId = item.migrationId as string;
+          store[migrationId] = { ...item };
+          return {};
+        }
+        if (command instanceof UpdateCommand) {
+          const values = command.input.ExpressionAttributeValues ?? {};
+          if (values[":failed"]) {
+            failedMarks.push(command);
+            const migrationId = command.input.Key?.migrationId as string;
+            store[migrationId] = {
+              ...store[migrationId],
+              status: "failed",
+            };
+          }
+          if (values[":done"]) {
+            throw new Error("ledger write failed");
+          }
+          return {};
+        }
+        throw new Error("unexpected command");
+      }),
+    };
+
+    const result = await runSingleMigration({
+      migration,
+      mode: "apply",
+      env: testEnv(),
+      docClient: docClient as never,
+      dynamoClient: {} as never,
+      migrationsTableName: "ledger",
+    });
+
+    expect(apply).toHaveBeenCalled();
+    expect(failedMarks).toHaveLength(0);
+    expect(store["2026-01-01-ledger-done"]?.status).toBe("running");
+    expect(result.exitCode).toBe(1);
+    expect(result.row.status).toBe("ledger-finalization-failed");
+    expect(result.row.statsSummary).toContain("ledger finalization failed");
+  });
 });
 
 describe("runDeployPhase", () => {
