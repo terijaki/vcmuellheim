@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 import { mergeEntityPatch } from "@/lib/db/repositories/dynamo-helpers";
 
 const { mockGetById, mockUpdate, mockRebuildUpcomingEvents } = vi.hoisted(

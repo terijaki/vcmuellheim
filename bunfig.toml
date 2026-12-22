@@ -19,3 +19,10 @@ ignorePatterns = [
   "app/src/routeTree.gen.ts",
   "app/server/aws-lambda-sentry-entry.ts",
 ]
+
+[test]
+# Keep Playwright E2E specs out of default `bun test` / unit CI.
+preload = ["./test-preload.ts"]
+pathIgnorePatterns = ["e2e/**"]
+# Reset mock call history between tests (matches Vitest default)
+clearMocks = true

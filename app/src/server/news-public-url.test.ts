@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { buildNewsPublicUrl, withNewsPublicUrl } from "./news-public-url";
 
 describe("news public URL", () => {

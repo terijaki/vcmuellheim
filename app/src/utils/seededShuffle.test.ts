@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import {
   DEFAULT_SHUFFLE_SEED,
   hashStringFnv1a,
@@ -64,7 +64,8 @@ describe("pickDailyTeamPictureKey", () => {
     const first = pickDailyTeamPictureKey(keys, "team-1", "2026-12-18");
     const second = pickDailyTeamPictureKey(keys, "team-1", "2026-12-18");
     expect(first).toBe(second);
-    expect(keys).toContain(first);
+    expect(first).toBeDefined();
+    expect(keys.some((key) => key === first)).toBe(true);
   });
 
   it("varies across different day seeds", () => {
@@ -89,8 +90,10 @@ describe("pickDailyTeamPictureKey", () => {
       pickDailyTeamPictureKey(keys, `team-${i}`, seed),
     );
     expect(new Set(picks).size).toBeGreaterThan(1);
-    expect(keys).toContain(teamA);
-    expect(keys).toContain(teamB);
+    expect(teamA).toBeDefined();
+    expect(teamB).toBeDefined();
+    expect(keys.some((key) => key === teamA)).toBe(true);
+    expect(keys.some((key) => key === teamB)).toBe(true);
   });
 
   it("uses DEFAULT_SHUFFLE_SEED when seed is omitted", () => {

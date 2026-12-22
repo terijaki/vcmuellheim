@@ -1,4 +1,4 @@
-import { beforeEach, expect, it, vi } from "vitest";
+import { beforeEach, expect, it, vi } from "bun:test";
 
 const { putItemsMock } = vi.hoisted(() => ({
   putItemsMock: vi.fn(),

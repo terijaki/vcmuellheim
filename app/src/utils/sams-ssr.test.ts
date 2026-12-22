@@ -1,5 +1,5 @@
 import dayjs from "dayjs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { buildSamsMatchesHookOptions } from "@webapp/utils/sams-ssr";
 
 describe("buildSamsMatchesHookOptions", () => {

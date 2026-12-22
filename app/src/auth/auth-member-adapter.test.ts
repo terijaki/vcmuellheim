@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 import { betterAuth } from "better-auth";
 import type { memberAuthAdapter as MemberAuthAdapter } from "./auth-member-adapter";
 

@@ -1,7 +1,7 @@
 import { MantineProvider } from "@mantine/core";
 import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 import type { LeagueMatch } from "@/lambda/sams/types";
 
 vi.mock("../hooks/dataQueries", () => ({

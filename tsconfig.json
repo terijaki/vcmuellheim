@@ -26,8 +26,8 @@
     },
     /* Linting */
     "noFallthroughCasesInSwitch": true,
-    /* Types */
-    "types": ["node"]
+    /* Types — `@types/bun` (provides `bun` + Node via bun-types) */
+    "types": ["bun"]
   },
   "include": ["**/*.ts", "**/*.tsx", ".agents/**/*.ts"],
   "exclude": [

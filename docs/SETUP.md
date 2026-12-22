@@ -85,7 +85,7 @@ For prod operations, replace `vcm-dev` with `vcm-prod` in step 2.
 bun run dev         # Start local dev server (secrets via varlock)
 bun run dev:app     # Start local dev server without secrets
 bun lint && bun fmt --check && bun check   # Lint + format + typecheck
-bun run test        # Run Vitest unit tests
+bun run test        # Run unit tests (`bun test`)
 bun run verify      # Format/lint/typecheck + tests (full quality gate)
 
 bun run db:seed         # POST /api/dev/seed on the deployed feature branch

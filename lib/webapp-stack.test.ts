@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { Match, Template } from "aws-cdk-lib/assertions";
 import * as acm from "aws-cdk-lib/aws-certificatemanager";
 import * as route53 from "aws-cdk-lib/aws-route53";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { CONTENT_TABLE_ENV_VAR, SOCIAL_TABLE_ENV_VAR } from "./db/env";
 import { createTestApp } from "./test-helpers";
 

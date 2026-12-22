@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import type { AdminSessionUser } from "../server/functions/session-utils";
 import { adminLayoutGuard } from "./auth-guards";
 import { resolveBrowserRootSession } from "./root-session";

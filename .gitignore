@@ -36,4 +36,4 @@ apps/**/dist
 # playwright
 playwright-report/
 test-results/
-.vitest/
+junit-*.xml

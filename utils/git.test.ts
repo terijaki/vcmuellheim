@@ -1,5 +1,5 @@
 import { execSync } from "node:child_process";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { getSanitizedBranch, sanitizeBranchName } from "./git";
 
 vi.mock("node:child_process", () => ({

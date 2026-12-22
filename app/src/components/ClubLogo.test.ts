@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { shouldUseClubLogoFallback } from "./ClubLogo";
 import { clubLogoProxyUrl } from "@webapp/utils/club-logo";
 

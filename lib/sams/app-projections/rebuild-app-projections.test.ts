@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import type { SamsRepositories } from "@/lib/sams/repositories/create-sams-repositories";
 import { rebuildAppProjections } from "./rebuild-app-projections";
 

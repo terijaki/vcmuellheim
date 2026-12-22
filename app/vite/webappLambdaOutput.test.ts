@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { verifyWebappLambdaOutput } from "../../scripts/verify-webapp-lambda-output.ts";
 
 const serverIndex = resolve("app/.output/server/index.mjs");

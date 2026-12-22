@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import type { News } from "@/lib/db/types";
 import {
   LATEST_NEWS_SNAPSHOT_COUNT,

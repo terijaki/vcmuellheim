@@ -22,7 +22,7 @@ Subfolder-level `AGENTS.md` files contain additional context for specific areas 
 - **Lint / format / typecheck:**
   - `bun lint`, `bun fmt --check`, `bun check` (or `bun run check:fix` to auto-fix)
   - `bun run verify` (combined format/lint/typecheck + tests)
-- **Tests:** `bun run test` (Vitest; or `bun run test <path/to/test>` for a single file). Do not use `bun test` yet (Phase 2).
+- **Tests:** `bun test` / `bun run test` (`bun:test`; or `bun test <path/to/test>` for a single file). Playwright E2E stays on `bun run test:e2e`.
 - **DB / scripts:** `bun run db:seed` (feature-branch seed API), `bun run db:seed:sams`
 - **CDK:** `bun run cdk:synth:all`, `bun run cdk:deploy`, `bun run cdk:deploy:all` (dev scripts use AWS profile `vcm-dev`; prod scripts use `vcm-prod`). Authenticate via AWS SSO before running CDK commands — see `docs/SETUP.md` for setup instructions.
 - **WebApp build prep:** `bun run build` (outputs `.output/` with Nitro server + static assets).
@@ -41,7 +41,7 @@ Subfolder-level `AGENTS.md` files contain additional context for specific areas 
 
 ## What NOT to change / be cautious about
 
-- Don't change project-wide Bun, Vite, Vitest, or CDK bootstrapping without coordinating — these affect CI and deployments.
+- Don't change project-wide Bun, Vite, or CDK bootstrapping without coordinating — these affect CI and deployments.
 - Avoid introducing new runtime dependencies lightly; prefer reusing packages listed in `package.json` catalog.
 
 ## When creating code suggestions

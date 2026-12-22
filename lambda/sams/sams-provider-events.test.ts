@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 import { parseSamsEventFromSqsBody, SamsEventType } from "sams-provider-events";
 import type { SamsRepositories } from "@/lib/sams/repositories/create-sams-repositories";
 import {

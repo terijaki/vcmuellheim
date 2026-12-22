@@ -4,7 +4,7 @@ import {
   PutCommand,
 } from "@aws-sdk/lib-dynamodb";
 import { mockClient } from "aws-sdk-client-mock";
-import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it } from "bun:test";
 import type { BeholdPost } from "@/lambda/social/types";
 import { BEHOLD_FEED_PK, BEHOLD_FEED_SK } from "./behold-feed";
 

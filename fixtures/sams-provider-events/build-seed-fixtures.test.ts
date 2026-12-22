@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { parseSamsEventFromSqsBody, SamsEventType } from "sams-provider-events";
 import {
   buildMockSamsProviderSqsBody,
@@ -87,7 +87,7 @@ describe("sams-provider-events fixtures", () => {
   });
 
   it("uses canonical short club name plus optional team number, not variation-dependent labels", () => {
-    const allowedNames = [...SEED_VCM_TEAMS, ...SEED_MGV_TEAMS].map(
+    const allowedNames: string[] = [...SEED_VCM_TEAMS, ...SEED_MGV_TEAMS].map(
       (team) => team.name,
     );
     for (const variationSeed of ["seed-a", "seed-b"]) {

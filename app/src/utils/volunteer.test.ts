@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import dayjs from "dayjs";
 import "dayjs/locale/de";
 import {

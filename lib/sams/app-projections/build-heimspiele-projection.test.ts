@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import type { AppTermineMatchInput } from "@/lib/db/schemas";
 import {
   buildHeimspieleProjection,

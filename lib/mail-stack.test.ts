@@ -1,5 +1,5 @@
 import { Match, Template } from "aws-cdk-lib/assertions";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { MailStack } from "./mail-stack";
 import { createTestApp } from "./test-helpers";
 

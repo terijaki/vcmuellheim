@@ -54,6 +54,8 @@ function pinPatterns(): RegExp[] {
     /(?<![A-Za-z0-9_.-])bun-v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)/g,
     /"bun-types"\s*:\s*"((?:[\^~]|>=?)?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)"/g,
     /bun-types@(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)/g,
+    /"@types\/bun"\s*:\s*"((?:[\^~]|>=?)?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)"/g,
+    /@types\/bun@(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)/g,
     /bun-version\s*[:=]\s*["']?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)/gi,
     /\bBUN_VERSION\b\s*[:=]\s*["']?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)/g,
   ];

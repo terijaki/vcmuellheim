@@ -56,7 +56,7 @@
       "approve": true,
       "matchCommandLine": true
     },
-    "/^(bun (lint|fmt|check)|bun run (test|verify(:all)?|check:fix|cdk:synth(:all)?|cdk:diff(:all)?|dev(:app)?|build|db:seed(:sams)?)|bunx (cdk|vite|vitest|playwright))(\\s+[\\w./\\-:*=]+)*(\\s+2>&1)?(\\s*\\|\\s*(head|tail|cat|grep|wc)(\\s+[\\w./\\-*=]+)*)?$/": true,
+    "/^(bun (lint|fmt|check|test)|bun run (test|test:e2e|verify(:all)?|check:fix|cdk:synth(:all)?|cdk:diff(:all)?|dev(:app)?|build|db:seed(:sams)?)|bunx (cdk|vite|playwright))(\\s+[\\w./\\-:*=]+)*(\\s+2>&1)?(\\s*\\|\\s*(head|tail|cat|grep|wc)(\\s+[\\w./\\-*=]+)*)?$/": true,
     "/^bun \\.agents\\/skills\\/sams-api\\/sams\\.ts(?: .*)?$/": {
       "approve": true,
       "matchCommandLine": true
