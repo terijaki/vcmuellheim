@@ -26,7 +26,7 @@
     "db:seed": "bun ./scripts/db-seed.ts",
     "db:seed:user": "bun ./scripts/db-seed-user.ts",
     "db:seed:sams": "bun ./scripts/seed-sams-provider-events.ts",
-    "verify": "bun fmt --no-script && bun lint --fix --no-script && bun check --no-script && bun run test",
+    "verify": "bun fmt --no-script && bun lint --fix --no-script && bun run check && bun run test",
     "verify:webapp-lambda": "bun ./scripts/verify-webapp-lambda-output.ts",
     "cdk:deploy": "cdk deploy --require-approval=never",
     "cdk:deploy:all": "cdk deploy --all --require-approval=never --concurrency 4",
