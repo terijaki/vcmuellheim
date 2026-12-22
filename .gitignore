@@ -37,3 +37,6 @@ apps/**/dist
 playwright-report/
 test-results/
 junit-*.xml
+
+# migration runner artifacts (CI uploads these)
+migration-artifacts/

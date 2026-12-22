@@ -64,6 +64,7 @@ jobs:
               ".github/workflows/**",
               "utils/seed-access*",
               "scripts/db-seed*.ts",
+              "migrations/**",
             ];
 
             const LABEL_NAME = "critical-path";

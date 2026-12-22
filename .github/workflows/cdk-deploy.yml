@@ -74,10 +74,32 @@ jobs:
         if: github.actor != 'dependabot[bot]'
         run: bunx cdk diff --all
 
+      - name: Run pre-deploy DynamoDB migrations
+        if: github.actor != 'dependabot[bot]'
+        env:
+          CDK_BRANCH_OVERWRITE: ${{ github.ref_name }}
+          MIGRATION_ARTIFACTS_DIR: migration-artifacts
+        run: bun run db:migrate --phase pre-deploy --mode apply --risk low
+
       - name: CDK Deploy
         if: github.actor != 'dependabot[bot]'
         run: |
           bunx cdk deploy --require-approval never --all --outputs-file cdk-outputs.json --concurrency 4
+
+      - name: Run post-deploy DynamoDB migrations
+        if: github.actor != 'dependabot[bot]'
+        env:
+          CDK_BRANCH_OVERWRITE: ${{ github.ref_name }}
+          MIGRATION_ARTIFACTS_DIR: migration-artifacts
+        run: bun run db:migrate --phase post-deploy --mode apply --risk low
+
+      - name: Upload migration artifacts
+        if: always() && github.actor != 'dependabot[bot]'
+        uses: actions/upload-artifact@v4
+        with:
+          name: migration-artifacts-${{ github.run_id }}
+          path: migration-artifacts/
+          if-no-files-found: ignore
 
       - name: Seed content database
         if: github.actor != 'dependabot[bot]' && github.ref != 'refs/heads/main'

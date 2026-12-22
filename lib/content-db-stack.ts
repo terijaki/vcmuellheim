@@ -2,7 +2,7 @@ import * as cdk from "aws-cdk-lib";
 import * as dynamodb from "aws-cdk-lib/aws-dynamodb";
 import type { Construct } from "constructs";
 import { ContentTableIndexes } from "./db/table-indexes";
-import { computeContentTableName } from "./db/env";
+import { computeContentTableName, computeMigrationsTableName } from "./db/env";
 
 interface ContentDbStackProps extends cdk.StackProps {
   stackProps?: {
@@ -12,7 +12,7 @@ interface ContentDbStackProps extends cdk.StackProps {
 }
 
 /**
- * Single-table DynamoDB stack for all content entities.
+ * Single-table DynamoDB stack for all content entities, plus the migrations ledger.
  */
 export class ContentDbStack extends cdk.Stack {
   public readonly contentTable: dynamodb.Table;
@@ -24,6 +24,11 @@ export class ContentDbStack extends cdk.Stack {
    * change that export while another stack imports it.
    */
   public readonly contentTableStreamArn: string;
+
+  /** Dedicated ledger for migration runner locks (`migrationId` PK). */
+  public readonly migrationsTable: dynamodb.Table;
+  /** Stable plain-string migrations ledger table name. */
+  public readonly migrationsTableName: string;
 
   constructor(scope: Construct, id: string, props?: ContentDbStackProps) {
     super(scope, id, props);
@@ -58,6 +63,23 @@ export class ContentDbStack extends cdk.Stack {
       partitionKey: { name: "gsi1pk", type: dynamodb.AttributeType.STRING },
       sortKey: { name: "gsi1sk", type: dynamodb.AttributeType.STRING },
       projectionType: dynamodb.ProjectionType.ALL,
+    });
+
+    this.migrationsTableName = computeMigrationsTableName(environment, branch);
+    this.migrationsTable = new dynamodb.Table(this, "MigrationsTable", {
+      tableName: this.migrationsTableName,
+      partitionKey: {
+        name: "migrationId",
+        type: dynamodb.AttributeType.STRING,
+      },
+      billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
+      pointInTimeRecoverySpecification: {
+        pointInTimeRecoveryEnabled: true,
+      },
+      deletionProtection: isProd,
+      removalPolicy: isProd
+        ? cdk.RemovalPolicy.RETAIN
+        : cdk.RemovalPolicy.DESTROY,
     });
   }
 }

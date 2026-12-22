@@ -63,3 +63,4 @@ Full rule: `AGENTS.md` → "PR merge gate". Keep this file's critical-path list 
 - `.github/workflows/**`
 - `utils/seed-access*`
 - `scripts/db-seed*.ts`
+- `migrations/**`
