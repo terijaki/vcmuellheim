@@ -4,7 +4,7 @@ Source code for the [VC Müllheim](https://vcmuellheim.de) website and infrastru
 
 ## Prerequisites
 
-- [Bun 1.5.0](https://bun.com/) — package manager and native lint/format/typecheck (`packageManager` pin)
+- [Bun 1.5.0](https://bun.com/) — package manager and native lint/format/typecheck (pinned in `.bun-version`, mirrored by `packageManager`)
 - [AWS CLI v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) — for AWS access
 - [AWS CDK](https://docs.aws.amazon.com/cdk/v2/guide/getting-started.html) — for infrastructure deployments
 
