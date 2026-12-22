@@ -6,9 +6,17 @@
  * 2. MODIFY event: S3 key fields change (old files replaced with new ones)
  */
 
-import { DeleteObjectCommand, ListObjectsV2Command, S3Client } from "@aws-sdk/client-s3";
+import {
+  DeleteObjectCommand,
+  ListObjectsV2Command,
+  S3Client,
+} from "@aws-sdk/client-s3";
 import { unmarshall } from "@aws-sdk/util-dynamodb";
-import type { DynamoDBRecord, DynamoDBStreamEvent, DynamoDBStreamHandler } from "aws-lambda";
+import type {
+  DynamoDBRecord,
+  DynamoDBStreamEvent,
+  DynamoDBStreamHandler,
+} from "aws-lambda";
 import type { z } from "zod";
 import {
   mediaSchema,
@@ -42,7 +50,10 @@ const sponsorS3Schema = sponsorSchema.pick({ logoS3Key: true });
  * immediately validate with Zod schemas for runtime safety.
  */
 const safeUnmarshall = (item: Record<string, unknown>) =>
-  unmarshall(item as Parameters<typeof unmarshall>[0]) as Record<string, unknown>;
+  unmarshall(item as Parameters<typeof unmarshall>[0]) as Record<
+    string,
+    unknown
+  >;
 
 /**
  * Entity-specific extractor configurations using Zod schemas
@@ -99,7 +110,10 @@ const extractors: Record<string, ExtractorConfig> = {
 /**
  * Generic extractor - validates entity and extracts S3 keys with full type safety
  */
-function extractS3KeysBySchema(entity: Record<string, unknown>, config: ExtractorConfig): string[] {
+function extractS3KeysBySchema(
+  entity: Record<string, unknown>,
+  config: ExtractorConfig,
+): string[] {
   return config.extractKeys(entity);
 }
 
@@ -116,7 +130,10 @@ function getTableNameFromArn(arn: string | undefined): string {
 /**
  * Extract S3 keys to delete from an entity based on its table name
  */
-function extractS3Keys(entity: Record<string, unknown>, tableName: string): string[] {
+function extractS3Keys(
+  entity: Record<string, unknown>,
+  tableName: string,
+): string[] {
   for (const [key, extractor] of Object.entries(extractors)) {
     if (tableName.includes(key)) {
       return extractS3KeysBySchema(entity, extractor);
@@ -150,7 +167,10 @@ async function deleteS3Object(s3Key: string): Promise<void> {
  * - Finds all objects matching: `entityType/imageId*`
  * - This includes: `imageId.jpg`, `imageId-480w.jpg`, `imageId-480w.webp`, `imageId-800w.jpg`, etc.
  */
-async function findImageFilesByPrefix(bucket: string, imageKey: string): Promise<string[]> {
+async function findImageFilesByPrefix(
+  bucket: string,
+  imageKey: string,
+): Promise<string[]> {
   try {
     // Extract the prefix: everything up to the filename without extension
     const lastSlashIndex = imageKey.lastIndexOf("/");
@@ -167,13 +187,18 @@ async function findImageFilesByPrefix(bucket: string, imageKey: string): Promise
     });
 
     const response = await s3Client.send(command);
-    const keys = response.Contents?.map((obj) => obj.Key || "").filter((key) => key !== "") || [];
+    const keys =
+      response.Contents?.map((obj) => obj.Key || "").filter(
+        (key) => key !== "",
+      ) || [];
 
     console.log(`Found ${keys.length} objects with prefix ${prefix}:`, keys);
     return keys;
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error(`Failed to list S3 objects with prefix from ${imageKey}: ${errorMessage}`);
+    console.error(
+      `Failed to list S3 objects with prefix from ${imageKey}: ${errorMessage}`,
+    );
     Sentry.captureException(error, { extra: { imageKey, bucket } });
     return [imageKey];
   }
@@ -225,11 +250,14 @@ async function processRecord(record: DynamoDBRecord): Promise<void> {
       const newS3Keys = extractS3Keys(newEntity, tableName);
 
       s3KeysToDelete = getDeletedS3Keys(oldS3Keys, newS3Keys);
-      console.log(`MODIFY event: Found ${s3KeysToDelete.length} replaced S3 keys`, {
-        oldKeysCount: oldS3Keys.length,
-        newKeysCount: newS3Keys.length,
-        deletedKeys: s3KeysToDelete,
-      });
+      console.log(
+        `MODIFY event: Found ${s3KeysToDelete.length} replaced S3 keys`,
+        {
+          oldKeysCount: oldS3Keys.length,
+          newKeysCount: newS3Keys.length,
+          deletedKeys: s3KeysToDelete,
+        },
+      );
     }
   }
 
@@ -250,8 +278,12 @@ async function processRecord(record: DynamoDBRecord): Promise<void> {
   }
 }
 
-const lambdaHandler: DynamoDBStreamHandler = async (event: DynamoDBStreamEvent) => {
-  console.log("S3 Cleanup Lambda triggered", { recordCount: event.Records.length });
+const lambdaHandler: DynamoDBStreamHandler = async (
+  event: DynamoDBStreamEvent,
+) => {
+  console.log("S3 Cleanup Lambda triggered", {
+    recordCount: event.Records.length,
+  });
 
   try {
     for (const record of event.Records) {

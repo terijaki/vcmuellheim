@@ -1,7 +1,7 @@
 import { MantineProvider } from "@mantine/core";
 import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { LeagueMatch } from "@/lambda/sams/types";
 
 vi.mock("../hooks/dataQueries", () => ({
@@ -24,7 +24,11 @@ function cupWinMatch(): LeagueMatch {
     date: "2026-03-01",
     hasResult: true,
     competitionName: "Pokal",
-    team1: { uuid: "team-a-cup", name: "VC Müllheim 1", sportsclubUuid: "club-a" },
+    team1: {
+      uuid: "team-a-cup",
+      name: "VC Müllheim 1",
+      sportsclubUuid: "club-a",
+    },
     team2: { uuid: "opp-1", name: "Gegner", sportsclubUuid: "club-b" },
     result: {
       winner: "team-a-cup",
@@ -55,7 +59,9 @@ describe("Matches", () => {
     );
 
     expect(html).toContain('data-team1-uuid="team-a-cup"');
-    expect(html).toMatch(/style="[^"]*font-weight:bold[^"]*"[^>]*data-team1-uuid="team-a-cup"/);
+    expect(html).toMatch(
+      /style="[^"]*font-weight:bold[^"]*"[^>]*data-team1-uuid="team-a-cup"/,
+    );
     expect(html).toContain("🏆");
     expect(html).toContain("color:turquoise");
   });
@@ -71,7 +77,9 @@ describe("Matches", () => {
     );
 
     expect(html).toContain('data-team1-uuid="team-a-cup"');
-    expect(html).not.toMatch(/style="[^"]*font-weight:bold[^"]*"[^>]*data-team1-uuid="team-a-cup"/);
+    expect(html).not.toMatch(
+      /style="[^"]*font-weight:bold[^"]*"[^>]*data-team1-uuid="team-a-cup"/,
+    );
     expect(html).not.toContain("🏆");
     expect(html).not.toContain("color:turquoise");
   });

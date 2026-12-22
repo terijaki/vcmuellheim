@@ -1,1 +1,4 @@
-vp staged
+#!/usr/bin/env bash
+set -euo pipefail
+bun fmt --staged --no-script
+bun lint --fix --staged --no-script

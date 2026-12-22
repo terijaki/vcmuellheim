@@ -16,7 +16,12 @@
  * `getAndDelete` (single-use verification consume).
  */
 
-import { DeleteCommand, GetCommand, PutCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
+import {
+  DeleteCommand,
+  GetCommand,
+  PutCommand,
+  UpdateCommand,
+} from "@aws-sdk/lib-dynamodb";
 import type { SecondaryStorage } from "better-auth";
 import { docClient } from "@/lib/db/client";
 import { getContentTableName } from "@/lib/db/env";
@@ -80,7 +85,9 @@ export const dynamoDBSecondaryStorage: SecondaryStorage = {
 
     const next = result.Attributes?.value;
     if (typeof next !== "number") {
-      throw new Error(`SecondaryStorage.increment expected a numeric counter for key "${key}"`);
+      throw new Error(
+        `SecondaryStorage.increment expected a numeric counter for key "${key}"`,
+      );
     }
     return next;
   },

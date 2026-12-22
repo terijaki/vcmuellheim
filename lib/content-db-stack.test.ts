@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import { Match, Template } from "aws-cdk-lib/assertions";
 import { ContentDbStack } from "./content-db-stack";
 import { ContentTableIndexes } from "./db/table-indexes";
@@ -158,7 +158,9 @@ describe("ContentDbStack", () => {
         Properties?: { GlobalSecondaryIndexes?: Array<{ IndexName?: string }> };
       };
       const indexes = table.Properties?.GlobalSecondaryIndexes ?? [];
-      expect(indexes.map((index) => index.IndexName)).toEqual([ContentTableIndexes.gsi1]);
+      expect(indexes.map((index) => index.IndexName)).toEqual([
+        ContentTableIndexes.gsi1,
+      ]);
     });
 
     it("matches prod content indexes after GSI2–GSI6 removal", () => {
@@ -173,7 +175,9 @@ describe("ContentDbStack", () => {
         Properties?: { GlobalSecondaryIndexes?: Array<{ IndexName?: string }> };
       };
       const indexes = table.Properties?.GlobalSecondaryIndexes ?? [];
-      expect(indexes.map((index) => index.IndexName)).toEqual([ContentTableIndexes.gsi1]);
+      expect(indexes.map((index) => index.IndexName)).toEqual([
+        ContentTableIndexes.gsi1,
+      ]);
     });
 
     it("should have correct key schema for GSI1 (type+date)", () => {

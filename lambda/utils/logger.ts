@@ -16,7 +16,9 @@ function serializeExtraValue(value: unknown): unknown {
   return value;
 }
 
-function serializeExtra(extra: Record<string, unknown>): Record<string, unknown> {
+function serializeExtra(
+  extra: Record<string, unknown>,
+): Record<string, unknown> {
   const serialized: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(extra)) {
     serialized[key] = serializeExtraValue(value);

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import {
   dedupeSamsRosterOfficials,
   rosterOfficialDisplayName,
@@ -9,11 +9,15 @@ import {
 
 describe("rosterOfficialDisplayName", () => {
   it("converts SAMS comma format to Vorname Nachname", () => {
-    expect(rosterOfficialDisplayName("Mustermann, Erika")).toBe("Erika Mustermann");
+    expect(rosterOfficialDisplayName("Mustermann, Erika")).toBe(
+      "Erika Mustermann",
+    );
   });
 
   it("collapses extra whitespace", () => {
-    expect(rosterOfficialDisplayName("  Erika   Mustermann  ")).toBe("Erika Mustermann");
+    expect(rosterOfficialDisplayName("  Erika   Mustermann  ")).toBe(
+      "Erika Mustermann",
+    );
   });
 });
 
@@ -30,8 +34,12 @@ describe("rosterOfficialNameSlug", () => {
   });
 
   it("matches ß and ae spelling between SAMS comma form and CMS", () => {
-    expect(rosterOfficialNameSlug("Groß, Anna")).toBe(rosterOfficialNameSlug("Anna Gross"));
-    expect(rosterOfficialNameSlug("Groß, Anna")).toBe(rosterOfficialNameSlug("  Anna   Groß "));
+    expect(rosterOfficialNameSlug("Groß, Anna")).toBe(
+      rosterOfficialNameSlug("Anna Gross"),
+    );
+    expect(rosterOfficialNameSlug("Groß, Anna")).toBe(
+      rosterOfficialNameSlug("  Anna   Groß "),
+    );
   });
 });
 
@@ -39,7 +47,11 @@ describe("dedupeSamsRosterOfficials", () => {
   it("merges multiple SAMS rows for the same person into one entry with combined roles", () => {
     const result = dedupeSamsRosterOfficials([
       { uuid: "1", name: "Mustermann, Erika", role: "Physiotherapeut" },
-      { uuid: "2", name: "Erika Mustermann", role: "Mannschaftsverantwortlicher" },
+      {
+        uuid: "2",
+        name: "Erika Mustermann",
+        role: "Mannschaftsverantwortlicher",
+      },
     ]);
 
     expect(result).toEqual([
@@ -82,16 +94,24 @@ describe("dedupeSamsRosterOfficials", () => {
       { uuid: "2", name: "Mustermann, Erika", role: "Arzt" },
     ]);
 
-    expect(result).toEqual([{ uuid: "2", name: "Mustermann, Erika", role: "Arzt" }]);
+    expect(result).toEqual([
+      { uuid: "2", name: "Mustermann, Erika", role: "Arzt" },
+    ]);
   });
 
   it("drops Kontaktperson Spieltag when the role label has surrounding whitespace", () => {
     const result = dedupeSamsRosterOfficials([
-      { uuid: "1", name: "Mustermann, Erika", role: `  ${SAMS_ROSTER_EXCLUDED_ROLE}  ` },
+      {
+        uuid: "1",
+        name: "Mustermann, Erika",
+        role: `  ${SAMS_ROSTER_EXCLUDED_ROLE}  `,
+      },
       { uuid: "2", name: "Mustermann, Erika", role: "Arzt" },
     ]);
 
-    expect(result).toEqual([{ uuid: "2", name: "Mustermann, Erika", role: "Arzt" }]);
+    expect(result).toEqual([
+      { uuid: "2", name: "Mustermann, Erika", role: "Arzt" },
+    ]);
   });
 
   it("hides SAMS trainer roles when the person is a CMS team trainer with the same name slug", () => {
@@ -133,7 +153,9 @@ describe("dedupeSamsRosterOfficials", () => {
       { cmsTrainerNames: ["Erika Mustermann"] },
     );
 
-    expect(result).toEqual([{ uuid: "1", name: "Mustermann, Erika", role: "Arzt" }]);
+    expect(result).toEqual([
+      { uuid: "1", name: "Mustermann, Erika", role: "Arzt" },
+    ]);
   });
 
   it("strips trainer roles but not other roles when merged after multiple rows", () => {
@@ -146,14 +168,19 @@ describe("dedupeSamsRosterOfficials", () => {
       { cmsTrainerNames: ["Erika Mustermann"] },
     );
 
-    expect(result).toEqual([{ uuid: "1", name: "Erika Mustermann", role: "Betreuer" }]);
+    expect(result).toEqual([
+      { uuid: "1", name: "Erika Mustermann", role: "Betreuer" },
+    ]);
   });
 
   it("strips only explicit SAMS trainer role labels", () => {
     for (const role of SAMS_ROSTER_TRAINER_ROLES) {
-      const result = dedupeSamsRosterOfficials([{ uuid: "1", name: "Erika Mustermann", role }], {
-        cmsTrainerNames: ["Erika Mustermann"],
-      });
+      const result = dedupeSamsRosterOfficials(
+        [{ uuid: "1", name: "Erika Mustermann", role }],
+        {
+          cmsTrainerNames: ["Erika Mustermann"],
+        },
+      );
       expect(result).toEqual([]);
     }
   });
@@ -164,7 +191,9 @@ describe("dedupeSamsRosterOfficials", () => {
       { cmsTrainerNames: ["Erika Mustermann"] },
     );
 
-    expect(result).toEqual([{ uuid: "1", name: "Erika Mustermann", role: "Physiotherapeut" }]);
+    expect(result).toEqual([
+      { uuid: "1", name: "Erika Mustermann", role: "Physiotherapeut" },
+    ]);
   });
 
   it("leaves officials unchanged when they are not CMS trainers", () => {
@@ -173,6 +202,8 @@ describe("dedupeSamsRosterOfficials", () => {
       { cmsTrainerNames: ["Someone Else"] },
     );
 
-    expect(result).toEqual([{ uuid: "1", name: "Erika Mustermann", role: "Trainer" }]);
+    expect(result).toEqual([
+      { uuid: "1", name: "Erika Mustermann", role: "Trainer" },
+    ]);
   });
 });

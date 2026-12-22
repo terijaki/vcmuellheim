@@ -1,11 +1,20 @@
-import { Alert, Button, PinInput, Stack, Text, TextInput, Title } from "@mantine/core";
+import {
+  Alert,
+  Button,
+  PinInput,
+  Stack,
+  Text,
+  TextInput,
+  Title,
+} from "@mantine/core";
 import { useNavigate } from "@tanstack/react-router";
 import type { EMAIL_OTP_ERROR_CODES } from "better-auth/client/plugins";
 import { useState } from "react";
 import { authClient } from "../../lib/auth-client";
 
 const OTP_ERROR_MESSAGES = {
-  OTP_EXPIRED: "Der Anmeldecode ist abgelaufen. Bitte fordere einen neuen Code an.",
+  OTP_EXPIRED:
+    "Der Anmeldecode ist abgelaufen. Bitte fordere einen neuen Code an.",
   INVALID_OTP: "Ungültiger Code. Bitte überprüfe deine Eingabe.",
   TOO_MANY_ATTEMPTS: "Zu viele Versuche. Bitte fordere einen neuen Code an.",
 } satisfies Record<keyof typeof EMAIL_OTP_ERROR_CODES, string>;
@@ -47,7 +56,9 @@ export function LoginForm({ redirectTo = "/admin" }: LoginFormProps) {
         `Wenn die E-Mail-Adresse (${normalizedEmail}) registriert ist, wurde ein Anmeldecode verschickt.`,
       );
     } catch {
-      setError("Der Anmeldecode konnte gerade nicht angefordert werden. Bitte versuche es erneut.");
+      setError(
+        "Der Anmeldecode konnte gerade nicht angefordert werden. Bitte versuche es erneut.",
+      );
     }
 
     setSubmitting(false);

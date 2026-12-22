@@ -12,7 +12,8 @@ Sentry.init({
   tracesSampleRate: 0.2,
   integrations: (defaults) =>
     defaults.filter(
-      (integration) => integration.name !== "Console" && integration.name !== "CaptureConsole",
+      (integration) =>
+        integration.name !== "Console" && integration.name !== "CaptureConsole",
     ),
   beforeSend(event) {
     // Suppress the specific DEP0169 url.parse() deprecation warning from third-party

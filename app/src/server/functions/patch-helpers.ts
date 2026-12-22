@@ -19,7 +19,9 @@ export function resolveNullableUpdates<K extends string>(
   const setFields: Record<string, string | number | boolean> = {};
   const removeKeys: K[] = [];
 
-  for (const [key, value] of Object.entries<string | number | boolean | null | undefined>(fields)) {
+  for (const [key, value] of Object.entries<
+    string | number | boolean | null | undefined
+  >(fields)) {
     if (value === null) {
       removeKeys.push(key as K);
     } else if (value !== undefined) {

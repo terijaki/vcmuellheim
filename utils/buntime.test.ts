@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import { readCanonicalBunVersion } from "./bun-version.ts";
 import {
   BUN_DOCKER_IMAGE,
@@ -13,7 +13,9 @@ const repoRoot = join(import.meta.dirname, "..");
 
 describe("Bun runtime version", () => {
   it("follows package.json packageManager for the layer image and release", () => {
-    const version = readCanonicalBunVersion(readFileSync(join(repoRoot, "package.json"), "utf8"));
+    const version = readCanonicalBunVersion(
+      readFileSync(join(repoRoot, "package.json"), "utf8"),
+    );
 
     expect(BUN_VERSION).toBe(version);
     expect(BUN_DOCKER_IMAGE).toBe(`oven/bun:${version}`);

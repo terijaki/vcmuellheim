@@ -13,7 +13,11 @@ function getCanNativeShare(): boolean {
 }
 
 export default function SharingButton(props: { label: string }) {
-  const isNativeShare = useSyncExternalStore(subscribe, getCanNativeShare, () => false);
+  const isNativeShare = useSyncExternalStore(
+    subscribe,
+    getCanNativeShare,
+    () => false,
+  );
 
   const handleShare = () => {
     navigator

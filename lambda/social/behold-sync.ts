@@ -17,9 +17,16 @@ import type { EventBridgeEvent } from "aws-lambda";
 import dayjs from "dayjs";
 import { createBeholdFeedRepository } from "@/lib/social/behold-feed";
 import { parseLambdaEnv } from "../utils/env";
-import { createDynamoDocClient, createLambdaResources } from "../utils/resources";
+import {
+  createDynamoDocClient,
+  createLambdaResources,
+} from "../utils/resources";
 import { Sentry, wrapLambdaHandler } from "../utils/sentry";
-import { BeholdFeedSchema, BeholdSyncLambdaEnvironmentSchema, type BeholdPost } from "./types";
+import {
+  BeholdFeedSchema,
+  BeholdSyncLambdaEnvironmentSchema,
+  type BeholdPost,
+} from "./types";
 
 const { logger } = createLambdaResources("behold-sync");
 const docClient = createDynamoDocClient();
@@ -37,7 +44,11 @@ const DDB_TTL_SECONDS = 90 * 24 * 60 * 60;
 
 const lambdaHandler = async (event: EventBridgeEvent<string, unknown>) => {
   logger.info("Starting Behold Instagram feed sync", { event });
-  Sentry.addBreadcrumb({ category: "sync", message: "Starting Behold feed sync", level: "info" });
+  Sentry.addBreadcrumb({
+    category: "sync",
+    message: "Starting Behold feed sync",
+    level: "info",
+  });
 
   const response = await fetch(env.BEHOLD_FEED_URL, {
     signal: AbortSignal.timeout(BEHOLD_TIMEOUT_MS),

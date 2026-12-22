@@ -1,7 +1,11 @@
-import { FaUser, FaVolleyball, type Fa6IconProps } from "@webapp/components/icons";
+import {
+  FaUser,
+  FaVolleyball,
+  type Fa6IconProps,
+} from "@webapp/components/icons";
 import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import * as Icons from "@webapp/components/icons";
 
 const iconEntries = Object.entries(Icons).filter(
@@ -113,7 +117,9 @@ describe("Fa6 icons", () => {
   });
 
   it("sets the svg color attribute and style when color is passed", () => {
-    const markup = renderToStaticMarkup(createElement(FaVolleyball, { color: "#336699" }));
+    const markup = renderToStaticMarkup(
+      createElement(FaVolleyball, { color: "#336699" }),
+    );
     expect(markup).toContain('color="#336699"');
     expect(markup).toContain("color:#336699");
   });

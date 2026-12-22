@@ -35,14 +35,18 @@ export function buildNewsRssXml(
   const itemXml = items.map((item) => {
     const link = canonicalUrl(`/news/${item.id}`, baseUrl);
     const pubDate = toRfc822(item.publishedAt);
-    const description = item.description ? stripHtml(item.description) : undefined;
+    const description = item.description
+      ? stripHtml(item.description)
+      : undefined;
     const lines = [
       "    <item>",
       `      <title>${escapeXml(item.title)}</title>`,
       `      <link>${escapeXml(link)}</link>`,
       `      <guid isPermaLink="true">${escapeXml(link)}</guid>`,
       ...(pubDate ? [`      <pubDate>${escapeXml(pubDate)}</pubDate>`] : []),
-      ...(description ? [`      <description>${escapeXml(description)}</description>`] : []),
+      ...(description
+        ? [`      <description>${escapeXml(description)}</description>`]
+        : []),
       "    </item>",
     ];
     return lines.join("\n");

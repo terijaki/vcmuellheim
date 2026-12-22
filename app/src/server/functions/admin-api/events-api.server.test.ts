@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const {
   mockAuthenticate,
@@ -30,7 +30,12 @@ vi.mock("../events.server", () => ({
 
 const eventId = "11111111-1111-4111-8111-111111111111";
 
-function request(path: string, method: string, body?: unknown, authorization?: string) {
+function request(
+  path: string,
+  method: string,
+  body?: unknown,
+  authorization?: string,
+) {
   return new Request(`https://vcmuellheim.de${path}`, {
     method,
     headers: {
@@ -66,7 +71,10 @@ describe("events CMS HTTP API (write)", () => {
     });
     const { createEventApi } = await import("./events.server");
     const response = await createEventApi(
-      request("/api/admin/events", "POST", { title: "x", startDate: "2030-01-01T10:00:00.000Z" }),
+      request("/api/admin/events", "POST", {
+        title: "x",
+        startDate: "2030-01-01T10:00:00.000Z",
+      }),
     );
     expect(response.status).toBe(401);
     expect(mockCreateEvent).not.toHaveBeenCalled();
@@ -78,7 +86,8 @@ describe("events CMS HTTP API (write)", () => {
       status: 403,
       code: "forbidden",
       reason: "wrong_scope",
-      message: 'API key scopes [bus] do not allow this action (required: "events")',
+      message:
+        'API key scopes [bus] do not allow this action (required: "events")',
     });
     const { createEventApi } = await import("./events.server");
     const response = await createEventApi(
@@ -90,7 +99,11 @@ describe("events CMS HTTP API (write)", () => {
       ),
     );
     expect(response.status).toBe(403);
-    expect(mockAuthenticate).toHaveBeenCalledWith("Bearer token", "events", undefined);
+    expect(mockAuthenticate).toHaveBeenCalledWith(
+      "Bearer token",
+      "events",
+      undefined,
+    );
     expect(mockCreateEvent).not.toHaveBeenCalled();
   });
 
@@ -148,11 +161,20 @@ describe("events CMS HTTP API (write)", () => {
     mockUpdateEvent.mockResolvedValue(updated);
     const { updateEventApi } = await import("./events.server");
     const response = await updateEventApi(
-      request(`/api/admin/events/${eventId}`, "PATCH", { title: "Updated" }, "Bearer token"),
+      request(
+        `/api/admin/events/${eventId}`,
+        "PATCH",
+        { title: "Updated" },
+        "Bearer token",
+      ),
       eventId,
     );
     expect(response.status).toBe(200);
-    expect(mockAuthenticate).toHaveBeenCalledWith("Bearer token", "events", undefined);
+    expect(mockAuthenticate).toHaveBeenCalledWith(
+      "Bearer token",
+      "events",
+      undefined,
+    );
     expect(mockUpdateEvent).toHaveBeenCalledWith(eventId, { title: "Updated" });
   });
 
@@ -170,7 +192,12 @@ describe("events CMS HTTP API (write)", () => {
     mockGetEvent.mockResolvedValue(null);
     const { updateEventApi } = await import("./events.server");
     const response = await updateEventApi(
-      request(`/api/admin/events/${eventId}`, "PATCH", { title: "x" }, "Bearer token"),
+      request(
+        `/api/admin/events/${eventId}`,
+        "PATCH",
+        { title: "x" },
+        "Bearer token",
+      ),
       eventId,
     );
     expect(response.status).toBe(404);
@@ -182,7 +209,12 @@ describe("events CMS HTTP API (write)", () => {
     mockDeleteEvent.mockResolvedValue({ success: true });
     const { deleteEventApi } = await import("./events.server");
     const response = await deleteEventApi(
-      request(`/api/admin/events/${eventId}`, "DELETE", undefined, "Bearer token"),
+      request(
+        `/api/admin/events/${eventId}`,
+        "DELETE",
+        undefined,
+        "Bearer token",
+      ),
       eventId,
     );
     expect(response.status).toBe(200);

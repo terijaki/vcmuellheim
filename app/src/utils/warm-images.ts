@@ -1,5 +1,7 @@
 /** Deduplicate non-empty logo URLs for Tabelle intent/client preload. */
-export function selectUniqueLogoUrls(logoUrls: readonly (string | null | undefined)[]): string[] {
+export function selectUniqueLogoUrls(
+  logoUrls: readonly (string | null | undefined)[],
+): string[] {
   const seen = new Set<string>();
   const urls: string[] = [];
   for (const logoUrl of logoUrls) {

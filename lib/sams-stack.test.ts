@@ -1,8 +1,11 @@
-import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { Match, Template } from "aws-cdk-lib/assertions";
 import { SamsStack } from "./sams-stack";
 import { SamsTableIndexes } from "./db/table-indexes";
-import { getProviderEventDeliveryRoleArn, SAMS_PROVIDER_ACCOUNT_ID } from "./sams-provider-env";
+import {
+  getProviderEventDeliveryRoleArn,
+  SAMS_PROVIDER_ACCOUNT_ID,
+} from "./sams-provider-env";
 import { createTestApp } from "./test-helpers";
 
 beforeEach(() => {
@@ -123,7 +126,9 @@ describe("SamsStack", () => {
       });
 
       const template = Template.fromStack(stack);
-      const policies = JSON.stringify(template.findResources("AWS::SQS::QueuePolicy"));
+      const policies = JSON.stringify(
+        template.findResources("AWS::SQS::QueuePolicy"),
+      );
       expect(policies).not.toContain("AllowSamsProviderEventBridgeSendMessage");
       expect(policies).not.toContain(SAMS_PROVIDER_ACCOUNT_ID);
     });

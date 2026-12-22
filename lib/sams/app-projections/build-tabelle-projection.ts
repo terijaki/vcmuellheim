@@ -1,4 +1,7 @@
-import { compareTeamsByLeagueLevel, resolveTeamLeagueRank } from "@utils/team-league-order";
+import {
+  compareTeamsByLeagueLevel,
+  resolveTeamLeagueRank,
+} from "@utils/team-league-order";
 import type {
   AppTabelleLeagueInput,
   SamsLeagueRankingProjectionInput,
@@ -72,7 +75,10 @@ export function buildTabelleProjection(input: {
       if (!existing.ownedTeamUuids.includes(team.uuid)) {
         existing.ownedTeamUuids.push(team.uuid);
       }
-      if (existing.leagueHierarchyLevel === undefined && team.leagueHierarchyLevel !== undefined) {
+      if (
+        existing.leagueHierarchyLevel === undefined &&
+        team.leagueHierarchyLevel !== undefined
+      ) {
         existing.leagueHierarchyLevel = team.leagueHierarchyLevel;
       }
       continue;
@@ -123,7 +129,9 @@ export function buildTabelleProjection(input: {
       seasonUuid: input.seasonUuid,
       seasonName: ranking.seasonName ?? input.seasonName,
       teams: ranking.teams,
-      ownedTeamUuids: [...league.ownedTeamUuids].sort((a, b) => a.localeCompare(b)),
+      ownedTeamUuids: [...league.ownedTeamUuids].sort((a, b) =>
+        a.localeCompare(b),
+      ),
       updatedAt: input.updatedAt,
       ttl: input.ttl,
     });

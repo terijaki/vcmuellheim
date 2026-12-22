@@ -1,4 +1,4 @@
-import { beforeAll, beforeEach, describe, expect, it } from "vite-plus/test";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
   DeleteCommand,
   DynamoDBDocumentClient,
@@ -75,7 +75,8 @@ describe("set", () => {
 
     await storage.set("no-ttl-key", "val");
 
-    const item = ddbMock.commandCalls(PutCommand)[0].args[0].input.Item as Record<string, unknown>;
+    const item = ddbMock.commandCalls(PutCommand)[0].args[0].input
+      .Item as Record<string, unknown>;
     expect(item.ttl).toBeUndefined();
   });
 
@@ -86,7 +87,8 @@ describe("set", () => {
     await storage.set("rate-limit-key", "1", 600);
 
     const after = Math.floor(Date.now() / 1000);
-    const item = ddbMock.commandCalls(PutCommand)[0].args[0].input.Item as Record<string, unknown>;
+    const item = ddbMock.commandCalls(PutCommand)[0].args[0].input
+      .Item as Record<string, unknown>;
     expect(item.ttl).toBeGreaterThanOrEqual(before + 600);
     expect(item.ttl).toBeLessThanOrEqual(after + 600);
   });
@@ -155,7 +157,9 @@ describe("increment", () => {
   it("throws when DynamoDB does not return a numeric counter", async () => {
     ddbMock.on(UpdateCommand).resolves({ Attributes: { value: "oops" } });
 
-    await expect(storage.increment("bad-key", 30)).rejects.toThrow(/expected a numeric counter/);
+    await expect(storage.increment("bad-key", 30)).rejects.toThrow(
+      /expected a numeric counter/,
+    );
   });
 });
 

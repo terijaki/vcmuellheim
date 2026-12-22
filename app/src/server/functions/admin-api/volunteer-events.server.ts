@@ -25,7 +25,9 @@ import {
   resourceId,
 } from "./http.server";
 
-export async function listVolunteerEventsApi(request: Request): Promise<Response> {
+export async function listVolunteerEventsApi(
+  request: Request,
+): Promise<Response> {
   const denied = await requireApiKeyScope(request, "volunteerEvents");
   if (denied) return denied;
 
@@ -38,7 +40,10 @@ export async function listVolunteerEventsApi(request: Request): Promise<Response
   }
 }
 
-export async function getVolunteerEventApi(request: Request, idParam: string): Promise<Response> {
+export async function getVolunteerEventApi(
+  request: Request,
+  idParam: string,
+): Promise<Response> {
   const id = resourceId(idParam);
   if (!id) return errorResponse(404, "not_found", "Volunteer event not found");
 
@@ -76,11 +81,17 @@ export async function listVolunteerEventRegistrationsApi(
       return errorResponse(404, "not_found", "Volunteer event not found");
     }
     console.error(error);
-    return errorResponse(500, "internal", "Failed to list volunteer event registrations");
+    return errorResponse(
+      500,
+      "internal",
+      "Failed to list volunteer event registrations",
+    );
   }
 }
 
-export async function createVolunteerEventApi(request: Request): Promise<Response> {
+export async function createVolunteerEventApi(
+  request: Request,
+): Promise<Response> {
   const denied = await requireApiKeyScope(request, "volunteerEvents");
   if (denied) return denied;
 
@@ -124,13 +135,19 @@ export async function updateVolunteerEventApi(
     }
     const updates = {
       ...rest,
-      ...(shifts ? { shifts: normalizeVolunteerEventShiftsForUpdate(shifts) } : {}),
+      ...(shifts
+        ? { shifts: normalizeVolunteerEventShiftsForUpdate(shifts) }
+        : {}),
     };
-    const event = await handleUpdateVolunteerEvent(id, updates, { registrationPolicy: "reject" });
+    const event = await handleUpdateVolunteerEvent(id, updates, {
+      registrationPolicy: "reject",
+    });
     return json(event);
   } catch (error) {
     if (error instanceof VolunteerEventUpdateInvalidIdsError) {
-      return errorResponse(400, "invalid", error.message, { details: error.details });
+      return errorResponse(400, "invalid", error.message, {
+        details: error.details,
+      });
     }
     if (error instanceof VolunteerEventUpdateConflictError) {
       return errorResponse(409, "conflict", error.message, {

@@ -123,5 +123,5 @@ sync_worktree_with_base() {
 log "starting worktree setup"
 sync_worktree_with_base
 log "installing dependencies..."
-vp install
+bun install
 log "done"

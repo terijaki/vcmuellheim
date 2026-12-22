@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { mockGetSession } = vi.hoisted(() => ({
   mockGetSession: vi.fn(),
@@ -21,9 +21,9 @@ describe("requireValidSession", () => {
     mockGetSession.mockResolvedValue(null);
     const { requireValidSession } = await import("./middleware");
 
-    await expect(requireValidSession(new Request("http://localhost"))).rejects.toThrow(
-      "Unauthorized: valid session required",
-    );
+    await expect(
+      requireValidSession(new Request("http://localhost")),
+    ).rejects.toThrow("Unauthorized: valid session required");
   });
 
   it("rejects sessions without an Admin or Moderator role", async () => {
@@ -32,9 +32,9 @@ describe("requireValidSession", () => {
     });
     const { requireValidSession } = await import("./middleware");
 
-    await expect(requireValidSession(new Request("http://localhost"))).rejects.toThrow(
-      "Unauthorized: valid session required",
-    );
+    await expect(
+      requireValidSession(new Request("http://localhost")),
+    ).rejects.toThrow("Unauthorized: valid session required");
   });
 
   it("returns session context for a signed-in Moderator", async () => {
@@ -43,7 +43,9 @@ describe("requireValidSession", () => {
     });
     const { requireValidSession } = await import("./middleware");
 
-    await expect(requireValidSession(new Request("http://localhost"))).resolves.toEqual({
+    await expect(
+      requireValidSession(new Request("http://localhost")),
+    ).resolves.toEqual({
       userId: "u1",
       userEmail: "mod@example.com",
       userRole: "Moderator",

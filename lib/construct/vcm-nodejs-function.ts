@@ -1,9 +1,15 @@
 import * as cdk from "aws-cdk-lib";
 import * as lambda from "aws-cdk-lib/aws-lambda";
-import { NodejsFunction, type NodejsFunctionProps } from "aws-cdk-lib/aws-lambda-nodejs";
+import {
+  NodejsFunction,
+  type NodejsFunctionProps,
+} from "aws-cdk-lib/aws-lambda-nodejs";
 import * as logs from "aws-cdk-lib/aws-logs";
 import type { Construct } from "constructs";
-import { buildLambdaFunctionName, buildLambdaLogGroupName } from "@utils/lambda-names";
+import {
+  buildLambdaFunctionName,
+  buildLambdaLogGroupName,
+} from "@utils/lambda-names";
 
 export interface VcmNodejsFunctionProps extends Omit<
   NodejsFunctionProps,
@@ -24,7 +30,9 @@ export class VcmNodejsFunction extends cdk.Resource {
 
     const environment = process.env.CDK_ENVIRONMENT || "dev";
     const logRetention =
-      environment === "prod" ? logs.RetentionDays.TWO_MONTHS : logs.RetentionDays.ONE_WEEK;
+      environment === "prod"
+        ? logs.RetentionDays.TWO_MONTHS
+        : logs.RetentionDays.ONE_WEEK;
 
     const logGroup = new logs.LogGroup(this, "LogGroup", {
       logGroupName: buildLambdaLogGroupName(namespace, name ?? id),

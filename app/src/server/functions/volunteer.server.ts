@@ -20,7 +20,10 @@ import {
   volunteerSignupSchema,
   volunteerTokenSchema,
 } from "@/lib/db/schemas";
-import type { VolunteerEventWritableInput, VolunteerShiftInput } from "@/lib/db/schemas";
+import type {
+  VolunteerEventWritableInput,
+  VolunteerShiftInput,
+} from "@/lib/db/schemas";
 import { withTimestamps } from "../dynamo";
 import { parseServerArray, parseServerData } from "../schema-parse";
 import {
@@ -44,7 +47,11 @@ const TOKEN_TTL_SECONDS = 72 * 60 * 60;
 /** Retrieve all signups for an event from GSI6. */
 async function getSignupsForEvent(eventId: string): Promise<VolunteerSignup[]> {
   const signups = await volunteerSignupRepository.listByEvent(eventId);
-  return parseServerArray(volunteerSignupSchema, signups, "Failed to parse signup list");
+  return parseServerArray(
+    volunteerSignupSchema,
+    signups,
+    "Failed to parse signup list",
+  );
 }
 
 /** Find an existing signup by email + eventId + shiftId (in-memory filter). */
@@ -55,15 +62,23 @@ async function findExistingSignup(
 ): Promise<VolunteerSignup | undefined> {
   const signups = await getSignupsForEvent(eventId);
   const matches = signups
-    .filter((s) => s.email.toLowerCase() === email.toLowerCase() && s.shiftId === shiftId)
-    .sort((a, b) => dayjs(b.createdAt).valueOf() - dayjs(a.createdAt).valueOf());
+    .filter(
+      (s) =>
+        s.email.toLowerCase() === email.toLowerCase() && s.shiftId === shiftId,
+    )
+    .sort(
+      (a, b) => dayjs(b.createdAt).valueOf() - dayjs(a.createdAt).valueOf(),
+    );
 
   return (
-    matches.find((s) => s.status === "confirmed") ?? matches.find((s) => s.status === "pending")
+    matches.find((s) => s.status === "confirmed") ??
+    matches.find((s) => s.status === "pending")
   );
 }
 
-function normalizeSignupPatchData(data: z.infer<typeof volunteerSignupDataSchema>) {
+function normalizeSignupPatchData(
+  data: z.infer<typeof volunteerSignupDataSchema>,
+) {
   return {
     firstName: data.firstName,
     lastName: data.lastName,
@@ -194,7 +209,9 @@ export async function getPublicVolunteerEvent(data: {
 // Public — Signup submission
 // ---------------------------------------------------------------------------
 
-export async function createVolunteerSignup(data: z.infer<typeof volunteerSignupDataSchema>) {
+export async function createVolunteerSignup(
+  data: z.infer<typeof volunteerSignupDataSchema>,
+) {
   // Check that the shift's startDate is in the future
   const eventData = await volunteerEventRepository.getById(data.eventId);
   if (!eventData) throw new Error("Event not found");
@@ -206,24 +223,33 @@ export async function createVolunteerSignup(data: z.infer<typeof volunteerSignup
 
   const shift = event.shifts.find((s) => s.id === data.shiftId);
   if (!shift) throw new Error("Shift not found");
-  if (shift.archivedAt) throw new Error("Diese Schicht ist nicht mehr verfügbar");
-  if (new Date(shift.startDate) <= new Date()) throw new Error("This shift has already started");
+  if (shift.archivedAt)
+    throw new Error("Diese Schicht ist nicht mehr verfügbar");
+  if (new Date(shift.startDate) <= new Date())
+    throw new Error("This shift has already started");
 
   // Validate preferred roles belong to the shift and enforce minimum age requirements
-  const ageAtShift = dayjs(shift.startDate).diff(dayjs(data.dateOfBirth), "year");
+  const ageAtShift = dayjs(shift.startDate).diff(
+    dayjs(data.dateOfBirth),
+    "year",
+  );
   for (const roleId of data.preferredRoleIds) {
     const role = shift.roles.find((r) => r.id === roleId);
     if (!role) {
       throw new Error("Ungültige bevorzugte Aufgabe für diese Schicht");
     }
     if (role.minAge !== undefined && ageAtShift < role.minAge) {
-      throw new Error(`Du erfüllst nicht das Mindestalter für die Aufgabe: ${role.label}`);
+      throw new Error(
+        `Du erfüllst nicht das Mindestalter für die Aufgabe: ${role.label}`,
+      );
     }
   }
 
   // Emergency contact is required for minors (under 18 at shift start)
   if (ageAtShift < 18 && !data.emergencyContact) {
-    throw new Error("Für Minderjährige ist eine Notfall-Kontaktnummer erforderlich");
+    throw new Error(
+      "Für Minderjährige ist eine Notfall-Kontaktnummer erforderlich",
+    );
   }
 
   if (event.askForTShirtSize) {
@@ -239,10 +265,16 @@ export async function createVolunteerSignup(data: z.infer<typeof volunteerSignup
       throw new Error("Bitte gib deine Vereinszugehörigkeit an");
     }
   } else if (data.association) {
-    throw new Error("Für diese Veranstaltung wird keine Vereinszugehörigkeit erfasst");
+    throw new Error(
+      "Für diese Veranstaltung wird keine Vereinszugehörigkeit erfasst",
+    );
   }
 
-  const existing = await findExistingSignup(data.email, data.eventId, data.shiftId);
+  const existing = await findExistingSignup(
+    data.email,
+    data.eventId,
+    data.shiftId,
+  );
 
   if (existing?.status === "confirmed") {
     await sendVolunteerConfirmedDuplicateEmail({
@@ -306,7 +338,11 @@ export async function verifyVolunteerToken(data: { tokenId: string }) {
     return { success: false, shiftId: null };
   }
 
-  const token = parseServerData(volunteerTokenSchema, tokenData, "Failed to parse token");
+  const token = parseServerData(
+    volunteerTokenSchema,
+    tokenData,
+    "Failed to parse token",
+  );
 
   // Check TTL manually (DDB may not have removed it yet in fast tests)
   const nowSeconds = Math.floor(Date.now() / 1000);
@@ -333,7 +369,9 @@ export async function verifyVolunteerToken(data: { tokenId: string }) {
         s.email.toLowerCase() === signupData.email.toLowerCase() &&
         s.shiftId === signupData.shiftId,
     )
-    .sort((a, b) => dayjs(b.createdAt).valueOf() - dayjs(a.createdAt).valueOf());
+    .sort(
+      (a, b) => dayjs(b.createdAt).valueOf() - dayjs(a.createdAt).valueOf(),
+    );
 
   const confirmedSignup = matchingSignups.find((s) => s.status === "confirmed");
   if (confirmedSignup) {
@@ -371,18 +409,27 @@ export async function verifyVolunteerToken(data: { tokenId: string }) {
 
   let signup: VolunteerSignup;
   // Confirm existing pending record using its latest data.
-  const confirmedRaw = await volunteerSignupRepository.update(pendingSignup.id, {
-    ...normalizeSignupPatchData(effectiveSignupData),
-    status: "confirmed",
-  });
+  const confirmedRaw = await volunteerSignupRepository.update(
+    pendingSignup.id,
+    {
+      ...normalizeSignupPatchData(effectiveSignupData),
+      status: "confirmed",
+    },
+  );
   if (!confirmedRaw) throw new Error("Signup not found after update");
-  signup = parseServerData(volunteerSignupSchema, confirmedRaw, "Failed to parse signup");
+  signup = parseServerData(
+    volunteerSignupSchema,
+    confirmedRaw,
+    "Failed to parse signup",
+  );
 
   // Auto-assign to first preferred role with available capacity
   const shift = event.shifts.find((s) => s.id === effectiveSignupData.shiftId);
   if (shift && shift.roles.length > 0) {
     // Build a count of confirmed+assigned signups for this shift (excluding the one just confirmed)
-    const currentSignupsForEvent = allSignupsForEvent.map((s) => (s.id === signup.id ? signup : s));
+    const currentSignupsForEvent = allSignupsForEvent.map((s) =>
+      s.id === signup.id ? signup : s,
+    );
     const roleCountMap: Record<string, number> = {};
     for (const s of currentSignupsForEvent) {
       if (
@@ -391,7 +438,8 @@ export async function verifyVolunteerToken(data: { tokenId: string }) {
         s.shiftId === effectiveSignupData.shiftId &&
         s.id !== signup.id
       ) {
-        roleCountMap[s.assignedRoleId] = (roleCountMap[s.assignedRoleId] ?? 0) + 1;
+        roleCountMap[s.assignedRoleId] =
+          (roleCountMap[s.assignedRoleId] ?? 0) + 1;
       }
     }
     const userAgeAtShift = dayjs(shift.startDate).diff(
@@ -403,7 +451,8 @@ export async function verifyVolunteerToken(data: { tokenId: string }) {
       .find(
         (role) =>
           role !== undefined &&
-          (role.maxCapacity === undefined || (roleCountMap[role.id] ?? 0) < role.maxCapacity) &&
+          (role.maxCapacity === undefined ||
+            (roleCountMap[role.id] ?? 0) < role.maxCapacity) &&
           (role.minAge === undefined || userAgeAtShift >= role.minAge),
       );
     if (availableRole) {
@@ -435,10 +484,13 @@ export async function verifyVolunteerToken(data: { tokenId: string }) {
           organizer_notification: errorContext,
         },
       });
-      console.error("[verifyVolunteerToken] Failed to send organizer notification", {
-        ...errorContext,
-        error: error instanceof Error ? error.message : String(error),
-      });
+      console.error(
+        "[verifyVolunteerToken] Failed to send organizer notification",
+        {
+          ...errorContext,
+          error: error instanceof Error ? error.message : String(error),
+        },
+      );
     }
   }
 
@@ -470,7 +522,11 @@ export async function confirmVolunteerSignup(data: { id: string }) {
   });
   const refreshedSignup = await volunteerSignupRepository.getById(data.id);
   if (!refreshedSignup) throw new Error("Signup not found");
-  return parseServerData(volunteerSignupSchema, refreshedSignup, "Failed to parse signup");
+  return parseServerData(
+    volunteerSignupSchema,
+    refreshedSignup,
+    "Failed to parse signup",
+  );
 }
 
 export async function cancelVolunteerSignupByAdmin(data: { id: string }) {
@@ -577,7 +633,11 @@ export async function sendBulkVolunteerEventEmail(data: {
 
   const eventData = await volunteerEventRepository.getById(eventId);
   if (!eventData) throw new Error("Event not found");
-  const event = parseServerData(volunteerEventSchema, eventData, "Failed to parse event");
+  const event = parseServerData(
+    volunteerEventSchema,
+    eventData,
+    "Failed to parse event",
+  );
 
   const signupsListed = await volunteerSignupRepository.listByEvent(eventId);
   const allSignups = parseServerArray(
@@ -663,9 +723,12 @@ const volunteerRoleCreateSchema = z
     maxCapacity: z.number().int().min(1).optional(),
     minAge: z.number().int().min(0).max(120).optional(),
   })
-  .refine((r) => r.maxCapacity === undefined || r.maxCapacity >= r.minCapacity, {
-    message: "maxCapacity muss größer oder gleich minCapacity sein",
-  });
+  .refine(
+    (r) => r.maxCapacity === undefined || r.maxCapacity >= r.minCapacity,
+    {
+      message: "maxCapacity muss größer oder gleich minCapacity sein",
+    },
+  );
 
 const volunteerShiftWithOptionalIdsSchema = z.object({
   id: z.uuid().optional(),
@@ -676,11 +739,15 @@ const volunteerShiftWithOptionalIdsSchema = z.object({
   roles: z.array(volunteerRoleCreateSchema),
 });
 
-const volunteerEventCreateBodySchema = volunteerEventWritableSchema.omit({ shifts: true }).extend({
-  shifts: z.array(volunteerShiftWithOptionalIdsSchema),
-});
+const volunteerEventCreateBodySchema = volunteerEventWritableSchema
+  .omit({ shifts: true })
+  .extend({
+    shifts: z.array(volunteerShiftWithOptionalIdsSchema),
+  });
 
-export type VolunteerEventCreateBody = z.infer<typeof volunteerEventCreateBodySchema>;
+export type VolunteerEventCreateBody = z.infer<
+  typeof volunteerEventCreateBodySchema
+>;
 
 export type VolunteerEventRegistrationPolicy = "clearAssignedRole" | "reject";
 
@@ -692,7 +759,10 @@ export class VolunteerEventUpdateConflictError extends Error {
   readonly shiftIds: string[];
   readonly roleIds: string[];
 
-  constructor(message: string, options: { shiftIds?: string[]; roleIds?: string[] }) {
+  constructor(
+    message: string,
+    options: { shiftIds?: string[]; roleIds?: string[] },
+  ) {
     super(message);
     this.name = "VolunteerEventUpdateConflictError";
     this.shiftIds = options.shiftIds ?? [];
@@ -756,7 +826,9 @@ export function validateVolunteerEventShiftIdsForUpdate(
   for (const shift of currentEvent.shifts) {
     shiftToRoleIds.set(shift.id, new Set(shift.roles.map((r) => r.id)));
   }
-  const allEventRoleIds = new Set(currentEvent.shifts.flatMap((s) => s.roles.map((r) => r.id)));
+  const allEventRoleIds = new Set(
+    currentEvent.shifts.flatMap((s) => s.roles.map((r) => r.id)),
+  );
 
   const seenShiftIds = new Set<string>();
   const seenRoleIds = new Set<string>();
@@ -849,9 +921,11 @@ async function clearAssignedRolesForDeletedRoles(
   );
   await Promise.all(
     affectedSignups.map((s) =>
-      volunteerSignupRepository.update(s.id, { updatedAt: new Date().toISOString() }, [
-        "assignedRoleId",
-      ]),
+      volunteerSignupRepository.update(
+        s.id,
+        { updatedAt: new Date().toISOString() },
+        ["assignedRoleId"],
+      ),
     ),
   );
 }
@@ -872,10 +946,16 @@ async function assertVolunteerEventShiftUpdateAllowed(
 
   const oldShiftIds = new Set(currentEvent.shifts.map((s) => s.id));
   const newShiftIds = new Set(newShifts.map((s) => s.id));
-  const deletedShiftIds = [...oldShiftIds].filter((sid) => !newShiftIds.has(sid));
+  const deletedShiftIds = [...oldShiftIds].filter(
+    (sid) => !newShiftIds.has(sid),
+  );
 
-  const oldRoleIds = new Set(currentEvent.shifts.flatMap((s) => s.roles.map((r) => r.id)));
-  const newRoleIds = new Set(newShifts.flatMap((s) => s.roles.map((r) => r.id)));
+  const oldRoleIds = new Set(
+    currentEvent.shifts.flatMap((s) => s.roles.map((r) => r.id)),
+  );
+  const newRoleIds = new Set(
+    newShifts.flatMap((s) => s.roles.map((r) => r.id)),
+  );
   const deletedRoleIds = [...oldRoleIds].filter((rid) => !newRoleIds.has(rid));
 
   if (deletedShiftIds.length === 0 && deletedRoleIds.length === 0) return;
@@ -890,7 +970,10 @@ async function assertVolunteerEventShiftUpdateAllowed(
     if (deletedShiftIds.includes(signup.shiftId)) {
       blockedShifts.add(signup.shiftId);
     }
-    if (signup.assignedRoleId && deletedRoleIds.includes(signup.assignedRoleId)) {
+    if (
+      signup.assignedRoleId &&
+      deletedRoleIds.includes(signup.assignedRoleId)
+    ) {
       blockedRoles.add(signup.assignedRoleId);
     }
     for (const roleId of signup.preferredRoleIds) {
@@ -921,10 +1004,16 @@ export async function handleListVolunteerEvents() {
 export async function handleGetVolunteerEvent(id: string) {
   const eventRecord = await volunteerEventRepository.getById(id);
   if (!eventRecord) throw new Error("Volunteer event not found");
-  return parseServerData(volunteerEventSchema, eventRecord, "Failed to parse volunteer event");
+  return parseServerData(
+    volunteerEventSchema,
+    eventRecord,
+    "Failed to parse volunteer event",
+  );
 }
 
-export async function handleCreateVolunteerEvent(data: VolunteerEventWritableInput) {
+export async function handleCreateVolunteerEvent(
+  data: VolunteerEventWritableInput,
+) {
   const event = withTimestamps({ ...data, id: crypto.randomUUID() });
   await volunteerEventRepository.create(event);
   return event;
@@ -948,9 +1037,15 @@ export async function handleUpdateVolunteerEvent(
           currentEventRecord,
           "Failed to parse volunteer event",
         );
-        const oldRoleIds = new Set(currentEvent.shifts.flatMap((s) => s.roles.map((r) => r.id)));
-        const newRoleIds = new Set(updates.shifts.flatMap((s) => s.roles.map((r) => r.id)));
-        const deletedRoleIds = new Set([...oldRoleIds].filter((rid) => !newRoleIds.has(rid)));
+        const oldRoleIds = new Set(
+          currentEvent.shifts.flatMap((s) => s.roles.map((r) => r.id)),
+        );
+        const newRoleIds = new Set(
+          updates.shifts.flatMap((s) => s.roles.map((r) => r.id)),
+        );
+        const deletedRoleIds = new Set(
+          [...oldRoleIds].filter((rid) => !newRoleIds.has(rid)),
+        );
         if (deletedRoleIds.size > 0) {
           await clearAssignedRolesForDeletedRoles(id, deletedRoleIds);
         }
@@ -963,13 +1058,19 @@ export async function handleUpdateVolunteerEvent(
     updatedAt: new Date().toISOString(),
   });
   if (!updated) throw new Error("Volunteer event not found");
-  return parseServerData(volunteerEventSchema, updated, "Failed to parse volunteer event");
+  return parseServerData(
+    volunteerEventSchema,
+    updated,
+    "Failed to parse volunteer event",
+  );
 }
 
 export async function handleDeleteVolunteerEvent(id: string) {
   const signupsForDelete = await volunteerSignupRepository.listByEvent(id);
   if (signupsForDelete.length > 0) {
-    throw new Error("Cannot delete an event with existing signups. Archive it instead.");
+    throw new Error(
+      "Cannot delete an event with existing signups. Archive it instead.",
+    );
   }
   await volunteerEventRepository.delete(id);
   return { success: true as const };
@@ -996,7 +1097,11 @@ export async function handleRestoreVolunteerEvent(id: string) {
 
 export async function handleListVolunteerSignups(eventId: string) {
   const signups = await volunteerSignupRepository.listByEvent(eventId);
-  const items = parseServerArray(volunteerSignupSchema, signups, "Failed to parse signup list");
+  const items = parseServerArray(
+    volunteerSignupSchema,
+    signups,
+    "Failed to parse signup list",
+  );
   return { items };
 }
 
@@ -1015,7 +1120,9 @@ export async function handleUpdateVolunteerSignup(
     throw new Error("Canceled signups cannot be modified");
   }
 
-  const setFields: Record<string, unknown> = { updatedAt: new Date().toISOString() };
+  const setFields: Record<string, unknown> = {
+    updatedAt: new Date().toISOString(),
+  };
   if (updates.shiftId !== undefined) setFields.shiftId = updates.shiftId;
   if (updates.assignedRoleId !== undefined && updates.assignedRoleId !== null) {
     setFields.assignedRoleId = updates.assignedRoleId;
@@ -1024,11 +1131,22 @@ export async function handleUpdateVolunteerSignup(
   const removeFields: string[] = [];
   if (updates.assignedRoleId === null) {
     removeFields.push("assignedRoleId");
-  } else if (updates.shiftId !== undefined && updates.assignedRoleId === undefined) {
+  } else if (
+    updates.shiftId !== undefined &&
+    updates.assignedRoleId === undefined
+  ) {
     removeFields.push("assignedRoleId");
   }
 
-  const refreshedSignup = await volunteerSignupRepository.update(id, setFields, removeFields);
+  const refreshedSignup = await volunteerSignupRepository.update(
+    id,
+    setFields,
+    removeFields,
+  );
   if (!refreshedSignup) throw new Error("Signup not found");
-  return parseServerData(volunteerSignupSchema, refreshedSignup, "Failed to parse signup");
+  return parseServerData(
+    volunteerSignupSchema,
+    refreshedSignup,
+    "Failed to parse signup",
+  );
 }

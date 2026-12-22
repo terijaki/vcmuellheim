@@ -1,6 +1,6 @@
 import { InvokeCommand, LambdaClient } from "@aws-sdk/client-lambda";
 import { mockClient } from "aws-sdk-client-mock";
-import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   assertMediaS3KeyAccess,
   invokeImageProcessorAsync,
@@ -64,16 +64,18 @@ describe("isUnsafeMediaS3Key", () => {
 describe("assertMediaS3KeyAccess", () => {
   it("allows unauthenticated access to public media prefixes", () => {
     expect(() => assertMediaS3KeyAccess("news/uuid.jpg", false)).not.toThrow();
-    expect(() => assertMediaS3KeyAccess("members/uuid.jpg", false)).not.toThrow();
+    expect(() =>
+      assertMediaS3KeyAccess("members/uuid.jpg", false),
+    ).not.toThrow();
   });
 
   it("rejects unauthenticated access to disallowed keys", () => {
     expect(() => assertMediaS3KeyAccess("private/secret.jpg", false)).toThrow(
       "Unauthorized: valid session required",
     );
-    expect(() => assertMediaS3KeyAccess("uploads/members/uuid.jpg", false)).toThrow(
-      "Unauthorized: valid session required",
-    );
+    expect(() =>
+      assertMediaS3KeyAccess("uploads/members/uuid.jpg", false),
+    ).toThrow("Unauthorized: valid session required");
   });
 
   it("rejects traversable keys even for authenticated callers", () => {
@@ -83,7 +85,9 @@ describe("assertMediaS3KeyAccess", () => {
   });
 
   it("allows authenticated callers to resolve non-public prefixes", () => {
-    expect(() => assertMediaS3KeyAccess("private/secret.jpg", true)).not.toThrow();
+    expect(() =>
+      assertMediaS3KeyAccess("private/secret.jpg", true),
+    ).not.toThrow();
   });
 });
 
@@ -119,9 +123,9 @@ describe("invokeImageProcessorAsync", () => {
   it("throws when StatusCode is not 202", async () => {
     lambdaMock.on(InvokeCommand).resolves({ StatusCode: 500 });
 
-    await expect(invokeImageProcessorAsync("test-bucket", "members/uuid.jpg")).rejects.toThrow(
-      "Image processor trigger failed: StatusCode=500",
-    );
+    await expect(
+      invokeImageProcessorAsync("test-bucket", "members/uuid.jpg"),
+    ).rejects.toThrow("Image processor trigger failed: StatusCode=500");
   });
 
   it("no-ops for SVG keys", async () => {

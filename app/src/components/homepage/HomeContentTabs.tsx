@@ -28,7 +28,12 @@ function TabsFallback() {
     <Container size="xl" w="100%" py="md" px={{ base: "lg", md: "xl" }}>
       <Stack>
         <Center pb="xs">
-          <Tabs value="news" variant="default" color="blumine" classNames={tabClassNames}>
+          <Tabs
+            value="news"
+            variant="default"
+            color="blumine"
+            classNames={tabClassNames}
+          >
             <Tabs.List>
               <Tabs.Tab value="news">News</Tabs.Tab>
             </Tabs.List>
@@ -41,11 +46,17 @@ function TabsFallback() {
   );
 }
 
-export default function HomeContentTabs({ news, instagramPosts }: HomeContentTabsProps) {
+export default function HomeContentTabs({
+  news,
+  instagramPosts,
+}: HomeContentTabsProps) {
   return (
     <Await promise={news} fallback={<TabsFallback />}>
       {(initialNews) => (
-        <Await promise={instagramPosts} fallback={<TabsShell initialNews={initialNews} />}>
+        <Await
+          promise={instagramPosts}
+          fallback={<TabsShell initialNews={initialNews} />}
+        >
           {(posts) => <TabsShell initialNews={initialNews} posts={posts} />}
         </Await>
       )}
@@ -53,20 +64,33 @@ export default function HomeContentTabs({ news, instagramPosts }: HomeContentTab
   );
 }
 
-function TabsShell({ initialNews, posts }: { initialNews: HomeNewsData; posts?: BeholdPost[] }) {
+function TabsShell({
+  initialNews,
+  posts,
+}: {
+  initialNews: HomeNewsData;
+  posts?: BeholdPost[];
+}) {
   const { ourMatches } = useHomeLiveTickerData();
   const { showLiveLink: showLive } = useShowLiveLink();
   const showInstagram = (posts?.length ?? 0) > 0;
 
   const [activeTab, setActiveTab] = useState<HomeContentTab>("news");
   const resolvedTab: HomeContentTab =
-    (activeTab === "instagram" && !showInstagram) || (activeTab === "live" && !showLive)
+    (activeTab === "instagram" && !showInstagram) ||
+    (activeTab === "live" && !showLive)
       ? "news"
       : activeTab;
   const instagramVisible = resolvedTab === "instagram";
 
   return (
-    <Container size="xl" w="100%" py="md" px={{ base: "lg", md: "xl" }} pos="relative">
+    <Container
+      size="xl"
+      w="100%"
+      py="md"
+      px={{ base: "lg", md: "xl" }}
+      pos="relative"
+    >
       <ScrollAnchor name="news" />
       {showInstagram && <ScrollAnchor name="instagram" />}
       {showLive && <ScrollAnchor name="live" />}
@@ -109,7 +133,11 @@ function TabsShell({ initialNews, posts }: { initialNews: HomeNewsData; posts?: 
       {showInstagram && posts && (
         <Activity mode={instagramVisible ? "visible" : "hidden"}>
           <Box pt="md">
-            <HomeInstagram posts={posts} hideHeading tabVisible={instagramVisible} />
+            <HomeInstagram
+              posts={posts}
+              hideHeading
+              tabVisible={instagramVisible}
+            />
           </Box>
         </Activity>
       )}

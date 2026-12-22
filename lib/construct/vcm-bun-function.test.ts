@@ -1,11 +1,13 @@
-import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import * as cdk from "aws-cdk-lib";
 import { Template } from "aws-cdk-lib/assertions";
 import { BUN_LAMBDA_WRITABLE_ENV } from "@lib/buntime/lambda-env";
 import { createTestApp } from "../test-helpers";
 import { VcmBunFunction } from "./vcm-bun-function";
 
-function createTemplate(props?: Partial<ConstructorParameters<typeof VcmBunFunction>[2]>) {
+function createTemplate(
+  props?: Partial<ConstructorParameters<typeof VcmBunFunction>[2]>,
+) {
   const app = createTestApp();
   const stack = new cdk.Stack(app, "TestStack");
   new VcmBunFunction(stack, "TestFn", {

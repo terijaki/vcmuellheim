@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { mockAuthenticate, mockPresign, mockProcessImage } = vi.hoisted(() => ({
   mockAuthenticate: vi.fn(),
@@ -15,7 +15,12 @@ vi.mock("../upload.server", () => ({
   handleProcessMediaImage: (...args: unknown[]) => mockProcessImage(...args),
 }));
 
-function request(path: string, method: string, body?: unknown, authorization?: string) {
+function request(
+  path: string,
+  method: string,
+  body?: unknown,
+  authorization?: string,
+) {
   return new Request(`https://vcmuellheim.de${path}`, {
     method,
     headers: {
@@ -74,7 +79,11 @@ describe("admin CMS media HTTP API", () => {
     );
 
     expect(response.status).toBe(200);
-    expect(mockAuthenticate).toHaveBeenCalledWith("Bearer token", "news", undefined);
+    expect(mockAuthenticate).toHaveBeenCalledWith(
+      "Bearer token",
+      "news",
+      undefined,
+    );
     expect(mockPresign).toHaveBeenCalledWith({
       filename: "photo.jpg",
       contentType: "image/jpeg",
@@ -99,8 +108,14 @@ describe("admin CMS media HTTP API", () => {
     );
 
     expect(response.status).toBe(200);
-    expect(mockAuthenticate).toHaveBeenCalledWith("Bearer token", "teams", undefined);
-    expect(mockPresign).toHaveBeenCalledWith(expect.objectContaining({ folder: "teams" }));
+    expect(mockAuthenticate).toHaveBeenCalledWith(
+      "Bearer token",
+      "teams",
+      undefined,
+    );
+    expect(mockPresign).toHaveBeenCalledWith(
+      expect.objectContaining({ folder: "teams" }),
+    );
   });
 
   it("rejects upload-url with invalid folder", async () => {
@@ -123,7 +138,8 @@ describe("admin CMS media HTTP API", () => {
       status: 403,
       code: "forbidden",
       reason: "wrong_scope",
-      message: 'API key scopes [news] do not allow this action (required: "teams")',
+      message:
+        'API key scopes [news] do not allow this action (required: "teams")',
     });
     const { mediaUploadUrlApi } = await import("./media.server");
     const response = await mediaUploadUrlApi(
@@ -142,11 +158,20 @@ describe("admin CMS media HTTP API", () => {
     mockProcessImage.mockResolvedValue(undefined);
     const { mediaProcessApi } = await import("./media.server");
     const response = await mediaProcessApi(
-      request("/api/admin/media/process", "POST", { s3Key: "news/abc.jpg" }, "Bearer token"),
+      request(
+        "/api/admin/media/process",
+        "POST",
+        { s3Key: "news/abc.jpg" },
+        "Bearer token",
+      ),
     );
 
     expect(response.status).toBe(200);
-    expect(mockAuthenticate).toHaveBeenCalledWith("Bearer token", "news", undefined);
+    expect(mockAuthenticate).toHaveBeenCalledWith(
+      "Bearer token",
+      "news",
+      undefined,
+    );
     expect(mockProcessImage).toHaveBeenCalledWith("news/abc.jpg");
   });
 
@@ -154,18 +179,32 @@ describe("admin CMS media HTTP API", () => {
     mockProcessImage.mockResolvedValue(undefined);
     const { mediaProcessApi } = await import("./media.server");
     const response = await mediaProcessApi(
-      request("/api/admin/media/process", "POST", { s3Key: "teams/logo.jpg" }, "Bearer token"),
+      request(
+        "/api/admin/media/process",
+        "POST",
+        { s3Key: "teams/logo.jpg" },
+        "Bearer token",
+      ),
     );
 
     expect(response.status).toBe(200);
-    expect(mockAuthenticate).toHaveBeenCalledWith("Bearer token", "teams", undefined);
+    expect(mockAuthenticate).toHaveBeenCalledWith(
+      "Bearer token",
+      "teams",
+      undefined,
+    );
     expect(mockProcessImage).toHaveBeenCalledWith("teams/logo.jpg");
   });
 
   it("rejects process for keys outside news/ and teams/", async () => {
     const { mediaProcessApi } = await import("./media.server");
     const response = await mediaProcessApi(
-      request("/api/admin/media/process", "POST", { s3Key: "members/logo.jpg" }, "Bearer token"),
+      request(
+        "/api/admin/media/process",
+        "POST",
+        { s3Key: "members/logo.jpg" },
+        "Bearer token",
+      ),
     );
 
     expect(response.status).toBe(400);
@@ -179,11 +218,17 @@ describe("admin CMS media HTTP API", () => {
       status: 403,
       code: "forbidden",
       reason: "wrong_scope",
-      message: 'API key scopes [news] do not allow this action (required: "teams")',
+      message:
+        'API key scopes [news] do not allow this action (required: "teams")',
     });
     const { mediaProcessApi } = await import("./media.server");
     const response = await mediaProcessApi(
-      request("/api/admin/media/process", "POST", { s3Key: "teams/logo.jpg" }, "Bearer token"),
+      request(
+        "/api/admin/media/process",
+        "POST",
+        { s3Key: "teams/logo.jpg" },
+        "Bearer token",
+      ),
     );
 
     expect(response.status).toBe(403);

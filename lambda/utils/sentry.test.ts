@@ -38,7 +38,9 @@ describe("lambda Sentry environment", () => {
     const client = Sentry.getClient();
     const integrations = client?.getOptions().integrations ?? [];
 
-    const integrationNames = integrations.map((integration) => integration.name);
+    const integrationNames = integrations.map(
+      (integration) => integration.name,
+    );
     expect(integrationNames).not.toContain("Console");
     expect(integrationNames).not.toContain("CaptureConsole");
   });

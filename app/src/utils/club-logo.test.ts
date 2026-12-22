@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import { clubLogoProxyUrl, teamLogoProxyUrl } from "./club-logo";
 
 describe("clubLogoProxyUrl", () => {
@@ -11,6 +11,8 @@ describe("clubLogoProxyUrl", () => {
 
 describe("teamLogoProxyUrl", () => {
   it("builds a same-origin CloudFront-cached logo path from teamUuid", () => {
-    expect(teamLogoProxyUrl("team-vcm-1")).toBe("/api/sams/team-logos?teamUuid=team-vcm-1");
+    expect(teamLogoProxyUrl("team-vcm-1")).toBe(
+      "/api/sams/team-logos?teamUuid=team-vcm-1",
+    );
   });
 });

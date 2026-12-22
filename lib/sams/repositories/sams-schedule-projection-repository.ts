@@ -1,8 +1,15 @@
 import type { DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
 import { docClient } from "@/lib/db/client";
 import { getSamsTableName } from "@/lib/db/env";
-import { getItem, parseDomain, putItem } from "@/lib/db/repositories/dynamo-helpers";
-import { samsScheduleItemFromDomain, samsScheduleKeys } from "@/lib/db/sams-keys";
+import {
+  getItem,
+  parseDomain,
+  putItem,
+} from "@/lib/db/repositories/dynamo-helpers";
+import {
+  samsScheduleItemFromDomain,
+  samsScheduleKeys,
+} from "@/lib/db/sams-keys";
 import {
   samsClubScheduleProjectionSchema,
   type SamsClubScheduleProjectionInput,
@@ -63,11 +70,14 @@ export class SamsScheduleProjectionRepository {
       parseDomain(samsClubScheduleProjectionSchema, raw, "parse"),
     );
     if (!parsed.success) {
-      console.warn("Failed to parse SAMS schedule projection; treating as missing", {
-        sportsclubUuid,
-        seasonUuid,
-        issues: parsed.error.issues.map((issue) => issue.message),
-      });
+      console.warn(
+        "Failed to parse SAMS schedule projection; treating as missing",
+        {
+          sportsclubUuid,
+          seasonUuid,
+          issues: parsed.error.issues.map((issue) => issue.message),
+        },
+      );
       return null;
     }
     return parsed.data;
@@ -81,14 +91,20 @@ export class SamsScheduleProjectionRepository {
     return existing?.snapshotVersion;
   }
 
-  async replace(input: SamsClubScheduleUpsertInput): Promise<SamsClubScheduleProjectionInput> {
+  async replace(
+    input: SamsClubScheduleUpsertInput,
+  ): Promise<SamsClubScheduleProjectionInput> {
     const item = this.parseItem({
       ...input,
       type: "schedule",
       updatedAt: input.updatedAt ?? isoTimestampNow(),
       ttl: input.ttl ?? unixTtlSecondsFromNow(SAMS_PROJECTION_TTL_DAYS),
     });
-    await putItem(this.documentClient, this.table(), samsScheduleItemFromDomain(item));
+    await putItem(
+      this.documentClient,
+      this.table(),
+      samsScheduleItemFromDomain(item),
+    );
     return item;
   }
 
@@ -147,4 +163,5 @@ export function createSamsScheduleProjectionRepository(
   return new SamsScheduleProjectionRepository(client, tableName);
 }
 
-export const samsScheduleProjectionRepository = new SamsScheduleProjectionRepository();
+export const samsScheduleProjectionRepository =
+  new SamsScheduleProjectionRepository();

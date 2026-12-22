@@ -1,5 +1,8 @@
-import { describe, expect, it } from "vite-plus/test";
-import { authorizeFeatureBranchSeed, featureBranchSeedToken } from "./seed-access";
+import { describe, expect, it } from "vitest";
+import {
+  authorizeFeatureBranchSeed,
+  featureBranchSeedToken,
+} from "./seed-access";
 
 describe("authorizeFeatureBranchSeed", () => {
   const branchName = "cool-feature";

@@ -1,5 +1,9 @@
-import { describe, expect, it, vi } from "vite-plus/test";
-import { createCacheKey, createExpiringCache, getOrSetExpiringCacheValue } from "./cache";
+import { describe, expect, it, vi } from "vitest";
+import {
+  createCacheKey,
+  createExpiringCache,
+  getOrSetExpiringCacheValue,
+} from "./cache";
 
 describe("createCacheKey", () => {
   it("creates the same key regardless of object key order", () => {

@@ -1,5 +1,8 @@
 import { getOwnedSamsTeamUuids } from "@/utils/sams";
-import type { getSamsTickerFn, listSamsTeamsFn } from "../server/functions/sams";
+import type {
+  getSamsTickerFn,
+  listSamsTeamsFn,
+} from "../server/functions/sams";
 import { toLiveTickerDisplayMatches } from "../utils/liveTicker";
 import { sortLiveTickerMatches } from "../utils/liveTickerSort";
 import { useLiveTicker, useSamsTeams } from "./dataQueries";

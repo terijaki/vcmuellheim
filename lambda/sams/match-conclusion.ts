@@ -39,7 +39,8 @@ export function findNewlyConcludedMatches<T extends MatchForConclusion>(
     seenUuids.add(incoming.uuid);
 
     if (!incoming.hasResult) continue;
-    if (!matchInvolvesConfiguredSportsclub(incoming, configuredSportsclubUuids)) continue;
+    if (!matchInvolvesConfiguredSportsclub(incoming, configuredSportsclubUuids))
+      continue;
 
     const previous = previousByUuid.get(incoming.uuid);
     if (!previous || previous.hasResult) continue;

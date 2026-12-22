@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import { sortTeamsByLeagueLevel } from "@utils/team-league-order";
 import { buildTabelleProjection } from "./build-tabelle-projection";
 
@@ -96,7 +96,9 @@ describe("buildTabelleProjection", () => {
     expect(projection[0]?.ownedTeamUuids).toEqual(["team-mgv-1"]);
     expect(projection[0]?.teams[0]?.teamName).toBe("Markgräfler Volleys");
     expect(projection[1]?.datasetId).toBe("current");
-    expect(projection.some((league) => league.leagueUuid === "league-other")).toBe(false);
+    expect(
+      projection.some((league) => league.leagueUuid === "league-other"),
+    ).toBe(false);
   });
 
   it("stores sort keys whose Dynamo order matches sortTeamsByLeagueLevel for mixed hierarchy and name-only leagues", () => {
@@ -140,7 +142,11 @@ describe("buildTabelleProjection", () => {
       },
     ];
 
-    const ranking = (leagueUuid: string, leagueName: string, teamUuid: string) => ({
+    const ranking = (
+      leagueUuid: string,
+      leagueName: string,
+      teamUuid: string,
+    ) => ({
       leagueUuid,
       seasonUuid: "season-26",
       leagueName,
@@ -169,16 +175,29 @@ describe("buildTabelleProjection", () => {
       configuredSportsclubUuids: new Set(["club-vcm"]),
       teams,
       rankingsByLeagueUuid: new Map([
-        ["league-bezirk", ranking("league-bezirk", "Bezirksliga", "team-bezirk")],
-        ["league-landes", ranking("league-landes", "Landesliga", "team-landes-hierarchy")],
-        ["league-verband", ranking("league-verband", "Verbandsliga", "team-verband")],
+        [
+          "league-bezirk",
+          ranking("league-bezirk", "Bezirksliga", "team-bezirk"),
+        ],
+        [
+          "league-landes",
+          ranking("league-landes", "Landesliga", "team-landes-hierarchy"),
+        ],
+        [
+          "league-verband",
+          ranking("league-verband", "Verbandsliga", "team-verband"),
+        ],
         ["league-pokal", ranking("league-pokal", "Pokalrunde", "team-unknown")],
       ]),
     });
 
-    const expectedLeagueUuids = sortTeamsByLeagueLevel(teams).map((team) => team.leagueUuid);
+    const expectedLeagueUuids = sortTeamsByLeagueLevel(teams).map(
+      (team) => team.leagueUuid,
+    );
     const keysByUuid = [...projection]
-      .sort((left, right) => left.leagueSortKey.localeCompare(right.leagueSortKey))
+      .sort((left, right) =>
+        left.leagueSortKey.localeCompare(right.leagueSortKey),
+      )
       .map((league) => league.leagueUuid);
 
     expect(expectedLeagueUuids).toEqual([
@@ -188,12 +207,16 @@ describe("buildTabelleProjection", () => {
       "league-pokal",
     ]);
     expect(keysByUuid).toEqual(expectedLeagueUuids);
-    expect(projection.every((league) => /^\d{5}#/.test(league.leagueSortKey))).toBe(true);
     expect(
-      projection.find((league) => league.leagueUuid === "league-landes")?.leagueSortKey,
+      projection.every((league) => /^\d{5}#/.test(league.leagueSortKey)),
+    ).toBe(true);
+    expect(
+      projection.find((league) => league.leagueUuid === "league-landes")
+        ?.leagueSortKey,
     ).toMatch(/^00002#/);
     expect(
-      projection.find((league) => league.leagueUuid === "league-verband")?.leagueSortKey,
+      projection.find((league) => league.leagueUuid === "league-verband")
+        ?.leagueSortKey,
     ).toMatch(/^00005#/);
   });
 

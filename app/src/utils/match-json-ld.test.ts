@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import type { LeagueMatch } from "@/lambda/sams/types";
 import { leagueMatchToSportsEventJsonLd } from "./match-json-ld";
 
@@ -23,7 +23,10 @@ function sampleMatch(overrides: Partial<LeagueMatch> = {}): LeagueMatch {
 
 describe("leagueMatchToSportsEventJsonLd", () => {
   it("maps match teams and postal address into SportsEvent JSON-LD", () => {
-    const json = leagueMatchToSportsEventJsonLd(sampleMatch({ host: "t1" }), "/termine");
+    const json = leagueMatchToSportsEventJsonLd(
+      sampleMatch({ host: "t1" }),
+      "/termine",
+    );
     expect(json).not.toBeNull();
     expect(json?.["@type"]).toBe("SportsEvent");
     expect(json?.homeTeam).toEqual({ "@type": "SportsTeam", name: "Team A" });
@@ -49,13 +52,26 @@ describe("leagueMatchToSportsEventJsonLd", () => {
   });
 
   it("uses SAMS host as home team even when host is team2", () => {
-    const json = leagueMatchToSportsEventJsonLd(sampleMatch({ host: "t2" }), "/termine");
+    const json = leagueMatchToSportsEventJsonLd(
+      sampleMatch({ host: "t2" }),
+      "/termine",
+    );
     expect(json?.homeTeam).toEqual({ "@type": "SportsTeam", name: "Team B" });
     expect(json?.awayTeam).toEqual({ "@type": "SportsTeam", name: "Team A" });
   });
 
   it("returns null when date or time is missing", () => {
-    expect(leagueMatchToSportsEventJsonLd(sampleMatch({ date: undefined }), "/termine")).toBeNull();
-    expect(leagueMatchToSportsEventJsonLd(sampleMatch({ time: undefined }), "/termine")).toBeNull();
+    expect(
+      leagueMatchToSportsEventJsonLd(
+        sampleMatch({ date: undefined }),
+        "/termine",
+      ),
+    ).toBeNull();
+    expect(
+      leagueMatchToSportsEventJsonLd(
+        sampleMatch({ time: undefined }),
+        "/termine",
+      ),
+    ).toBeNull();
   });
 });

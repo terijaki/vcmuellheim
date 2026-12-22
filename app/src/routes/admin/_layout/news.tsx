@@ -42,7 +42,8 @@ import dayjs from "dayjs";
 import { Plus, Search, SquarePen, Trash2, Upload, X } from "lucide-react";
 import { useMemo, useState } from "react";
 
-const bytesToMB = (bytes: number, decimals = 1) => (bytes / (1024 * 1024)).toFixed(decimals);
+const bytesToMB = (bytes: number, decimals = 1) =>
+  (bytes / (1024 * 1024)).toFixed(decimals);
 
 const defaultFormValues = {
   id: undefined as string | undefined,
@@ -62,9 +63,9 @@ function NewsPage() {
   const [imagesToDelete, setImagesToDelete] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<"all" | "published" | "draft" | "archived">(
-    "all",
-  );
+  const [statusFilter, setStatusFilter] = useState<
+    "all" | "published" | "draft" | "archived"
+  >("all");
   const [searchOpen, setSearchOpen] = useState(false);
   const form = useForm({
     defaultValues: defaultFormValues,
@@ -93,7 +94,8 @@ function NewsPage() {
     queryFn: () => listAllNewsFn({ data: { limit: 100 } }),
   });
   const createMutation = useMutation({
-    mutationFn: (data: Parameters<typeof createNewsFn>[0]["data"]) => createNewsFn({ data }),
+    mutationFn: (data: Parameters<typeof createNewsFn>[0]["data"]) =>
+      createNewsFn({ data }),
     onSuccess: () => {
       refetch();
       close();
@@ -104,12 +106,15 @@ function NewsPage() {
     onError: (error) => {
       setUploading(false);
       notification.error({
-        message: (error as Error).message || "News-Artikel konnte nicht erstellt werden",
+        message:
+          (error as Error).message ||
+          "News-Artikel konnte nicht erstellt werden",
       });
     },
   });
   const updateMutation = useMutation({
-    mutationFn: (data: Parameters<typeof updateNewsFn>[0]["data"]) => updateNewsFn({ data }),
+    mutationFn: (data: Parameters<typeof updateNewsFn>[0]["data"]) =>
+      updateNewsFn({ data }),
     onSuccess: () => {
       refetch();
       close();
@@ -120,12 +125,15 @@ function NewsPage() {
     onError: (error) => {
       setUploading(false);
       notification.error({
-        message: (error as Error).message || "News-Artikel konnte nicht aktualisiert werden",
+        message:
+          (error as Error).message ||
+          "News-Artikel konnte nicht aktualisiert werden",
       });
     },
   });
   const deleteMutation = useMutation({
-    mutationFn: (data: Parameters<typeof deleteNewsFn>[0]["data"]) => deleteNewsFn({ data }),
+    mutationFn: (data: Parameters<typeof deleteNewsFn>[0]["data"]) =>
+      deleteNewsFn({ data }),
     onSuccess: () => {
       refetch();
       close();
@@ -134,7 +142,9 @@ function NewsPage() {
     },
     onError: (error) => {
       notification.error({
-        message: (error as Error).message || "News-Artikel konnte nicht gelöscht werden",
+        message:
+          (error as Error).message ||
+          "News-Artikel konnte nicht gelöscht werden",
       });
     },
   });
@@ -157,11 +167,15 @@ function NewsPage() {
     setUploading(true);
     try {
       // Start with existing images, removing the ones marked for deletion
-      let imageS3Keys = (formData.imageS3Keys || []).filter((key) => !imagesToDelete.includes(key));
+      let imageS3Keys = (formData.imageS3Keys || []).filter(
+        (key) => !imagesToDelete.includes(key),
+      );
 
       // Upload new images
       if (imageFiles.length > 0) {
-        const newKeys = await Promise.all(imageFiles.map((file) => uploadImageFile(file, "news")));
+        const newKeys = await Promise.all(
+          imageFiles.map((file) => uploadImageFile(file, "news")),
+        );
         imageS3Keys = [...imageS3Keys, ...newKeys];
       }
 
@@ -171,7 +185,8 @@ function NewsPage() {
         status: newStatus,
         excerpt: formData.excerpt || undefined,
         imageS3Keys: imageS3Keys.length > 0 ? imageS3Keys : undefined,
-        tags: formData.tags && formData.tags.length > 0 ? formData.tags : undefined,
+        tags:
+          formData.tags && formData.tags.length > 0 ? formData.tags : undefined,
       };
 
       if (currentEditingId) {
@@ -184,7 +199,8 @@ function NewsPage() {
       }
     } catch (error) {
       notification.error({
-        message: error instanceof Error ? error.message : "Ein Fehler ist aufgetreten",
+        message:
+          error instanceof Error ? error.message : "Ein Fehler ist aufgetreten",
       });
       setUploading(false);
     }
@@ -245,7 +261,12 @@ function NewsPage() {
         <Button onClick={handleOpenNew} leftSection={<Plus />} visibleFrom="sm">
           Neuer Artikel
         </Button>
-        <ActionIcon onClick={handleOpenNew} hiddenFrom="sm" variant="filled" radius="xl">
+        <ActionIcon
+          onClick={handleOpenNew}
+          hiddenFrom="sm"
+          variant="filled"
+          radius="xl"
+        >
           <Plus size={20} />
         </ActionIcon>
       </Group>
@@ -270,7 +291,9 @@ function NewsPage() {
             </ActionIcon>
             <SegmentedControl
               value={statusFilter}
-              onChange={(value) => setStatusFilter(value as typeof statusFilter)}
+              onChange={(value) =>
+                setStatusFilter(value as typeof statusFilter)
+              }
               data={[
                 { label: "Alle", value: "all" },
                 { label: "Öffentlich", value: "published" },
@@ -377,7 +400,8 @@ function NewsPage() {
                       Bildergalerie
                     </Text>
                     <Text size="xs" c="dimmed" mb="sm">
-                      Ein zufälliges Bild wird als Vorschaubild auf der News-Seite verwendet.
+                      Ein zufälliges Bild wird als Vorschaubild auf der
+                      News-Seite verwendet.
                     </Text>
                   </Stack>
                 )}
@@ -390,9 +414,13 @@ function NewsPage() {
                         key={s3Key}
                         s3Key={s3Key}
                         isDeleted={imagesToDelete.includes(s3Key)}
-                        onDelete={() => setImagesToDelete([...imagesToDelete, s3Key])}
+                        onDelete={() =>
+                          setImagesToDelete([...imagesToDelete, s3Key])
+                        }
                         onRestore={() =>
-                          setImagesToDelete(imagesToDelete.filter((k) => k !== s3Key))
+                          setImagesToDelete(
+                            imagesToDelete.filter((k) => k !== s3Key),
+                          )
                         }
                       />
                     ))}
@@ -419,7 +447,11 @@ function NewsPage() {
                             size="sm"
                             variant="filled"
                             color="red"
-                            onClick={() => setImageFiles(imageFiles.filter((_, i) => i !== index))}
+                            onClick={() =>
+                              setImageFiles(
+                                imageFiles.filter((_, i) => i !== index),
+                              )
+                            }
                             style={{ zIndex: 1 }}
                           >
                             <X size={14} />
@@ -431,7 +463,13 @@ function NewsPage() {
                             alt={file.name}
                             radius="sm"
                           />
-                          <Text size="xs" c="dimmed" mt="xs" lineClamp={1} ta="center">
+                          <Text
+                            size="xs"
+                            c="dimmed"
+                            mt="xs"
+                            lineClamp={1}
+                            ta="center"
+                          >
                             {file.name}
                           </Text>
                         </Card>
@@ -469,13 +507,22 @@ function NewsPage() {
                     style={{ pointerEvents: "none" }}
                   >
                     <Dropzone.Accept>
-                      <Upload size={50} style={{ color: "var(--mantine-color-blue-6)" }} />
+                      <Upload
+                        size={50}
+                        style={{ color: "var(--mantine-color-blue-6)" }}
+                      />
                     </Dropzone.Accept>
                     <Dropzone.Reject>
-                      <X size={50} style={{ color: "var(--mantine-color-red-6)" }} />
+                      <X
+                        size={50}
+                        style={{ color: "var(--mantine-color-red-6)" }}
+                      />
                     </Dropzone.Reject>
                     <Dropzone.Idle>
-                      <Upload size={50} style={{ color: "var(--mantine-color-dimmed)" }} />
+                      <Upload
+                        size={50}
+                        style={{ color: "var(--mantine-color-dimmed)" }}
+                      />
                     </Dropzone.Idle>
 
                     <Stack gap="xs" align="center">
@@ -483,7 +530,8 @@ function NewsPage() {
                         Bilder hierher ziehen oder klicken zum Auswählen
                       </Text>
                       <Text size="sm" c="dimmed" inline mt={7}>
-                        Mehrere Bilder möglich, max. {bytesToMB(MAX_UPLOAD_SIZE, 0)}MB pro Bild
+                        Mehrere Bilder möglich, max.{" "}
+                        {bytesToMB(MAX_UPLOAD_SIZE, 0)}MB pro Bild
                       </Text>
                       <Text size="xs" c="dimmed" mt="xs">
                         {(formData.imageS3Keys?.length || 0) -
@@ -528,23 +576,37 @@ function NewsPage() {
                 ) : (
                   <div aria-hidden="true" />
                 )}
-                <Group gap="xs" justify="flex-end" align="flex-end" wrap="nowrap">
+                <Group
+                  gap="xs"
+                  justify="flex-end"
+                  align="flex-end"
+                  wrap="nowrap"
+                >
                   {(formData.status === "draft" || !formData.status) && (
                     <Button
                       variant="light"
                       onClick={() => void handleSubmit("draft", formData)}
-                      loading={uploading || createMutation.isPending || updateMutation.isPending}
+                      loading={
+                        uploading ||
+                        createMutation.isPending ||
+                        updateMutation.isPending
+                      }
                       disabled={!formData.title || !formData.content}
                     >
                       Speichern
                     </Button>
                   )}
 
-                  {(formData.status === "draft" || formData.status === "published") && (
+                  {(formData.status === "draft" ||
+                    formData.status === "published") && (
                     <Button
                       variant="light"
                       onClick={() => void handleSubmit("archived", formData)}
-                      loading={uploading || createMutation.isPending || updateMutation.isPending}
+                      loading={
+                        uploading ||
+                        createMutation.isPending ||
+                        updateMutation.isPending
+                      }
                       disabled={!formData.title || !formData.content}
                     >
                       Archivieren
@@ -554,10 +616,16 @@ function NewsPage() {
                   <Button
                     variant="filled"
                     onClick={() => void handleSubmit("published", formData)}
-                    loading={uploading || createMutation.isPending || updateMutation.isPending}
+                    loading={
+                      uploading ||
+                      createMutation.isPending ||
+                      updateMutation.isPending
+                    }
                     disabled={!formData.title || !formData.content}
                   >
-                    {formData.status !== "published" ? "Veröffentlichen" : "Aktualisieren"}
+                    {formData.status !== "published"
+                      ? "Veröffentlichen"
+                      : "Aktualisieren"}
                   </Button>
                 </Group>
               </Group>
@@ -576,7 +644,9 @@ function NewsPage() {
                 <Table.Tr>
                   <Table.Th style={{ width: "100%" }}>Titel</Table.Th>
                   <Table.Th style={{ whiteSpace: "nowrap" }}>Status</Table.Th>
-                  <Table.Th style={{ whiteSpace: "nowrap" }}>Aktualisiert</Table.Th>
+                  <Table.Th style={{ whiteSpace: "nowrap" }}>
+                    Aktualisiert
+                  </Table.Th>
                   <Table.Th style={{ whiteSpace: "nowrap" }}>Bilder</Table.Th>
                   <Table.Th style={{ whiteSpace: "nowrap" }}>Aktionen</Table.Th>
                 </Table.Tr>
@@ -618,7 +688,11 @@ function NewsPage() {
                       </Badge>
                     </Table.Td>
                     <Table.Td style={{ whiteSpace: "nowrap" }}>
-                      <Button visibleFrom="sm" size="xs" onClick={() => handleEdit(article)}>
+                      <Button
+                        visibleFrom="sm"
+                        size="xs"
+                        onClick={() => handleEdit(article)}
+                      >
                         Bearbeiten
                       </Button>
                       <ActionIcon
@@ -723,7 +797,14 @@ function ExistingImage({
   if (isDeleted) {
     return (
       <Card withBorder p="xs" bg="red.0" pos="relative" w={120}>
-        <Box h={100} style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <Box
+          h={100}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
           <Stack gap="xs" align="center">
             <Trash2 size={24} style={{ color: "var(--mantine-color-red-6)" }} />
             <Text size="xs" c="red" fw={500}>
@@ -731,7 +812,13 @@ function ExistingImage({
             </Text>
           </Stack>
         </Box>
-        <Button size="xs" variant="subtle" fullWidth mt="xs" onClick={onRestore}>
+        <Button
+          size="xs"
+          variant="subtle"
+          fullWidth
+          mt="xs"
+          onClick={onRestore}
+        >
           Rückgängig
         </Button>
       </Card>
@@ -758,7 +845,11 @@ function ExistingImage({
         <Box
           h={100}
           bg="gray.1"
-          style={{ display: "flex", alignItems: "center", justifyContent: "center" }}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
         />
       )}
     </Card>

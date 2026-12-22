@@ -8,7 +8,10 @@ const serverIndex = resolve("app/.output/server/index.mjs");
 describe("webapp Lambda output", () => {
   it("uses a Nitro entry that imports Sentry wrapHandler at build time", async () => {
     const { readFile } = await import("node:fs/promises");
-    const entrySource = await readFile("app/server/aws-lambda-sentry-entry.ts", "utf8");
+    const entrySource = await readFile(
+      "app/server/aws-lambda-sentry-entry.ts",
+      "utf8",
+    );
     expect(entrySource).toContain("@sentry/aws-serverless");
     expect(entrySource).toContain("captureTimeoutWarning: true");
     const viteConfig = await readFile("vite.config.ts", "utf8");

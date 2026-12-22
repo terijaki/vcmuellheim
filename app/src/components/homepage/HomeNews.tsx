@@ -1,4 +1,12 @@
-import { Button, Center, Container, SimpleGrid, Skeleton, Stack, Text } from "@mantine/core";
+import {
+  Button,
+  Center,
+  Container,
+  SimpleGrid,
+  Skeleton,
+  Stack,
+  Text,
+} from "@mantine/core";
 import { Link } from "@tanstack/react-router";
 import dayjs from "dayjs";
 import { useHomeNews } from "../../hooks/dataQueries";
@@ -13,7 +21,9 @@ export default function HomeNews({
   initialNews?: Awaited<ReturnType<typeof useHomeNews>>["data"];
   hideHeading?: boolean;
 } = {}) {
-  const { data, isLoading } = useHomeNews(initialNews ? { initialData: initialNews } : undefined);
+  const { data, isLoading } = useHomeNews(
+    initialNews ? { initialData: initialNews } : undefined,
+  );
 
   let news = data?.items || [];
 
@@ -43,7 +53,11 @@ export default function HomeNews({
         {news.length === 0 && !isLoading ? (
           <Text ta="center">News-Beiträge konnten nicht geladen werden.</Text>
         ) : (
-          <Button component={Link} to="/news" style={{ opacity: isLoading ? 0.1 : 1 }}>
+          <Button
+            component={Link}
+            to="/news"
+            style={{ opacity: isLoading ? 0.1 : 1 }}
+          >
             News-Archiv
           </Button>
         )}

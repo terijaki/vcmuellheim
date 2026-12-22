@@ -11,7 +11,9 @@ export function getVolunteerMessageRoleFilterOptions(
   shiftIds: string[],
 ): VolunteerMessageRoleFilterOption[] {
   const relevantShifts =
-    shiftIds.length > 0 ? event.shifts.filter((s) => shiftIds.includes(s.id)) : event.shifts;
+    shiftIds.length > 0
+      ? event.shifts.filter((s) => shiftIds.includes(s.id))
+      : event.shifts;
 
   const groupedRoles = new Map<string, string[]>();
   for (const shift of relevantShifts) {
@@ -30,7 +32,9 @@ export function getVolunteerMessageRoleFilterOptions(
       value,
       label:
         roleIds.length > 0
-          ? (event.shifts.flatMap((s) => s.roles).find((r) => r.id === roleIds[0])?.label ?? value)
+          ? (event.shifts
+              .flatMap((s) => s.roles)
+              .find((r) => r.id === roleIds[0])?.label ?? value)
           : value,
       roleIds,
     }))

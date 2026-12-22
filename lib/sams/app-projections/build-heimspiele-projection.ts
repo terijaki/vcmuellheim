@@ -19,7 +19,9 @@ export function buildHeimspieleProjection(
 
     // Heimspiel host may be team1 or team2; opponent is the other side.
     const owned = new Set(match.ownedTeamUuids);
-    const opponentTeam = owned.has(match.team1.uuid) ? match.team2 : match.team1;
+    const opponentTeam = owned.has(match.team1.uuid)
+      ? match.team2
+      : match.team1;
     const opponentName = opponentTeam.name.trim();
     if (!opponentName) continue;
 
@@ -30,8 +32,12 @@ export function buildHeimspieleProjection(
       ...(match.series ? { series: match.series } : {}),
       ...(match.leagueUuid ? { leagueUuid: match.leagueUuid } : {}),
       ...(match.leagueName ? { leagueName: match.leagueName } : {}),
-      ...(match.competitionUuid ? { competitionUuid: match.competitionUuid } : {}),
-      ...(match.competitionName ? { competitionName: match.competitionName } : {}),
+      ...(match.competitionUuid
+        ? { competitionUuid: match.competitionUuid }
+        : {}),
+      ...(match.competitionName
+        ? { competitionName: match.competitionName }
+        : {}),
       team1Uuid: match.team1.uuid,
       team2Uuid: match.team2.uuid,
       opponentName,
@@ -60,8 +66,10 @@ export function selectHeimspieleCards(
 
   for (const game of sorted) {
     const key = `${game.date ?? ""}${game.locationUuid ?? ""}`;
-    const withinHorizon = Boolean(game.date) && dayjs(game.date).isBefore(horizon);
-    const groupStillOpen = seen.size < HEIMSPIELE_MAX_DATE_LOCATIONS || seen.has(key);
+    const withinHorizon =
+      Boolean(game.date) && dayjs(game.date).isBefore(horizon);
+    const groupStillOpen =
+      seen.size < HEIMSPIELE_MAX_DATE_LOCATIONS || seen.has(key);
     if (withinHorizon && groupStillOpen) {
       seen.add(key);
       result.push(game);

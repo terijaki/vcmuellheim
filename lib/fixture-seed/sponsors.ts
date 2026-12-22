@@ -48,7 +48,9 @@ export async function seedSponsorsData(ctx: SeedContext): Promise<void> {
     },
   ];
 
-  const validatedSponsors = sponsors.map((sponsor) => sponsorSchema.parse(sponsor));
+  const validatedSponsors = sponsors.map((sponsor) =>
+    sponsorSchema.parse(sponsor),
+  );
 
   console.log("  Uploading sponsor logos...");
   for (let i = 0; i < validatedSponsors.length; i++) {
@@ -61,7 +63,10 @@ export async function seedSponsorsData(ctx: SeedContext): Promise<void> {
       await uploadSeedAssetToS3(ctx, asset, finalKey);
       validatedSponsors[i].logoS3Key = finalKey;
     } catch (error) {
-      console.warn(`  ⚠️  Failed to upload logo for ${validatedSponsors[i].name}:`, error);
+      console.warn(
+        `  ⚠️  Failed to upload logo for ${validatedSponsors[i].name}:`,
+        error,
+      );
     }
   }
 

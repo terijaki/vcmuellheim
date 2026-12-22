@@ -42,7 +42,9 @@ const updateTeamBodySchema = teamBodySchema
     experienceLevels: teamSchema.shape.experienceLevels.nullable().optional(),
     trainingSchedules: z.array(trainingScheduleSchema).optional(),
   })
-  .refine((value) => Object.keys(value).length > 0, { message: "At least one field is required" });
+  .refine((value) => Object.keys(value).length > 0, {
+    message: "At least one field is required",
+  });
 
 function validatePictureKeysField(keys: string[] | undefined): Response | null {
   if (!keys || keys.length === 0) return null;
@@ -63,8 +65,12 @@ async function jsonTeam(
   return json(body, status);
 }
 
-async function jsonTeamList(result: { items: Parameters<typeof toAdminTeamResponse>[0][] }) {
-  const items = await Promise.all(result.items.map((team) => toAdminTeamResponse(team)));
+async function jsonTeamList(result: {
+  items: Parameters<typeof toAdminTeamResponse>[0][];
+}) {
+  const items = await Promise.all(
+    result.items.map((team) => toAdminTeamResponse(team)),
+  );
   return json({ items });
 }
 
@@ -81,7 +87,10 @@ export async function listTeamsApi(request: Request): Promise<Response> {
   }
 }
 
-export async function getTeamApi(request: Request, idParam: string): Promise<Response> {
+export async function getTeamApi(
+  request: Request,
+  idParam: string,
+): Promise<Response> {
   const id = resourceId(idParam);
   if (!id) return errorResponse(404, "not_found", "Team not found");
 
@@ -120,7 +129,10 @@ export async function createTeamApi(request: Request): Promise<Response> {
   }
 }
 
-export async function updateTeamApi(request: Request, idParam: string): Promise<Response> {
+export async function updateTeamApi(
+  request: Request,
+  idParam: string,
+): Promise<Response> {
   const id = resourceId(idParam);
   if (!id) return errorResponse(404, "not_found", "Team not found");
 
@@ -150,7 +162,10 @@ export async function updateTeamApi(request: Request, idParam: string): Promise<
   }
 }
 
-export async function deleteTeamApi(request: Request, idParam: string): Promise<Response> {
+export async function deleteTeamApi(
+  request: Request,
+  idParam: string,
+): Promise<Response> {
   const id = resourceId(idParam);
   if (!id) return errorResponse(404, "not_found", "Team not found");
 

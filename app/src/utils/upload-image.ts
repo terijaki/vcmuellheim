@@ -1,8 +1,15 @@
-import { getPresignedUrlFn, processMediaImageFn } from "@webapp/server/functions/upload";
+import {
+  getPresignedUrlFn,
+  processMediaImageFn,
+} from "@webapp/server/functions/upload";
 
-export type MediaUploadFolder = "members" | "sponsors" | "teams" | "news" | "media";
+export type MediaUploadFolder =
+  "members" | "sponsors" | "teams" | "news" | "media";
 
-export async function uploadImageFile(file: File, folder: MediaUploadFolder): Promise<string> {
+export async function uploadImageFile(
+  file: File,
+  folder: MediaUploadFolder,
+): Promise<string> {
   const { uploadUrl, key } = await getPresignedUrlFn({
     data: { filename: file.name, contentType: file.type, folder },
   });
@@ -19,7 +26,8 @@ export async function uploadImageFile(file: File, folder: MediaUploadFolder): Pr
     throw new Error("Datei-Upload fehlgeschlagen");
   }
 
-  const isSvg = file.type === "image/svg+xml" || file.name.toLowerCase().endsWith(".svg");
+  const isSvg =
+    file.type === "image/svg+xml" || file.name.toLowerCase().endsWith(".svg");
   if (!isSvg) {
     await processMediaImageFn({ data: { s3Key: key } });
   }

@@ -23,7 +23,10 @@ export function resolveTeamContactEmails(
   fallbackEmail: string = Club.email,
 ): string[] {
   const byId = new Map(members.map((member) => [member.id, member]));
-  const orderedIds = [...(team.pointOfContactIds ?? []), ...(team.trainerIds ?? [])];
+  const orderedIds = [
+    ...(team.pointOfContactIds ?? []),
+    ...(team.trainerIds ?? []),
+  ];
   const emails: string[] = [];
   const seen = new Set<string>();
 
@@ -44,7 +47,8 @@ export function buildTeamContactMailto(options: {
   recipients: readonly string[];
   experience?: ExperienceLevel | null;
 }): string {
-  const recipients = options.recipients.length > 0 ? options.recipients : [Club.email];
+  const recipients =
+    options.recipients.length > 0 ? options.recipients : [Club.email];
   const subject = `Probetraining / Anfrage: ${options.teamName}`;
   const experienceLine =
     options.experience != null

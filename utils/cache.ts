@@ -10,11 +10,15 @@ export function createExpiringCache<TValue>() {
   return new Map<string, ExpiringCacheEntry<TValue>>();
 }
 
-function normalizeCacheKeyPrimitive(value: CacheKeyPrimitive): string | number | boolean {
+function normalizeCacheKeyPrimitive(
+  value: CacheKeyPrimitive,
+): string | number | boolean {
   return value ?? "";
 }
 
-function isCacheKeyArray(value: CacheKeyValue): value is readonly CacheKeyPrimitive[] {
+function isCacheKeyArray(
+  value: CacheKeyValue,
+): value is readonly CacheKeyPrimitive[] {
   return Array.isArray(value);
 }
 
@@ -22,8 +26,8 @@ function normalizeCacheKeyValue(
   value: CacheKeyValue,
 ): string | number | boolean | Array<string | number | boolean> {
   if (isCacheKeyArray(value)) {
-    return [...new Set(value.map(normalizeCacheKeyPrimitive))].sort((left, right) =>
-      String(left).localeCompare(String(right)),
+    return [...new Set(value.map(normalizeCacheKeyPrimitive))].sort(
+      (left, right) => String(left).localeCompare(String(right)),
     );
   }
 

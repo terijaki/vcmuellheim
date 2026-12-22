@@ -84,7 +84,8 @@ export const theme = createTheme({
   colors: { blumine, turquoise, onyx, lion, aquahaze, gamboge },
   primaryShade: 6,
   primaryColor: "blumine",
-  fontFamily: "Avenir, Montserrat, Corbel, URW Gothic, source-sans-pro, system-ui, sans-serif",
+  fontFamily:
+    "Avenir, Montserrat, Corbel, URW Gothic, source-sans-pro, system-ui, sans-serif",
   components: {
     Anchor: {
       defaultProps: {

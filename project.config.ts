@@ -20,7 +20,10 @@ export const SAMS = {
     { name: "Markgräfler Volleys" },
     // { name: "TV Staufen" },
   ] as const,
-  association: { name: "Südbadischer Volleyball-Verband" as const, shortName: "SBVV" as const },
+  association: {
+    name: "Südbadischer Volleyball-Verband" as const,
+    shortName: "SBVV" as const,
+  },
 };
 /** The clubs Instagram settings. */
 export const Instagram = {

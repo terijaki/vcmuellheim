@@ -32,7 +32,9 @@ export const Route = createFileRoute("/api/dev/seed")({
             const raw: unknown = await request.json();
             const parsed = seedRequestBodySchema.safeParse(raw);
             if (!parsed.success) {
-              return new Response("Invalid seed request body\n", { status: 400 });
+              return new Response("Invalid seed request body\n", {
+                status: 400,
+              });
             }
             adminEmail = parsed.data.adminEmail;
           } catch {

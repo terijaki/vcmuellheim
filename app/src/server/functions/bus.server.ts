@@ -9,13 +9,22 @@ import { busSchema } from "@/lib/db/schemas";
 import { withTimestamps } from "../dynamo";
 import { parseServerArray, parseServerData } from "../schema-parse";
 
-const busInputSchema = busSchema.omit({ id: true, createdAt: true, updatedAt: true, ttl: true });
+const busInputSchema = busSchema.omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  ttl: true,
+});
 
 type BusInput = z.infer<typeof busInputSchema>;
 
 export async function handleListBus() {
   const bookings = await busRepository.listAll();
-  const items = parseServerArray(busSchema, bookings, "Failed to parse bus bookings");
+  const items = parseServerArray(
+    busSchema,
+    bookings,
+    "Failed to parse bus bookings",
+  );
   return { items, lastEvaluatedKey: undefined };
 }
 
@@ -30,7 +39,9 @@ export async function handleListPublicBusAvailability() {
 
 export async function handleGetBusById(id: string) {
   const booking = await busRepository.getById(id);
-  return booking ? parseServerData(busSchema, booking, "Failed to parse bus booking") : null;
+  return booking
+    ? parseServerData(busSchema, booking, "Failed to parse bus booking")
+    : null;
 }
 
 export async function handleCreateBus(data: BusInput) {

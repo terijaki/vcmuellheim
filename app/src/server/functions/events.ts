@@ -16,7 +16,11 @@ import {
 } from "./events.server";
 
 export const getUpcomingEventsFn = createServerFn()
-  .validator(z.object({ limit: z.number().min(1).max(100).optional().default(20) }).optional())
+  .validator(
+    z
+      .object({ limit: z.number().min(1).max(100).optional().default(20) })
+      .optional(),
+  )
   .handler(async ({ data }) => handleGetUpcomingEvents(data));
 
 export const getEventByIdFn = createServerFn()
@@ -29,7 +33,9 @@ export const listAllEventsFn = createServerFn()
 
 export const createEventFn = createServerFn({ method: "POST" })
   .middleware([requireAuthMiddleware])
-  .validator(eventSchema.omit({ id: true, createdAt: true, updatedAt: true, ttl: true }))
+  .validator(
+    eventSchema.omit({ id: true, createdAt: true, updatedAt: true, ttl: true }),
+  )
   .handler(async ({ data }) => handleCreateEvent(data));
 
 export const updateEventFn = createServerFn({ method: "POST" })
@@ -47,7 +53,9 @@ export const updateEventFn = createServerFn({ method: "POST" })
         }),
     }),
   )
-  .handler(async ({ data: { id, data: updates } }) => handleUpdateEvent(id, updates));
+  .handler(async ({ data: { id, data: updates } }) =>
+    handleUpdateEvent(id, updates),
+  );
 
 export const deleteEventFn = createServerFn({ method: "POST" })
   .middleware([requireAuthMiddleware])

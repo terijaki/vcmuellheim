@@ -76,4 +76,6 @@ function SamsDashboardPage() {
     </Stack>
   );
 }
-export const Route = createFileRoute("/admin/_layout/sams")({ component: SamsDashboardPage });
+export const Route = createFileRoute("/admin/_layout/sams")({
+  component: SamsDashboardPage,
+});

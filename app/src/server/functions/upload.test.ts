@@ -1,7 +1,11 @@
 import { InvokeCommand, LambdaClient } from "@aws-sdk/client-lambda";
 import { mockClient } from "aws-sdk-client-mock";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import { handleGetFileUrl, handleGetPresignedUrl, handleProcessMediaImage } from "./upload.server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  handleGetFileUrl,
+  handleGetPresignedUrl,
+  handleProcessMediaImage,
+} from "./upload.server";
 
 const lambdaMock = mockClient(LambdaClient);
 
@@ -64,27 +68,29 @@ describe("handleGetFileUrl", () => {
   });
 
   it("rejects disallowed keys for unauthenticated callers", async () => {
-    await expect(handleGetFileUrl("private/secret.jpg", { authenticated: false })).rejects.toThrow(
-      "Unauthorized: valid session required",
-    );
+    await expect(
+      handleGetFileUrl("private/secret.jpg", { authenticated: false }),
+    ).rejects.toThrow("Unauthorized: valid session required");
   });
 
   it("rejects path traversal keys", async () => {
     await expect(
-      handleGetFileUrl("members/../private/secret.jpg", { authenticated: false }),
+      handleGetFileUrl("members/../private/secret.jpg", {
+        authenticated: false,
+      }),
     ).rejects.toThrow("Invalid media key");
   });
 
   it("returns a CloudFront URL for public media keys without a session", async () => {
-    await expect(handleGetFileUrl("news/photo.jpg", { authenticated: false })).resolves.toBe(
-      "https://media.example.com/news/photo.jpg",
-    );
+    await expect(
+      handleGetFileUrl("news/photo.jpg", { authenticated: false }),
+    ).resolves.toBe("https://media.example.com/news/photo.jpg");
   });
 
   it("allows authenticated callers to resolve non-public keys", async () => {
-    await expect(handleGetFileUrl("private/secret.jpg", { authenticated: true })).resolves.toBe(
-      "https://media.example.com/private/secret.jpg",
-    );
+    await expect(
+      handleGetFileUrl("private/secret.jpg", { authenticated: true }),
+    ).resolves.toBe("https://media.example.com/private/secret.jpg");
   });
 });
 

@@ -1,4 +1,7 @@
-export { createSamsRepositories, type SamsRepositories } from "./create-sams-repositories";
+export {
+  createSamsRepositories,
+  type SamsRepositories,
+} from "./create-sams-repositories";
 export {
   AppTabelleRepository,
   createAppTabelleRepository,

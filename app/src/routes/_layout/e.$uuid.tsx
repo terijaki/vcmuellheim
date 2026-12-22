@@ -56,7 +56,10 @@ import {
   volunteerTShirtSizeSelectData,
 } from "@webapp/utils/volunteer";
 import type { VolunteerEvent } from "@/lib/db/types";
-import { volunteerSignupDataSchema, volunteerTShirtSizeSchema } from "@/lib/db/schemas";
+import {
+  volunteerSignupDataSchema,
+  volunteerTShirtSizeSchema,
+} from "@/lib/db/schemas";
 import { z } from "zod";
 
 // volunteerSignupDataSchema requires dateOfBirth as non-nullable string (server-side),
@@ -77,14 +80,22 @@ dayjs.locale("de");
 type EventDataType = Awaited<ReturnType<typeof getPublicVolunteerEventFn>>;
 
 export const Route = createFileRoute("/_layout/e/$uuid")({
-  validateSearch: (search): { token?: string; cancelSignupId?: string; cancelEmail?: string } => ({
+  validateSearch: (
+    search,
+  ): { token?: string; cancelSignupId?: string; cancelEmail?: string } => ({
     token: typeof search.token === "string" ? search.token : undefined,
-    cancelSignupId: typeof search.cancelSignupId === "string" ? search.cancelSignupId : undefined,
-    cancelEmail: typeof search.cancelEmail === "string" ? search.cancelEmail : undefined,
+    cancelSignupId:
+      typeof search.cancelSignupId === "string"
+        ? search.cancelSignupId
+        : undefined,
+    cancelEmail:
+      typeof search.cancelEmail === "string" ? search.cancelEmail : undefined,
   }),
   loader: async ({ params }) => {
     try {
-      const event = await getPublicVolunteerEventFn({ data: { id: params.uuid } });
+      const event = await getPublicVolunteerEventFn({
+        data: { id: params.uuid },
+      });
       return { event };
     } catch {
       return { event: null };
@@ -113,7 +124,8 @@ function VolunteerEventPage() {
 
   // Token verification on mount
   const verifyMutation = useMutation({
-    mutationFn: (tokenId: string) => verifyVolunteerTokenFn({ data: { tokenId } }),
+    mutationFn: (tokenId: string) =>
+      verifyVolunteerTokenFn({ data: { tokenId } }),
     onSuccess: () => {
       refetch();
       router.navigate({ to: "/e/$uuid", params: { uuid }, search: {} });
@@ -121,7 +133,8 @@ function VolunteerEventPage() {
   });
 
   const cancelMutation = useMutation({
-    mutationFn: (data: { id: string; email: string }) => volunteerCancelSignupFn({ data }),
+    mutationFn: (data: { id: string; email: string }) =>
+      volunteerCancelSignupFn({ data }),
     onSuccess: (result) => {
       if (result.success) {
         refetch();
@@ -142,7 +155,12 @@ function VolunteerEventPage() {
     return (
       <PageWithHeading title="404 Fehler">
         <Container size="lg">
-          <Alert color="blumine" title="Veranstaltung nicht gefunden" mt="xl" variant="white">
+          <Alert
+            color="blumine"
+            title="Veranstaltung nicht gefunden"
+            mt="xl"
+            variant="white"
+          >
             Diese Veranstaltung existiert nicht oder ist nicht mehr verfügbar.
           </Alert>
         </Container>
@@ -160,15 +178,19 @@ function VolunteerEventPage() {
           </Alert>
         )}
         {verifyMutation.isSuccess && verifyMutation.data?.success && (
-          <Alert color="green" icon={<CheckCircle size={18} />} title="Anmeldung bestätigt!">
-            Deine Anmeldung wurde erfolgreich bestätigt. Du erhältst in Kürze eine Bestätigungsmail
-            mit dem Termin.
+          <Alert
+            color="green"
+            icon={<CheckCircle size={18} />}
+            title="Anmeldung bestätigt!"
+          >
+            Deine Anmeldung wurde erfolgreich bestätigt. Du erhältst in Kürze
+            eine Bestätigungsmail mit dem Termin.
           </Alert>
         )}
         {verifyMutation.isSuccess && !verifyMutation.data?.success && (
           <Alert color="orange" title="Link ungültig oder abgelaufen">
-            Dieser Bestätigungslink ist ungültig oder bereits abgelaufen. Bitte melde dich erneut
-            an, um einen neuen Link zu erhalten.
+            Dieser Bestätigungslink ist ungültig oder bereits abgelaufen. Bitte
+            melde dich erneut an, um einen neuen Link zu erhalten.
           </Alert>
         )}
 
@@ -177,7 +199,8 @@ function VolunteerEventPage() {
             <Stack gap="sm">
               <Title order={4}>Anmeldung stornieren</Title>
               <Text size="sm" c="dimmed">
-                Deine Anmeldung wird erst storniert, wenn du die Aktion ausdrücklich bestätigst.
+                Deine Anmeldung wird erst storniert, wenn du die Aktion
+                ausdrücklich bestätigst.
               </Text>
               {!cancelMutation.data && (
                 <Button
@@ -228,8 +251,13 @@ function VolunteerEventPage() {
               {event.description && (
                 <Typography>
                   <Box mb="xl">
-                    <LineSpoiler lines={8} showLabel="Ganze Beschreibung anzeigen">
-                      <div dangerouslySetInnerHTML={{ __html: event.description }} />
+                    <LineSpoiler
+                      lines={8}
+                      showLabel="Ganze Beschreibung anzeigen"
+                    >
+                      <div
+                        dangerouslySetInnerHTML={{ __html: event.description }}
+                      />
                     </LineSpoiler>
                   </Box>
                 </Typography>
@@ -278,7 +306,11 @@ function VolunteerEventPage() {
               dayjs(a.startDate).isBefore(dayjs(b.startDate)) ? a : b,
             );
             const latestShift = event.shifts.reduce((a, b) =>
-              dayjs(a.endDate ?? a.startDate).isAfter(dayjs(b.endDate ?? b.startDate)) ? a : b,
+              dayjs(a.endDate ?? a.startDate).isAfter(
+                dayjs(b.endDate ?? b.startDate),
+              )
+                ? a
+                : b,
             );
             const calendarConfig: CalendarProps = {
               static: true,
@@ -292,20 +324,30 @@ function VolunteerEventPage() {
               defaultDate: dayjs(earliestShift.startDate).toDate(),
               getDayProps: (date: DateStringValue) => {
                 const isShiftDay = shiftDates.has(date);
-                return isShiftDay ? { selected: true, bg: "onyx", c: "white" } : {};
+                return isShiftDay
+                  ? { selected: true, bg: "onyx", c: "white" }
+                  : {};
               },
             };
             return (
               <Card>
                 <Center>
-                  <Calendar {...calendarConfig} numberOfColumns={1} hiddenFrom="sm" />
+                  <Calendar
+                    {...calendarConfig}
+                    numberOfColumns={1}
+                    hiddenFrom="sm"
+                  />
                   <Calendar
                     {...calendarConfig}
                     numberOfColumns={2}
                     visibleFrom="sm"
                     hiddenFrom="md"
                   />
-                  <Calendar {...calendarConfig} numberOfColumns={3} visibleFrom="md" />
+                  <Calendar
+                    {...calendarConfig}
+                    numberOfColumns={3}
+                    visibleFrom="md"
+                  />
                 </Center>
               </Card>
             );
@@ -320,7 +362,9 @@ function VolunteerEventPage() {
               shift={shift}
               event={event}
               signupCounts={event.signupCounts[shift.id] ?? {}}
-              confirmedHelpers={event.confirmedHelpers.filter((h) => h.shiftId === shift.id)}
+              confirmedHelpers={event.confirmedHelpers.filter(
+                (h) => h.shiftId === shift.id,
+              )}
               onSignedUp={refetch}
             />
           ))}
@@ -337,7 +381,13 @@ type ShiftCardProps = {
   onSignedUp: () => void;
 };
 
-function ShiftCard({ shift, event, signupCounts, confirmedHelpers, onSignedUp }: ShiftCardProps) {
+function ShiftCard({
+  shift,
+  event,
+  signupCounts,
+  confirmedHelpers,
+  onSignedUp,
+}: ShiftCardProps) {
   const isPast = !dayjs(shift.startDate).isAfter(dayjs());
   const [modalOpen, setModalOpen] = useState(false);
   const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
@@ -350,7 +400,10 @@ function ShiftCard({ shift, event, signupCounts, confirmedHelpers, onSignedUp }:
     }
   }, [submittedEmail]);
 
-  const dateRangeFormatted = formatShiftDateRange(shift.startDate, shift.endDate);
+  const dateRangeFormatted = formatShiftDateRange(
+    shift.startDate,
+    shift.endDate,
+  );
 
   return (
     <Card withBorder>
@@ -371,7 +424,9 @@ function ShiftCard({ shift, event, signupCounts, confirmedHelpers, onSignedUp }:
         <SimpleGrid cols={{ base: 1, xs: 2, md: 3, lg: 4 }} spacing="xs">
           {shift.roles.map((role) => {
             const count = signupCounts[role.id] ?? 0;
-            const roleHelpers = confirmedHelpers.filter((h) => h.roleId === role.id);
+            const roleHelpers = confirmedHelpers.filter(
+              (h) => h.roleId === role.id,
+            );
             return (
               <Card key={role.id} withBorder p="xs" bg="gray.0">
                 <Group justify="space-between">
@@ -380,10 +435,18 @@ function ShiftCard({ shift, event, signupCounts, confirmedHelpers, onSignedUp }:
                   </Text>
                   <Badge
                     size="md"
-                    color={count === 0 ? "red" : role.minCapacity > count ? "yellow" : "green"}
+                    color={
+                      count === 0
+                        ? "red"
+                        : role.minCapacity > count
+                          ? "yellow"
+                          : "green"
+                    }
                     variant="light"
                   >
-                    {role.maxCapacity !== undefined ? `${count} / ${role.maxCapacity}` : count}
+                    {role.maxCapacity !== undefined
+                      ? `${count} / ${role.maxCapacity}`
+                      : count}
                   </Badge>
                 </Group>{" "}
                 {role.description && (
@@ -451,10 +514,16 @@ function ShiftCard({ shift, event, signupCounts, confirmedHelpers, onSignedUp }:
                 <Text span fw={600} inherit>
                   {submittedEmail}
                 </Text>
-                ) und klicke den Bestätigungslink. Ohne diesen Schritt verfällt die Anmeldung.
+                ) und klicke den Bestätigungslink. Ohne diesen Schritt verfällt
+                die Anmeldung.
               </Text>
 
-              <Timeline active={2} bulletSize={24} lineWidth={2} color="gamboge">
+              <Timeline
+                active={2}
+                bulletSize={24}
+                lineWidth={2}
+                color="gamboge"
+              >
                 <Timeline.Item
                   bullet={<Check size={12} />}
                   title="Formular abgeschickt"
@@ -469,7 +538,8 @@ function ShiftCard({ shift, event, signupCounts, confirmedHelpers, onSignedUp }:
                   lineVariant="dashed"
                 >
                   <Text size="sm">
-                    Klicke den Link in der E-Mail. Schau ggf. auch im Spam- oder Werbeordner nach.
+                    Klicke den Link in der E-Mail. Schau ggf. auch im Spam- oder
+                    Werbeordner nach.
                   </Text>
                 </Timeline.Item>
                 <Timeline.Item
@@ -478,7 +548,8 @@ function ShiftCard({ shift, event, signupCounts, confirmedHelpers, onSignedUp }:
                   color="gamboge"
                 >
                   <Text size="sm">
-                    Erst danach bist du verbindlich eingetragen und erhältst die finale Bestätigung.
+                    Erst danach bist du verbindlich eingetragen und erhältst die
+                    finale Bestätigung.
                   </Text>
                 </Timeline.Item>
               </Timeline>
@@ -499,12 +570,27 @@ type SignupFormProps = {
   onCancel: () => void;
 };
 
-function SignupForm({ event, shiftLabel, shiftId, roles, onSuccess, onCancel }: SignupFormProps) {
+function SignupForm({
+  event,
+  shiftLabel,
+  shiftId,
+  roles,
+  onSuccess,
+  onCancel,
+}: SignupFormProps) {
   const shift = event.shifts.find((s: { id: string }) => s.id === shiftId);
   const shiftStartDate = shift?.startDate ?? dayjs().toISOString();
-  const dateRangeFormatted = formatShiftDateRange(shiftStartDate, shift?.endDate);
+  const dateRangeFormatted = formatShiftDateRange(
+    shiftStartDate,
+    shift?.endDate,
+  );
 
-  type RoleOption = { value: string; label: string; minAge: number | undefined; disabled: boolean };
+  type RoleOption = {
+    value: string;
+    label: string;
+    minAge: number | undefined;
+    disabled: boolean;
+  };
 
   const roleOptions: RoleOption[] = roles.map((r) => ({
     value: r.id,
@@ -518,7 +604,9 @@ function SignupForm({ event, shiftLabel, shiftId, roles, onSuccess, onCancel }: 
     ({ option }: { option: { value: string; label: string } }) => {
       const role = roles.find((r) => r.id === option.value);
       const isIneligible =
-        ageAtShift !== null && role?.minAge !== undefined && ageAtShift < role.minAge;
+        ageAtShift !== null &&
+        role?.minAge !== undefined &&
+        ageAtShift < role.minAge;
       return (
         <Group justify="space-between" w="100%" wrap="nowrap">
           <Text size="md" opacity={isIneligible ? 0.5 : undefined}>
@@ -534,8 +622,9 @@ function SignupForm({ event, shiftLabel, shiftId, roles, onSuccess, onCancel }: 
     };
 
   const mutation = useMutation({
-    mutationFn: (formData: Parameters<typeof createVolunteerSignupFn>[0]["data"]) =>
-      createVolunteerSignupFn({ data: formData }),
+    mutationFn: (
+      formData: Parameters<typeof createVolunteerSignupFn>[0]["data"],
+    ) => createVolunteerSignupFn({ data: formData }),
     onSuccess: (_result, variables) => onSuccess(variables.email),
   });
 
@@ -555,7 +644,8 @@ function SignupForm({ event, shiftLabel, shiftId, roles, onSuccess, onCancel }: 
       mobilePhone: undefined as string | undefined,
       emergencyContact: undefined as string | undefined,
       note: undefined as string | undefined,
-      tShirtSize: undefined as z.infer<typeof volunteerTShirtSizeSchema> | undefined,
+      tShirtSize: undefined as
+        z.infer<typeof volunteerTShirtSizeSchema> | undefined,
     },
     validators: {
       onChange: volunteerFormSchema,
@@ -569,11 +659,19 @@ function SignupForm({ event, shiftLabel, shiftId, roles, onSuccess, onCancel }: 
         email: value.email,
         dateOfBirth: dayjs(value.dateOfBirth).format("YYYY-MM-DD"),
         preferredRoleIds: value.preferredRoleIds,
-        ...(askForAssociation && value.association ? { association: value.association } : {}),
-        mobilePhone: sanitizeVolunteerPhoneNumber(value.mobilePhone || undefined),
-        emergencyContact: sanitizeVolunteerPhoneNumber(value.emergencyContact || undefined),
+        ...(askForAssociation && value.association
+          ? { association: value.association }
+          : {}),
+        mobilePhone: sanitizeVolunteerPhoneNumber(
+          value.mobilePhone || undefined,
+        ),
+        emergencyContact: sanitizeVolunteerPhoneNumber(
+          value.emergencyContact || undefined,
+        ),
         note: value.note || undefined,
-        ...(askForTShirtSize && value.tShirtSize ? { tShirtSize: value.tShirtSize } : {}),
+        ...(askForTShirtSize && value.tShirtSize
+          ? { tShirtSize: value.tShirtSize }
+          : {}),
         eventId: event.id,
         shiftId,
       });
@@ -592,9 +690,9 @@ function SignupForm({ event, shiftLabel, shiftId, roles, onSuccess, onCancel }: 
           {dateRangeFormatted}
         </Text>
         <Text size="sm">
-          Vielen Dank, dass du dich anmelden möchtest! Damit wir die Organisation erleichtern und im
-          Nachgang die Kommunikation mit dir sicherstellen können, fülle bitte folgende
-          Informationen aus.
+          Vielen Dank, dass du dich anmelden möchtest! Damit wir die
+          Organisation erleichtern und im Nachgang die Kommunikation mit dir
+          sicherstellen können, fülle bitte folgende Informationen aus.
         </Text>
         <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
           <form.Field name="firstName">
@@ -654,7 +752,9 @@ function SignupForm({ event, shiftLabel, shiftId, roles, onSuccess, onCancel }: 
                 autoComplete="tel"
                 value={field.state.value ?? ""}
                 onChange={(e) =>
-                  field.handleChange(sanitizeVolunteerPhoneNumber(e.target.value) ?? undefined)
+                  field.handleChange(
+                    sanitizeVolunteerPhoneNumber(e.target.value) ?? undefined,
+                  )
                 }
               />
             )}
@@ -665,11 +765,18 @@ function SignupForm({ event, shiftLabel, shiftId, roles, onSuccess, onCancel }: 
             listeners={{
               onChange: ({ value }) => {
                 if (!value) return;
-                const ageAtShift = dayjs(shiftStartDate).diff(dayjs(value), "year");
-                const currentIds = form.getFieldValue("preferredRoleIds") as string[];
+                const ageAtShift = dayjs(shiftStartDate).diff(
+                  dayjs(value),
+                  "year",
+                );
+                const currentIds = form.getFieldValue(
+                  "preferredRoleIds",
+                ) as string[];
                 const eligible = currentIds.filter((id) => {
                   const role = roles.find((r) => r.id === id);
-                  return role?.minAge === undefined || ageAtShift >= role.minAge;
+                  return (
+                    role?.minAge === undefined || ageAtShift >= role.minAge
+                  );
                 });
                 if (eligible.length !== currentIds.length) {
                   form.setFieldValue("preferredRoleIds", eligible);
@@ -707,7 +814,9 @@ function SignupForm({ event, shiftLabel, shiftId, roles, onSuccess, onCancel }: 
                 return {
                   ...opt,
                   disabled:
-                    ageAtShift !== null && role?.minAge !== undefined && ageAtShift < role.minAge,
+                    ageAtShift !== null &&
+                    role?.minAge !== undefined &&
+                    ageAtShift < role.minAge,
                 };
               });
 
@@ -718,7 +827,9 @@ function SignupForm({ event, shiftLabel, shiftId, roles, onSuccess, onCancel }: 
                     onChangeListenTo: ["dateOfBirth"],
                     onChange: ({ value }) => {
                       const selected = value as string[];
-                      return selected.length < 1 ? "Bitte wähle eine Aufgabe aus." : undefined;
+                      return selected.length < 1
+                        ? "Bitte wähle eine Aufgabe aus."
+                        : undefined;
                     },
                   }}
                 >
@@ -769,7 +880,9 @@ function SignupForm({ event, shiftLabel, shiftId, roles, onSuccess, onCancel }: 
                   onChangeListenTo: ["dateOfBirth"],
                   onChange: ({ value }) => {
                     const dob = form.getFieldValue("dateOfBirth");
-                    const age = dob ? dayjs(shiftStartDate).diff(dayjs(dob), "year") : null;
+                    const age = dob
+                      ? dayjs(shiftStartDate).diff(dayjs(dob), "year")
+                      : null;
                     if (age !== null && age < 18 && !value) {
                       return "Bitte gib einen Notfallkontakt an.";
                     }
@@ -786,7 +899,10 @@ function SignupForm({ event, shiftLabel, shiftId, roles, onSuccess, onCancel }: 
                     placeholder="z. B. 0151 12345678"
                     value={field.state.value ?? ""}
                     onChange={(e) =>
-                      field.handleChange(sanitizeVolunteerPhoneNumber(e.target.value) ?? undefined)
+                      field.handleChange(
+                        sanitizeVolunteerPhoneNumber(e.target.value) ??
+                          undefined,
+                      )
                     }
                     description="Telefonnummer eines Elternteils oder Erziehungsberechtigten"
                     error={field.state.meta.errors[0]?.toString()}
@@ -802,7 +918,9 @@ function SignupForm({ event, shiftLabel, shiftId, roles, onSuccess, onCancel }: 
             name="association"
             validators={{
               onChange: ({ value }) =>
-                value?.trim() ? undefined : "Bitte gib deine Vereinszugehörigkeit an.",
+                value?.trim()
+                  ? undefined
+                  : "Bitte gib deine Vereinszugehörigkeit an.",
             }}
           >
             {(field) => (
@@ -812,7 +930,9 @@ function SignupForm({ event, shiftLabel, shiftId, roles, onSuccess, onCancel }: 
                 required
                 withAsterisk={false}
                 value={field.state.value ?? ""}
-                onChange={(e) => field.handleChange(e.target.value || undefined)}
+                onChange={(e) =>
+                  field.handleChange(e.target.value || undefined)
+                }
                 error={field.state.meta.errors[0]?.toString()}
               />
             )}
@@ -823,7 +943,8 @@ function SignupForm({ event, shiftLabel, shiftId, roles, onSuccess, onCancel }: 
           <form.Field
             name="tShirtSize"
             validators={{
-              onChange: ({ value }) => (value ? undefined : "Bitte wähle eine T-Shirt-Größe."),
+              onChange: ({ value }) =>
+                value ? undefined : "Bitte wähle eine T-Shirt-Größe.",
             }}
           >
             {(field) => (
@@ -835,7 +956,9 @@ function SignupForm({ event, shiftLabel, shiftId, roles, onSuccess, onCancel }: 
                 data={[...volunteerTShirtSizeSelectData]}
                 value={field.state.value ?? null}
                 onChange={(val) =>
-                  field.handleChange(val ? volunteerTShirtSizeSchema.parse(val) : undefined)
+                  field.handleChange(
+                    val ? volunteerTShirtSizeSchema.parse(val) : undefined,
+                  )
                 }
                 error={field.state.meta.errors[0]?.toString()}
                 allowDeselect={false}
@@ -859,10 +982,20 @@ function SignupForm({ event, shiftLabel, shiftId, roles, onSuccess, onCancel }: 
           )}
         </form.Field>
 
-        <form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting, state.isDirty]}>
+        <form.Subscribe
+          selector={(state) => [
+            state.canSubmit,
+            state.isSubmitting,
+            state.isDirty,
+          ]}
+        >
           {([canSubmit, isSubmitting, isDirty]) => (
             <Group justify="flex-end" gap="sm" my="lg">
-              <Button variant="subtle" onClick={onCancel} disabled={mutation.isPending}>
+              <Button
+                variant="subtle"
+                onClick={onCancel}
+                disabled={mutation.isPending}
+              >
                 Abbrechen
               </Button>
               <Button

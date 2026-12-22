@@ -17,6 +17,8 @@ export function buildSamsMatchesHookOptions(
   return {
     ...input,
     initialData: cached ?? undefined,
-    initialDataUpdatedAt: cached?.timestamp ? dayjs(cached.timestamp).valueOf() : undefined,
+    initialDataUpdatedAt: cached?.timestamp
+      ? dayjs(cached.timestamp).valueOf()
+      : undefined,
   };
 }

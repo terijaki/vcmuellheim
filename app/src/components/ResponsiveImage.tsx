@@ -64,7 +64,12 @@ const buildUrlVariants = (baseUrl: string) => {
  * - S3 key: `<ResponsiveImage source="news/abc-123.jpg" alt="Article image" />`
  * - URL: `<ResponsiveImage source="https://media.example.com/news/abc-123.jpg" alt="Article image" />`
  */
-export const ResponsiveImage = ({ source, alt, lazy = true, ...props }: ResponsiveImageProps) => {
+export const ResponsiveImage = ({
+  source,
+  alt,
+  lazy = true,
+  ...props
+}: ResponsiveImageProps) => {
   // Determine if source is an S3 key or a URL
   const isS3Key = !source.startsWith("http");
 
@@ -79,23 +84,38 @@ export const ResponsiveImage = ({ source, alt, lazy = true, ...props }: Responsi
   }
 
   const jpegSrcSet = urlVariants
-    ? buildSrcSet({ sm: urlVariants.sm, md: urlVariants.md, lg: urlVariants.lg })
+    ? buildSrcSet({
+        sm: urlVariants.sm,
+        md: urlVariants.md,
+        lg: urlVariants.lg,
+      })
     : undefined;
   const webpSrcSet = urlVariants
-    ? buildSrcSet({ sm: urlVariants.smWebp, md: urlVariants.mdWebp, lg: urlVariants.lgWebp })
+    ? buildSrcSet({
+        sm: urlVariants.smWebp,
+        md: urlVariants.mdWebp,
+        lg: urlVariants.lgWebp,
+      })
     : undefined;
   const sizes = jpegSrcSet ? buildSizesAttribute("quarter") : undefined;
 
   return (
     <picture style={{ display: "block", width: "100%", height: "100%" }}>
-      {webpSrcSet && <source type="image/webp" srcSet={webpSrcSet} sizes={sizes} />}
+      {webpSrcSet && (
+        <source type="image/webp" srcSet={webpSrcSet} sizes={sizes} />
+      )}
       <Image
         src={finalUrl}
         srcSet={jpegSrcSet}
         sizes={sizes}
         alt={alt}
         loading={lazy ? "lazy" : "eager"}
-        style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center" }}
+        style={{
+          width: "100%",
+          height: "100%",
+          objectFit: "cover",
+          objectPosition: "center",
+        }}
         {...props}
       />
     </picture>

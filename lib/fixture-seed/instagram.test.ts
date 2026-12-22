@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { SeedContext } from "./common";
 
 const { writePostsMock, createBeholdFeedRepositoryMock } = vi.hoisted(() => {
@@ -31,7 +31,10 @@ describe("seedInstagramData", () => {
 
     await seedInstagramData(ctx);
 
-    expect(createBeholdFeedRepositoryMock).toHaveBeenCalledWith(docClient, "vcm-social-dev-test");
+    expect(createBeholdFeedRepositoryMock).toHaveBeenCalledWith(
+      docClient,
+      "vcm-social-dev-test",
+    );
     expect(writePostsMock).toHaveBeenCalledTimes(1);
 
     const [posts, ttlSeconds] = writePostsMock.mock.calls[0] as [

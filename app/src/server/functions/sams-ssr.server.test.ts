@@ -1,14 +1,27 @@
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/sams/repositories", () => ({
-  samsScheduleProjectionRepository: { listMatchesForSportsclubs: vi.fn(), get: vi.fn() },
+  samsScheduleProjectionRepository: {
+    listMatchesForSportsclubs: vi.fn(),
+    get: vi.fn(),
+  },
   samsRankingProjectionRepository: { get: vi.fn() },
   appTabelleRepository: { listByDataset: vi.fn(), replaceDataset: vi.fn() },
-  appTermineRepository: { listByDataset: vi.fn(), query: vi.fn(), replaceDataset: vi.fn() },
+  appTermineRepository: {
+    listByDataset: vi.fn(),
+    query: vi.fn(),
+    replaceDataset: vi.fn(),
+  },
 }));
-vi.mock("@webapp/server/queries", () => ({ getAllSamsClubs: vi.fn(), getAllSamsTeams: vi.fn() }));
+vi.mock("@webapp/server/queries", () => ({
+  getAllSamsClubs: vi.fn(),
+  getAllSamsTeams: vi.fn(),
+}));
 
-import { appTabelleRepository, appTermineRepository } from "@/lib/sams/repositories";
+import {
+  appTabelleRepository,
+  appTermineRepository,
+} from "@/lib/sams/repositories";
 import { handleLoadSamsMatchesForSsr } from "./sams.server";
 
 const mockAppTabelleList = vi.mocked(appTabelleRepository.listByDataset);

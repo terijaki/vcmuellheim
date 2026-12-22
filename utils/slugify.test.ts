@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import { slugify } from "./slugify";
 
 describe("slugify", () => {
@@ -24,8 +24,12 @@ describe("slugify", () => {
     it("should handle typical volleyball club names", () => {
       expect(slugify("VC Müllheim")).toBe("vc-muellheim");
       expect(slugify("U18 Team A")).toBe("u18-team-a");
-      expect(slugify("Äpfel 2025 United  Straßbourg")).toBe("aepfel-2025-united-strassbourg");
-      expect(slugify("TuS Überwasser Münster")).toBe("tus-ueberwasser-muenster");
+      expect(slugify("Äpfel 2025 United  Straßbourg")).toBe(
+        "aepfel-2025-united-strassbourg",
+      );
+      expect(slugify("TuS Überwasser Münster")).toBe(
+        "tus-ueberwasser-muenster",
+      );
       expect(slugify("SV Grün-Weiß Öhringen")).toBe("sv-gruen-weiss-oehringen");
     });
   });

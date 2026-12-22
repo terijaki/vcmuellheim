@@ -1,5 +1,8 @@
 import dayjs from "dayjs";
-import { VOLUNTEER_ADULT_T_SHIRT_SIZES, VOLUNTEER_KIDS_T_SHIRT_SIZES } from "@/lib/db/schemas";
+import {
+  VOLUNTEER_ADULT_T_SHIRT_SIZES,
+  VOLUNTEER_KIDS_T_SHIRT_SIZES,
+} from "@/lib/db/schemas";
 import type { VolunteerEvent } from "@/lib/db/types";
 
 export type VolunteerEventGroup = "active" | "past" | "archived";
@@ -8,11 +11,17 @@ export type VolunteerEventGroup = "active" | "past" | "archived";
 export const volunteerTShirtSizeSelectData = [
   {
     group: "Kinder",
-    items: VOLUNTEER_KIDS_T_SHIRT_SIZES.map((size) => ({ value: size, label: size })),
+    items: VOLUNTEER_KIDS_T_SHIRT_SIZES.map((size) => ({
+      value: size,
+      label: size,
+    })),
   },
   {
     group: "Erwachsene (Unisex)",
-    items: VOLUNTEER_ADULT_T_SHIRT_SIZES.map((size) => ({ value: size, label: size })),
+    items: VOLUNTEER_ADULT_T_SHIRT_SIZES.map((size) => ({
+      value: size,
+      label: size,
+    })),
   },
 ] as const;
 
@@ -22,7 +31,10 @@ export const volunteerTShirtSizeSelectData = [
  * - Multi-day: "Samstag, 19. April 2025 um 10:00 Uhr – Sonntag, 20. April 2025 um 14:00 Uhr"
  * - No end date: "Samstag, 19. April 2025 um 10:00 Uhr"
  */
-export function formatShiftDateRange(startDate: string, endDate?: string | null): string {
+export function formatShiftDateRange(
+  startDate: string,
+  endDate?: string | null,
+): string {
   const start = dayjs(startDate);
   const startFormatted = start.format("dddd, D. MMMM YYYY [um] HH:mm [Uhr]");
   if (!endDate) return startFormatted;
@@ -31,7 +43,9 @@ export function formatShiftDateRange(startDate: string, endDate?: string | null)
     : `${startFormatted} – ${dayjs(endDate).format("dddd, D. MMMM [um] HH:mm [Uhr]")}`;
 }
 
-export function sanitizeVolunteerPhoneNumber(value: string | undefined): string | undefined {
+export function sanitizeVolunteerPhoneNumber(
+  value: string | undefined,
+): string | undefined {
   const sanitizedValue = value?.trim().replace(/\s+/g, "");
   if (!sanitizedValue) return undefined;
   return sanitizedValue;
@@ -42,7 +56,9 @@ export function getVolunteerSignupRoleLabel(
   roles: Array<{ id: string; label: string }>,
 ): string {
   if (!signup.assignedRoleId) return "Keine";
-  return roles.find((role) => role.id === signup.assignedRoleId)?.label ?? "Gelöscht";
+  return (
+    roles.find((role) => role.id === signup.assignedRoleId)?.label ?? "Gelöscht"
+  );
 }
 
 export function getVolunteerEventGroup(

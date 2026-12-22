@@ -1,6 +1,10 @@
-import { DynamoDBDocumentClient, GetCommand, PutCommand } from "@aws-sdk/lib-dynamodb";
+import {
+  DynamoDBDocumentClient,
+  GetCommand,
+  PutCommand,
+} from "@aws-sdk/lib-dynamodb";
 import { mockClient } from "aws-sdk-client-mock";
-import { beforeEach, describe, expect, it } from "vite-plus/test";
+import { beforeEach, describe, expect, it } from "vitest";
 import { TeamRepository } from "./team-repository";
 
 const ddbMock = mockClient(DynamoDBDocumentClient);
@@ -42,7 +46,8 @@ describe("TeamRepository.update", () => {
 
     expect(updated).not.toHaveProperty("description");
     expect(updated?.league).toBeUndefined();
-    const put = ddbMock.commandCalls(PutCommand)[0]?.args[0].input.Item as Record<string, unknown>;
+    const put = ddbMock.commandCalls(PutCommand)[0]?.args[0].input
+      .Item as Record<string, unknown>;
     expect(put).not.toHaveProperty("league");
   });
 
@@ -56,7 +61,8 @@ describe("TeamRepository.update", () => {
     expect(updated?.experienceLevels).toBeUndefined();
     expect(updated).not.toHaveProperty("experienceLevels");
 
-    const put = ddbMock.commandCalls(PutCommand)[0]?.args[0].input.Item as Record<string, unknown>;
+    const put = ddbMock.commandCalls(PutCommand)[0]?.args[0].input
+      .Item as Record<string, unknown>;
     expect(put).toBeDefined();
     expect(put).not.toHaveProperty("experienceLevels");
     expect(put.league).toBe("Oberliga");

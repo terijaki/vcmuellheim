@@ -3,10 +3,15 @@ import { pathToFileURL } from "node:url";
 
 const RUNTIME_API_VERSION = "2018-06-01";
 
-export function parseHandlerName(handlerName: string): { fileName: string; exportName: string } {
+export function parseHandlerName(handlerName: string): {
+  fileName: string;
+  exportName: string;
+} {
   const separator = handlerName.lastIndexOf(".");
   if (separator <= 0 || separator === handlerName.length - 1) {
-    throw new Error(`Invalid Lambda handler "${handlerName}". Expected "file.export".`);
+    throw new Error(
+      `Invalid Lambda handler "${handlerName}". Expected "file.export".`,
+    );
   }
   return {
     fileName: handlerName.slice(0, separator),
@@ -14,15 +19,21 @@ export function parseHandlerName(handlerName: string): { fileName: string; expor
   };
 }
 
-export function runtimeBaseUrl(runtimeApi = process.env.AWS_LAMBDA_RUNTIME_API): string {
+export function runtimeBaseUrl(
+  runtimeApi = process.env.AWS_LAMBDA_RUNTIME_API,
+): string {
   if (!runtimeApi) {
     throw new Error("AWS_LAMBDA_RUNTIME_API is not set");
   }
   return `http://${runtimeApi}/${RUNTIME_API_VERSION}`;
 }
 
-export function createLambdaContext(headers: Headers, now = Date.now()): Context {
-  const deadlineMs = Number(headers.get("Lambda-Runtime-Deadline-Ms") ?? "0") || now;
+export function createLambdaContext(
+  headers: Headers,
+  now = Date.now(),
+): Context {
+  const deadlineMs =
+    Number(headers.get("Lambda-Runtime-Deadline-Ms") ?? "0") || now;
   const requestId = headers.get("Lambda-Runtime-Aws-Request-Id") ?? "";
   const functionArn = headers.get("Lambda-Runtime-Invoked-Function-Arn") ?? "";
 
@@ -51,7 +62,9 @@ export async function loadHandler(
   const mod: Record<string, unknown> = await import(moduleUrl);
   const handler = mod[exportName];
   if (!isLambdaHandler(handler)) {
-    throw new Error(`${fileName}.js does not export a function named "${exportName}"`);
+    throw new Error(
+      `${fileName}.js does not export a function named "${exportName}"`,
+    );
   }
   return handler;
 }
@@ -74,7 +87,10 @@ function lambdaErrorBody(error: unknown): string {
   });
 }
 
-export async function postInitError(baseUrl: string, error: unknown): Promise<void> {
+export async function postInitError(
+  baseUrl: string,
+  error: unknown,
+): Promise<void> {
   await fetch(`${baseUrl}/runtime/init/error`, {
     method: "POST",
     headers: {
@@ -142,7 +158,10 @@ export async function startLambdaRuntime(): Promise<void> {
   }
 }
 
-if (process.argv[1]?.endsWith("runtime.ts") || process.argv[1]?.endsWith("runtime.js")) {
+if (
+  process.argv[1]?.endsWith("runtime.ts") ||
+  process.argv[1]?.endsWith("runtime.js")
+) {
   startLambdaRuntime().catch((error: unknown) => {
     console.error(error);
     process.exit(1);

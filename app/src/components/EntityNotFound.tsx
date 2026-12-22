@@ -1,4 +1,12 @@
-import { Card, CardSection, Container, Progress, Stack, Text, Title } from "@mantine/core";
+import {
+  Card,
+  CardSection,
+  Container,
+  Progress,
+  Stack,
+  Text,
+  Title,
+} from "@mantine/core";
 import { useRouter } from "@tanstack/react-router";
 import { TextSearch } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -36,7 +44,9 @@ export default function EntityNotFound({
     return () => clearInterval(interval);
   }, [router]);
 
-  const secondsLeft = Number(((DURATION * (100 - progress)) / 100000).toFixed(0));
+  const secondsLeft = Number(
+    ((DURATION * (100 - progress)) / 100000).toFixed(0),
+  );
 
   return (
     <PageWithHeading title={entityName}>
@@ -65,8 +75,8 @@ export default function EntityNotFound({
 
           <Container>
             <Text c="dimmed" size="sm" px="md">
-              Du wirst {secondsLeft > 0 ? `in ${secondsLeft} Sekunden` : ""} zur Startseite
-              weitergeleitet...
+              Du wirst {secondsLeft > 0 ? `in ${secondsLeft} Sekunden` : ""} zur
+              Startseite weitergeleitet...
             </Text>
           </Container>
         </Stack>

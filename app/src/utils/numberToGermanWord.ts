@@ -55,7 +55,10 @@ function twoDigitsToWord(value: number): string {
   return `${WORDS_0_19[ones]}und${tensWord}`;
 }
 
-function formatGermanInteger0To99(value: number, options: NumberToGermanWordOptions): string {
+function formatGermanInteger0To99(
+  value: number,
+  options: NumberToGermanWordOptions,
+): string {
   if (value === 0) {
     return "";
   }
@@ -69,7 +72,12 @@ export function numberToGermanWord(
   number: number,
   options: NumberToGermanWordOptions = {},
 ): string {
-  if (!Number.isFinite(number) || !Number.isInteger(number) || number < 0 || number > 99) {
+  if (
+    !Number.isFinite(number) ||
+    !Number.isInteger(number) ||
+    number < 0 ||
+    number > 99
+  ) {
     return String(number);
   }
 

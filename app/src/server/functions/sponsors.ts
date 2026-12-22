@@ -14,7 +14,9 @@ import {
   handleUpdateSponsor,
 } from "./sponsors.server";
 
-export const listSponsorsFn = createServerFn().handler(async () => handleListSponsors());
+export const listSponsorsFn = createServerFn().handler(async () =>
+  handleListSponsors(),
+);
 
 export const listPublicSponsorsFn = createServerFn().handler(async () =>
   handleListPublicSponsors(),
@@ -30,15 +32,20 @@ export const updateSponsorFn = createServerFn()
   .validator(
     z.object({
       id: z.uuid(),
-      data: sponsorSchema.omit({ id: true, createdAt: true, updatedAt: true }).partial().extend({
-        description: z.string().nullable().optional(),
-        websiteUrl: z.url().nullable().optional(),
-        logoS3Key: z.string().nullable().optional(),
-        ttl: z.number().int().positive().nullable().optional(),
-      }),
+      data: sponsorSchema
+        .omit({ id: true, createdAt: true, updatedAt: true })
+        .partial()
+        .extend({
+          description: z.string().nullable().optional(),
+          websiteUrl: z.url().nullable().optional(),
+          logoS3Key: z.string().nullable().optional(),
+          ttl: z.number().int().positive().nullable().optional(),
+        }),
     }),
   )
-  .handler(async ({ data: { id, data: updates } }) => handleUpdateSponsor(id, updates));
+  .handler(async ({ data: { id, data: updates } }) =>
+    handleUpdateSponsor(id, updates),
+  );
 
 export const deleteSponsorFn = createServerFn()
   .middleware([requireAuthMiddleware])

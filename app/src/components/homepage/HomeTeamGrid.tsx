@@ -1,5 +1,9 @@
 import { Box, Group, Stack, Text, Title, UnstyledButton } from "@mantine/core";
-import { bandFilterOptions, groupTeamsByBand, type TeamBandFilter } from "@utils/team-bands";
+import {
+  bandFilterOptions,
+  groupTeamsByBand,
+  type TeamBandFilter,
+} from "@utils/team-bands";
 import { useMembers } from "@webapp/hooks/dataQueries";
 import { useRef, useState } from "react";
 import type { Team } from "@/lib/db/types";
@@ -30,7 +34,12 @@ export default function HomeTeamGrid({
 
   return (
     <Stack gap="lg">
-      <Group gap="xs" justify="center" role="group" aria-label="Mannschaften filtern">
+      <Group
+        gap="xs"
+        justify="center"
+        role="group"
+        aria-label="Mannschaften filtern"
+      >
         {filterOptions.map((option) => {
           const pressed = bandFilter === option.value;
           return (
@@ -45,7 +54,9 @@ export default function HomeTeamGrid({
                 border: pressed
                   ? "1px solid var(--mantine-color-blumine-6)"
                   : "1px solid var(--mantine-color-gray-3)",
-                background: pressed ? "var(--mantine-color-blumine-6)" : "white",
+                background: pressed
+                  ? "var(--mantine-color-blumine-6)"
+                  : "white",
                 color: pressed ? "white" : "var(--mantine-color-blumine-7)",
                 fontWeight: 600,
                 fontSize: "var(--mantine-font-size-sm)",
@@ -72,7 +83,9 @@ export default function HomeTeamGrid({
                 align="flex-end"
                 pb="xs"
                 mb="sm"
-                style={{ borderBottom: "1px solid var(--mantine-color-gray-3)" }}
+                style={{
+                  borderBottom: "1px solid var(--mantine-color-gray-3)",
+                }}
               >
                 <Stack gap={2}>
                   <Title order={3} c="blumine" m={0}>
@@ -83,7 +96,8 @@ export default function HomeTeamGrid({
                   </Text>
                 </Stack>
                 <Text size="sm" c="dimmed" fw={600}>
-                  {band.teams.length} {band.teams.length === 1 ? "Mannschaft" : "Mannschaften"}
+                  {band.teams.length}{" "}
+                  {band.teams.length === 1 ? "Mannschaft" : "Mannschaften"}
                 </Text>
               </Group>
 

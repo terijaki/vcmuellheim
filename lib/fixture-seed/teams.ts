@@ -8,7 +8,9 @@ export async function seedTeamsData(ctx: SeedContext): Promise<void> {
   console.log("\n🏐 Seeding teams...");
 
   const locationId = (index: number) =>
-    (ctx.locationCache[index]?.id ?? ctx.locationCache[0]?.id ?? crypto.randomUUID()) as string;
+    (ctx.locationCache[index]?.id ??
+      ctx.locationCache[0]?.id ??
+      crypto.randomUUID()) as string;
 
   const teams = [
     {
@@ -19,7 +21,9 @@ export async function seedTeamsData(ctx: SeedContext): Promise<void> {
       league: "Landesliga",
       isYouth: false,
       experienceLevels: ["league"] as const,
-      trainerIds: [ctx.membersCache[0]?.id, ctx.membersCache[1]?.id].filter(Boolean),
+      trainerIds: [ctx.membersCache[0]?.id, ctx.membersCache[1]?.id].filter(
+        Boolean,
+      ),
       pointOfContactIds: [ctx.membersCache[3]?.id].filter(Boolean),
       pictureS3Keys: [],
       trainingSchedules: [
@@ -121,7 +125,8 @@ export async function seedTeamsData(ctx: SeedContext): Promise<void> {
     },
     {
       name: "Freizeit 1",
-      description: "Freizeitmannschaft für Spielerinnen und Spieler mit Liga-Erfahrung",
+      description:
+        "Freizeitmannschaft für Spielerinnen und Spieler mit Liga-Erfahrung",
       gender: "mixed" as const,
       ageGroup: "ab 16",
       isYouth: false,
@@ -164,7 +169,9 @@ export async function seedTeamsData(ctx: SeedContext): Promise<void> {
     slug: slugify(t.name, true),
   }));
 
-  const validatedTeams = teamsWithBaseMeta.map((team) => teamSchema.parse(team));
+  const validatedTeams = teamsWithBaseMeta.map((team) =>
+    teamSchema.parse(team),
+  );
 
   const teamPictureCounts = [1, 1, 0, 0, 0, 0, 0, 0];
 
@@ -172,7 +179,11 @@ export async function seedTeamsData(ctx: SeedContext): Promise<void> {
   for (let i = 0; i < validatedTeams.length; i++) {
     validatedTeams[i].pictureS3Keys = [];
     const teamAsset = TEAM_PHOTO_ASSETS[i % TEAM_PHOTO_ASSETS.length];
-    for (let pictureIndex = 0; pictureIndex < (teamPictureCounts[i] ?? 0); pictureIndex++) {
+    for (
+      let pictureIndex = 0;
+      pictureIndex < (teamPictureCounts[i] ?? 0);
+      pictureIndex++
+    ) {
       try {
         const finalKey = `teams/${validatedTeams[i].id}-${pictureIndex}.jpg`;
         if (!teamAsset) {
@@ -181,7 +192,10 @@ export async function seedTeamsData(ctx: SeedContext): Promise<void> {
         await uploadSeedAssetToS3(ctx, teamAsset, finalKey);
         validatedTeams[i].pictureS3Keys?.push(finalKey);
       } catch (error) {
-        console.warn(`  ⚠️  Failed to upload picture for team ${validatedTeams[i].name}:`, error);
+        console.warn(
+          `  ⚠️  Failed to upload picture for team ${validatedTeams[i].name}:`,
+          error,
+        );
       }
     }
   }

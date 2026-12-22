@@ -13,7 +13,10 @@ function formatLastmod(iso?: string): string | undefined {
   return date.toISOString().slice(0, 10);
 }
 
-export function buildSitemapXml(entries: SitemapUrlEntry[], baseUrl?: string): string {
+export function buildSitemapXml(
+  entries: SitemapUrlEntry[],
+  baseUrl?: string,
+): string {
   const urls = entries.map((entry) => {
     const loc = canonicalUrl(entry.path, baseUrl);
     const lastmod = formatLastmod(entry.lastmod);

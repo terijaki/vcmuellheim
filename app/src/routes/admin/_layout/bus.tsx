@@ -24,7 +24,12 @@ import "dayjs/locale/de";
 import type { BusInput } from "@lib/db/schemas";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useNotification } from "@webapp/hooks/useNotification";
-import { createBusFn, deleteBusFn, listBusFn, updateBusFn } from "@webapp/server/functions/bus";
+import {
+  createBusFn,
+  deleteBusFn,
+  listBusFn,
+  updateBusFn,
+} from "@webapp/server/functions/bus";
 import { Plus, SquarePen, Trash2 } from "lucide-react";
 
 dayjs.locale("de");
@@ -105,7 +110,8 @@ function BusSchedulesPage() {
   }, [schedules, editingId]);
 
   const createMutation = useMutation({
-    mutationFn: (data: Parameters<typeof createBusFn>[0]["data"]) => createBusFn({ data }),
+    mutationFn: (data: Parameters<typeof createBusFn>[0]["data"]) =>
+      createBusFn({ data }),
     onSuccess: () => {
       refetch();
       close();
@@ -118,7 +124,8 @@ function BusSchedulesPage() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: (data: Parameters<typeof updateBusFn>[0]["data"]) => updateBusFn({ data }),
+    mutationFn: (data: Parameters<typeof updateBusFn>[0]["data"]) =>
+      updateBusFn({ data }),
     onSuccess: () => {
       refetch();
       close();
@@ -131,7 +138,8 @@ function BusSchedulesPage() {
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (data: Parameters<typeof deleteBusFn>[0]["data"]) => deleteBusFn({ data }),
+    mutationFn: (data: Parameters<typeof deleteBusFn>[0]["data"]) =>
+      deleteBusFn({ data }),
     onSuccess: () => {
       refetch();
       close();
@@ -150,7 +158,10 @@ function BusSchedulesPage() {
   const handleEdit = (schedule: BusInput) => {
     form.setFieldValue("id", schedule.id);
     form.setFieldValue("driver", schedule.driver);
-    form.setFieldValue("dateRange", [new Date(schedule.from), new Date(schedule.to)]);
+    form.setFieldValue("dateRange", [
+      new Date(schedule.from),
+      new Date(schedule.to),
+    ]);
     form.setFieldValue("comment", schedule.comment || "");
     open();
   };
@@ -257,11 +268,19 @@ function BusSchedulesPage() {
                 {filteredSchedules.map((schedule) => (
                   <Table.Tr key={schedule.id}>
                     <Table.Td>{schedule.driver}</Table.Td>
-                    <Table.Td>{dayjs(schedule.from).format("DD.MM.YYYY")}</Table.Td>
-                    <Table.Td>{dayjs(schedule.to).format("DD.MM.YYYY")}</Table.Td>
+                    <Table.Td>
+                      {dayjs(schedule.from).format("DD.MM.YYYY")}
+                    </Table.Td>
+                    <Table.Td>
+                      {dayjs(schedule.to).format("DD.MM.YYYY")}
+                    </Table.Td>
                     <Table.Td>{schedule.comment || "-"}</Table.Td>
                     <Table.Td>
-                      <Button visibleFrom="sm" size="xs" onClick={() => handleEdit(schedule)}>
+                      <Button
+                        visibleFrom="sm"
+                        size="xs"
+                        onClick={() => handleEdit(schedule)}
+                      >
                         Bearbeiten
                       </Button>
                       <ActionIcon
@@ -378,8 +397,10 @@ function BusSchedulesPage() {
                         if (bookedDates.has(dateStr)) {
                           return {
                             style: {
-                              backgroundColor: "var(--mantine-color-turquoise-6)",
-                              border: "1px solid var(--mantine-color-turquoise-8)",
+                              backgroundColor:
+                                "var(--mantine-color-turquoise-6)",
+                              border:
+                                "1px solid var(--mantine-color-turquoise-8)",
                               color: "var(--mantine-color-white)",
                             },
                           };
@@ -421,14 +442,23 @@ function BusSchedulesPage() {
                                     .subtract(1, "day")
                                     .add(1, "week")
                                     .format("YYYY-MM-DD"),
-                                  dayjs().endOf("week").add(1, "week").format("YYYY-MM-DD"),
+                                  dayjs()
+                                    .endOf("week")
+                                    .add(1, "week")
+                                    .format("YYYY-MM-DD"),
                                 ],
                                 label: "Nächstes Wochenende",
                               },
                               {
                                 value: [
-                                  dayjs().endOf("month").add(1, "day").format("YYYY-MM-DD"),
-                                  dayjs().endOf("month").add(1, "day").format("YYYY-MM-DD"),
+                                  dayjs()
+                                    .endOf("month")
+                                    .add(1, "day")
+                                    .format("YYYY-MM-DD"),
+                                  dayjs()
+                                    .endOf("month")
+                                    .add(1, "day")
+                                    .format("YYYY-MM-DD"),
                                 ],
                                 label: "Nächster Monat",
                               },
@@ -479,9 +509,13 @@ function BusSchedulesPage() {
                     <Button
                       variant="filled"
                       type="submit"
-                      loading={createMutation.isPending || updateMutation.isPending}
+                      loading={
+                        createMutation.isPending || updateMutation.isPending
+                      }
                       disabled={
-                        !formData.driver || !formData.dateRange[0] || !formData.dateRange[1]
+                        !formData.driver ||
+                        !formData.dateRange[0] ||
+                        !formData.dateRange[1]
                       }
                     >
                       {editingId ? "Aktualisieren" : "Erstellen"}

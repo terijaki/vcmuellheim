@@ -7,7 +7,9 @@ export type LiveTickerMatchSortKey = {
 };
 
 /** Build a stable sort key: calendar date, wall-clock time, then match id. */
-export function liveTickerMatchStartSortKey(match: LiveTickerMatchSortKey): string {
+export function liveTickerMatchStartSortKey(
+  match: LiveTickerMatchSortKey,
+): string {
   return `${match.matchDate ?? ""}${match.matchTime ?? ""}`;
 }
 
@@ -25,7 +27,9 @@ export function compareLiveTickerMatches(
     return aOngoing ? -1 : 1;
   }
 
-  const byStart = liveTickerMatchStartSortKey(a).localeCompare(liveTickerMatchStartSortKey(b));
+  const byStart = liveTickerMatchStartSortKey(a).localeCompare(
+    liveTickerMatchStartSortKey(b),
+  );
   if (byStart !== 0) {
     return byStart;
   }

@@ -9,7 +9,10 @@ import { buildRouteHead } from "@webapp/utils/seo";
 
 export const Route = createFileRoute("/_layout/teams/")({
   loader: async () => {
-    const [data, members] = await Promise.all([listTeamsFn(), getHomeMembersFn()]);
+    const [data, members] = await Promise.all([
+      listTeamsFn(),
+      getHomeMembersFn(),
+    ]);
     return {
       teams: data.items,
       members,
@@ -38,7 +41,11 @@ function RouteComponent() {
             {teams.length > 1 ? "Mannschaften" : "Mannschaft"}:
           </Text>
         </Center>
-        <HomeTeamGrid teams={teams} initialMembers={members} pictureSeed={pictureSeed} />
+        <HomeTeamGrid
+          teams={teams}
+          initialMembers={members}
+          pictureSeed={pictureSeed}
+        />
       </Stack>
     </PageWithHeading>
   );

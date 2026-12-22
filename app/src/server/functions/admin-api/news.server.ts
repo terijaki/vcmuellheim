@@ -10,7 +10,10 @@ import {
   zodValidationDetails,
   zodValidationMessage,
 } from "../../admin-api-errors";
-import { toAdminNewsArticleResponse, validateNewsGalleryS3Keys } from "../../admin-news-images";
+import {
+  toAdminNewsArticleResponse,
+  validateNewsGalleryS3Keys,
+} from "../../admin-news-images";
 import { authenticateApiKey } from "../../api-keys.server";
 import { resolveNewsPublicOrigin } from "../../news-public-url";
 import { JSON_HEADERS, resourceId } from "./http.server";
@@ -35,7 +38,9 @@ const createNewsBodySchema = newsContentFieldsSchema;
 
 const updateNewsBodySchema = newsContentFieldsSchema
   .partial()
-  .refine((value) => Object.keys(value).length > 0, { message: "At least one field is required" });
+  .refine((value) => Object.keys(value).length > 0, {
+    message: "At least one field is required",
+  });
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: JSON_HEADERS });
@@ -53,7 +58,10 @@ async function jsonNews(
 
 async function jsonNewsList(
   request: Request,
-  result: { items: Parameters<typeof toAdminNewsArticleResponse>[1][]; nextCursor?: string },
+  result: {
+    items: Parameters<typeof toAdminNewsArticleResponse>[1][];
+    nextCursor?: string;
+  },
 ) {
   const origin = resolveNewsPublicOrigin(request);
   const items = await Promise.all(
@@ -80,7 +88,9 @@ function errorResponse(
 function invalidBodyResponse(error: z.ZodError): Response {
   const details = zodValidationDetails(error);
   return new Response(
-    JSON.stringify(buildApiErrorBody("invalid", zodValidationMessage(error), { details })),
+    JSON.stringify(
+      buildApiErrorBody("invalid", zodValidationMessage(error), { details }),
+    ),
     { status: 400, headers: JSON_HEADERS },
   );
 }
@@ -113,7 +123,10 @@ function readListQuery(url: URL):
       return { ok: false, message: "Query parameter limit must be an integer" };
     limit = Number(limitRaw);
     if (limit < 1 || limit > 100) {
-      return { ok: false, message: "Query parameter limit must be between 1 and 100" };
+      return {
+        ok: false,
+        message: "Query parameter limit must be between 1 and 100",
+      };
     }
   }
 
@@ -143,9 +156,15 @@ async function requireNewsKey(
   request: Request,
   options?: { requireAdmin?: boolean },
 ): Promise<Response | null> {
-  const access = await authenticateApiKey(request.headers.get("authorization"), "news", options);
+  const access = await authenticateApiKey(
+    request.headers.get("authorization"),
+    "news",
+    options,
+  );
   if (!access.ok) {
-    return errorResponse(access.status, access.code, access.message, { reason: access.reason });
+    return errorResponse(access.status, access.code, access.message, {
+      reason: access.reason,
+    });
   }
   return null;
 }
@@ -181,7 +200,10 @@ export async function listNewsApi(request: Request): Promise<Response> {
   }
 }
 
-export async function getNewsApi(request: Request, idParam: string): Promise<Response> {
+export async function getNewsApi(
+  request: Request,
+  idParam: string,
+): Promise<Response> {
   const id = resourceId(idParam);
   if (!id) return errorResponse(404, "not_found", "News article not found");
 
@@ -190,7 +212,8 @@ export async function getNewsApi(request: Request, idParam: string): Promise<Res
 
   try {
     const article = await handleGetNewsById(id);
-    if (!article) return errorResponse(404, "not_found", "News article not found");
+    if (!article)
+      return errorResponse(404, "not_found", "News article not found");
     return jsonNews(request, article);
   } catch (error) {
     console.error(error);
@@ -209,7 +232,12 @@ export async function createNewsApi(request: Request): Promise<Response> {
     return errorResponse(400, "invalid", "Invalid JSON body");
   }
 
-  if (raw !== null && typeof raw === "object" && "status" in raw && raw.status !== undefined) {
+  if (
+    raw !== null &&
+    typeof raw === "object" &&
+    "status" in raw &&
+    raw.status !== undefined
+  ) {
     return createStatusRejectedResponse();
   }
 
@@ -235,7 +263,10 @@ export async function createNewsApi(request: Request): Promise<Response> {
   }
 }
 
-export async function updateNewsApi(request: Request, idParam: string): Promise<Response> {
+export async function updateNewsApi(
+  request: Request,
+  idParam: string,
+): Promise<Response> {
   const id = resourceId(idParam);
   if (!id) return errorResponse(404, "not_found", "News article not found");
 
@@ -257,7 +288,8 @@ export async function updateNewsApi(request: Request, idParam: string): Promise<
 
   try {
     const article = await handleUpdateNewsContent(id, parsed.data);
-    if (!article) return errorResponse(404, "not_found", "News article not found");
+    if (!article)
+      return errorResponse(404, "not_found", "News article not found");
     return jsonNews(request, article);
   } catch (error) {
     console.error(error);
@@ -265,7 +297,10 @@ export async function updateNewsApi(request: Request, idParam: string): Promise<
   }
 }
 
-export async function publishNewsApi(request: Request, idParam: string): Promise<Response> {
+export async function publishNewsApi(
+  request: Request,
+  idParam: string,
+): Promise<Response> {
   const id = resourceId(idParam);
   if (!id) return errorResponse(404, "not_found", "News article not found");
 
@@ -274,7 +309,8 @@ export async function publishNewsApi(request: Request, idParam: string): Promise
 
   try {
     const article = await handlePublishNews(id);
-    if (!article) return errorResponse(404, "not_found", "News article not found");
+    if (!article)
+      return errorResponse(404, "not_found", "News article not found");
     return jsonNews(request, article);
   } catch (error) {
     console.error(error);
@@ -282,7 +318,10 @@ export async function publishNewsApi(request: Request, idParam: string): Promise
   }
 }
 
-export async function deleteNewsApi(request: Request, idParam: string): Promise<Response> {
+export async function deleteNewsApi(
+  request: Request,
+  idParam: string,
+): Promise<Response> {
   const id = resourceId(idParam);
   if (!id) return errorResponse(404, "not_found", "News article not found");
 
@@ -291,7 +330,8 @@ export async function deleteNewsApi(request: Request, idParam: string): Promise<
 
   try {
     const existing = await handleGetNewsById(id);
-    if (!existing) return errorResponse(404, "not_found", "News article not found");
+    if (!existing)
+      return errorResponse(404, "not_found", "News article not found");
     await handleDeleteNews(id);
     return json({ success: true as const });
   } catch (error) {

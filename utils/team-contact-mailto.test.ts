@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { Club } from "@project.config";
-import { buildTeamContactMailto, resolveTeamContactEmails } from "./team-contact-mailto";
+import {
+  buildTeamContactMailto,
+  resolveTeamContactEmails,
+} from "./team-contact-mailto";
 
 describe("resolveTeamContactEmails", () => {
   const members = [
@@ -23,9 +26,9 @@ describe("resolveTeamContactEmails", () => {
   });
 
   it("falls back to the club info address", () => {
-    expect(resolveTeamContactEmails({ name: "Hobby", trainerIds: ["t2"] }, members)).toEqual([
-      Club.email,
-    ]);
+    expect(
+      resolveTeamContactEmails({ name: "Hobby", trainerIds: ["t2"] }, members),
+    ).toEqual([Club.email]);
   });
 });
 
@@ -38,9 +41,13 @@ describe("buildTeamContactMailto", () => {
     });
 
     expect(href.startsWith("mailto:kontakt@vcmuellheim.de?")).toBe(true);
-    expect(href).toContain("subject=Probetraining%20%2F%20Anfrage%3A%20Jugend%20M%C3%A4dchen");
+    expect(href).toContain(
+      "subject=Probetraining%20%2F%20Anfrage%3A%20Jugend%20M%C3%A4dchen",
+    );
     expect(href).toContain("body=");
-    expect(href).toContain(encodeURIComponent("Noch wenig oder keine Erfahrung"));
+    expect(href).toContain(
+      encodeURIComponent("Noch wenig oder keine Erfahrung"),
+    );
     expect(href).not.toMatch(/subject=[^&]*\+/);
     expect(href).not.toMatch(/body=[^&]*\+/);
   });
@@ -51,6 +58,8 @@ describe("buildTeamContactMailto", () => {
       recipients: ["info@vcmuellheim.de"],
       experience: "league",
     });
-    expect(href).toContain(encodeURIComponent("Erfahrung: Ich habe schon Liga gespielt"));
+    expect(href).toContain(
+      encodeURIComponent("Erfahrung: Ich habe schon Liga gespielt"),
+    );
   });
 });

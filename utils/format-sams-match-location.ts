@@ -9,7 +9,9 @@ export type SamsMatchLocationParts = {
  * Single-line venue address for ICS LOCATION and maps queries.
  * Matches the composition used in MapsLink (name, street, postal + city).
  */
-export function formatSamsMatchLocationLine(location: SamsMatchLocationParts | undefined): string {
+export function formatSamsMatchLocationLine(
+  location: SamsMatchLocationParts | undefined,
+): string {
   if (!location) return "";
 
   const name = location.name?.trim();

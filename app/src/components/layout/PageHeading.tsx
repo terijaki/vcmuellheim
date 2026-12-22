@@ -1,7 +1,11 @@
 import { Container, Overlay, Stack, Text, Title } from "@mantine/core";
 import { StaticBackgroundImage } from "../StaticBackgroundImage";
 
-export default function PageHeading(props: { title: string; subtitle?: string; date?: Date }) {
+export default function PageHeading(props: {
+  title: string;
+  subtitle?: string;
+  date?: Date;
+}) {
   const isLongTitle = props.title.length > 40;
 
   return (
@@ -13,7 +17,12 @@ export default function PageHeading(props: { title: string; subtitle?: string; d
       style={{ zIndex: 0 }}
     >
       <Stack justify="center" align="center" h="100%" gap={0} c="white">
-        <Title ta="center" textWrap="balance" order={isLongTitle ? 2 : 1} lineClamp={2}>
+        <Title
+          ta="center"
+          textWrap="balance"
+          order={isLongTitle ? 2 : 1}
+          lineClamp={2}
+        >
           {props.title}
         </Title>
 

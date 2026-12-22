@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { parseSamsEventFromSqsBody, SamsEventType } from "sams-provider-events";
 import type { SamsRepositories } from "@/lib/sams/repositories/create-sams-repositories";
 import {
@@ -9,7 +9,10 @@ import {
   SEED_VCM_CLUB,
   samsProviderEventFixtures,
 } from "@/fixtures/sams-provider-events";
-import { processSamsProviderEvent, processSamsProviderSqsBody } from "./sams-provider-events";
+import {
+  processSamsProviderEvent,
+  processSamsProviderSqsBody,
+} from "./sams-provider-events";
 
 function createMockRepos(): SamsRepositories {
   return {
@@ -80,7 +83,10 @@ describe("processSamsProviderSqsBody", () => {
     );
     expect(fixture).toBeDefined();
 
-    await processSamsProviderSqsBody(buildMockSamsProviderSqsBody(fixture!), repos);
+    await processSamsProviderSqsBody(
+      buildMockSamsProviderSqsBody(fixture!),
+      repos,
+    );
     expect(repos.clubs.upsert).toHaveBeenCalledOnce();
   });
 });
@@ -151,7 +157,9 @@ describe("processSamsProviderEvent", () => {
         competitionUuid: "comp-pokal",
       },
     ]);
-    const upsertedUuids = vi.mocked(repos.teams.upsert).mock.calls.map((call) => call[0].uuid);
+    const upsertedUuids = vi
+      .mocked(repos.teams.upsert)
+      .mock.calls.map((call) => call[0].uuid);
     expect(upsertedUuids).not.toContain("cup-alias-1");
   });
 
@@ -241,18 +249,23 @@ describe("processSamsProviderEvent", () => {
     const fixture = samsProviderEventFixtures.find(
       (entry) =>
         entry.type === SamsEventType.clubSeasonTeamsUpdated &&
-        (entry.payload as { club?: { uuid?: string } }).club?.uuid === SEED_MGV_CLUB.uuid,
+        (entry.payload as { club?: { uuid?: string } }).club?.uuid ===
+          SEED_MGV_CLUB.uuid,
     );
     expect(fixture).toBeDefined();
 
-    const event = parseSamsEventFromSqsBody(buildMockSamsProviderSqsBody(fixture!));
+    const event = parseSamsEventFromSqsBody(
+      buildMockSamsProviderSqsBody(fixture!),
+    );
     await processSamsProviderEvent(event, repos);
 
     expect(repos.teams.delete).toHaveBeenCalledWith("stale-team-mgv");
     expect(repos.teams.delete).not.toHaveBeenCalledWith("keep-other-season");
     expect(repos.teams.delete).not.toHaveBeenCalledWith("keep-other-club");
     expect(repos.teams.upsert).toHaveBeenCalled();
-    const upsertedUuids = vi.mocked(repos.teams.upsert).mock.calls.map((call) => call[0].uuid);
+    const upsertedUuids = vi
+      .mocked(repos.teams.upsert)
+      .mock.calls.map((call) => call[0].uuid);
     expect(upsertedUuids).toContain(SEED_MGV_TEAMS[0].uuid);
   });
 
@@ -262,7 +275,9 @@ describe("processSamsProviderEvent", () => {
     );
     expect(fixture).toBeDefined();
 
-    const event = parseSamsEventFromSqsBody(buildMockSamsProviderSqsBody(fixture!));
+    const event = parseSamsEventFromSqsBody(
+      buildMockSamsProviderSqsBody(fixture!),
+    );
     await processSamsProviderEvent(event, repos);
 
     expect(repos.rosters.upsert).toHaveBeenCalled();
@@ -276,18 +291,28 @@ describe("processSamsProviderEvent", () => {
     );
     expect(fixture).toBeDefined();
 
-    const event = parseSamsEventFromSqsBody(buildMockSamsProviderSqsBody(fixture!));
+    const event = parseSamsEventFromSqsBody(
+      buildMockSamsProviderSqsBody(fixture!),
+    );
     await processSamsProviderEvent(event, repos);
 
     expect(repos.rankings.replace).toHaveBeenCalledOnce();
     const rankingInput = vi.mocked(repos.rankings.replace).mock.calls[0]?.[0];
     expect(rankingInput?.teams.some((team) => team.logoUrl)).toBe(true);
     expect(repos.clubLogos.upsert).toHaveBeenCalled();
-    const logoUpserts = vi.mocked(repos.clubLogos.upsert).mock.calls.map((call) => call[0]);
-    expect(logoUpserts.every((entry) => entry.sportsclubUuid && entry.logoUrl)).toBe(true);
+    const logoUpserts = vi
+      .mocked(repos.clubLogos.upsert)
+      .mock.calls.map((call) => call[0]);
+    expect(
+      logoUpserts.every((entry) => entry.sportsclubUuid && entry.logoUrl),
+    ).toBe(true);
     expect(repos.teamLogos.upsert).toHaveBeenCalled();
-    const teamLogoUpserts = vi.mocked(repos.teamLogos.upsert).mock.calls.map((call) => call[0]);
-    expect(teamLogoUpserts.every((entry) => entry.teamUuid && entry.logoUrl)).toBe(true);
+    const teamLogoUpserts = vi
+      .mocked(repos.teamLogos.upsert)
+      .mock.calls.map((call) => call[0]);
+    expect(
+      teamLogoUpserts.every((entry) => entry.teamUuid && entry.logoUrl),
+    ).toBe(true);
   });
 
   it("skips ranking replace when snapshotVersion is unchanged", async () => {
@@ -295,8 +320,12 @@ describe("processSamsProviderEvent", () => {
       (entry) => entry.type === SamsEventType.leagueRankingUpdated,
     );
     expect(fixture).toBeDefined();
-    const event = parseSamsEventFromSqsBody(buildMockSamsProviderSqsBody(fixture!));
-    repos.rankings.get = vi.fn().mockResolvedValue({ snapshotVersion: event.snapshotVersion });
+    const event = parseSamsEventFromSqsBody(
+      buildMockSamsProviderSqsBody(fixture!),
+    );
+    repos.rankings.get = vi
+      .fn()
+      .mockResolvedValue({ snapshotVersion: event.snapshotVersion });
 
     await processSamsProviderEvent(event, repos);
 
@@ -310,7 +339,9 @@ describe("processSamsProviderEvent", () => {
       (entry) => entry.type === SamsEventType.leagueRankingUpdated,
     );
     expect(fixture).toBeDefined();
-    const event = parseSamsEventFromSqsBody(buildMockSamsProviderSqsBody(fixture!));
+    const event = parseSamsEventFromSqsBody(
+      buildMockSamsProviderSqsBody(fixture!),
+    );
 
     const callOrder: string[] = [];
     repos.clubLogos.upsert = vi.fn().mockImplementation(async () => {
@@ -326,8 +357,12 @@ describe("processSamsProviderEvent", () => {
     await processSamsProviderEvent(event, repos);
 
     expect(repos.rankings.replace).toHaveBeenCalledOnce();
-    expect(callOrder.indexOf("rankingReplace")).toBeGreaterThan(callOrder.indexOf("clubLogo"));
-    expect(callOrder.indexOf("rankingReplace")).toBeGreaterThan(callOrder.indexOf("teamLogo"));
+    expect(callOrder.indexOf("rankingReplace")).toBeGreaterThan(
+      callOrder.indexOf("clubLogo"),
+    );
+    expect(callOrder.indexOf("rankingReplace")).toBeGreaterThan(
+      callOrder.indexOf("teamLogo"),
+    );
   });
 
   it("does not commit ranking snapshot when a logo upsert fails after others succeed", async () => {
@@ -335,7 +370,9 @@ describe("processSamsProviderEvent", () => {
       (entry) => entry.type === SamsEventType.leagueRankingUpdated,
     );
     expect(fixture).toBeDefined();
-    const event = parseSamsEventFromSqsBody(buildMockSamsProviderSqsBody(fixture!));
+    const event = parseSamsEventFromSqsBody(
+      buildMockSamsProviderSqsBody(fixture!),
+    );
 
     let teamLogoUpsertCount = 0;
     repos.clubLogos.upsert = vi.fn().mockResolvedValue(undefined);
@@ -346,7 +383,9 @@ describe("processSamsProviderEvent", () => {
       }
     });
 
-    await expect(processSamsProviderEvent(event, repos)).rejects.toThrow("team logo upsert failed");
+    await expect(processSamsProviderEvent(event, repos)).rejects.toThrow(
+      "team logo upsert failed",
+    );
     expect(repos.clubLogos.upsert).toHaveBeenCalled();
     expect(repos.teamLogos.upsert).toHaveBeenCalled();
     expect(repos.rankings.replace).not.toHaveBeenCalled();
@@ -357,7 +396,9 @@ describe("processSamsProviderEvent", () => {
       (entry) => entry.type === SamsEventType.leagueRankingUpdated,
     );
     expect(fixture).toBeDefined();
-    const event = parseSamsEventFromSqsBody(buildMockSamsProviderSqsBody(fixture!));
+    const event = parseSamsEventFromSqsBody(
+      buildMockSamsProviderSqsBody(fixture!),
+    );
 
     let attempt = 0;
     repos.teamLogos.upsert = vi.fn().mockImplementation(async () => {
@@ -376,7 +417,9 @@ describe("processSamsProviderEvent", () => {
     await processSamsProviderEvent(event, repos);
 
     expect(repos.rankings.replace).toHaveBeenCalledOnce();
-    expect(vi.mocked(repos.teamLogos.upsert).mock.calls.length).toBeGreaterThan(1);
+    expect(vi.mocked(repos.teamLogos.upsert).mock.calls.length).toBeGreaterThan(
+      1,
+    );
   });
 
   it("merges club schedule updates and keeps matches outside the provider window", async () => {
@@ -384,7 +427,9 @@ describe("processSamsProviderEvent", () => {
       (entry) => entry.type === SamsEventType.clubMatchScheduleUpdated,
     );
     expect(fixture).toBeDefined();
-    const event = parseSamsEventFromSqsBody(buildMockSamsProviderSqsBody(fixture!));
+    const event = parseSamsEventFromSqsBody(
+      buildMockSamsProviderSqsBody(fixture!),
+    );
     if (event.type !== SamsEventType.clubMatchScheduleUpdated) {
       throw new Error("expected club match schedule fixture");
     }
@@ -419,7 +464,9 @@ describe("processSamsProviderEvent", () => {
     );
     expect(fixture).toBeDefined();
 
-    const event = parseSamsEventFromSqsBody(buildMockSamsProviderSqsBody(fixture!));
+    const event = parseSamsEventFromSqsBody(
+      buildMockSamsProviderSqsBody(fixture!),
+    );
     await processSamsProviderEvent(event, repos);
 
     expect(repos.schedules.replace).toHaveBeenCalledOnce();
@@ -436,7 +483,9 @@ describe("processSamsProviderEvent", () => {
       (entry) => entry.type === SamsEventType.clubMatchScheduleUpdated,
     );
     expect(fixture).toBeDefined();
-    const event = parseSamsEventFromSqsBody(buildMockSamsProviderSqsBody(fixture!));
+    const event = parseSamsEventFromSqsBody(
+      buildMockSamsProviderSqsBody(fixture!),
+    );
     repos.schedules.get = vi.fn().mockResolvedValue({
       snapshotVersion: event.snapshotVersion,
       matches: [],
@@ -452,14 +501,18 @@ describe("processSamsProviderEvent", () => {
       (entry) => entry.type === SamsEventType.clubMatchScheduleUpdated,
     );
     expect(scheduleFixture).toBeDefined();
-    const scheduleEvent = parseSamsEventFromSqsBody(buildMockSamsProviderSqsBody(scheduleFixture!));
+    const scheduleEvent = parseSamsEventFromSqsBody(
+      buildMockSamsProviderSqsBody(scheduleFixture!),
+    );
     if (scheduleEvent.type !== SamsEventType.clubMatchScheduleUpdated) {
       throw new Error("expected club match schedule fixture");
     }
 
     const match = scheduleEvent.payload.matches[0];
     expect(match).toBeDefined();
-    repos.schedules.getSnapshotVersion = vi.fn().mockResolvedValue(scheduleEvent.snapshotVersion);
+    repos.schedules.getSnapshotVersion = vi
+      .fn()
+      .mockResolvedValue(scheduleEvent.snapshotVersion);
 
     await processSamsProviderEvent(
       parseSamsEventFromSqsBody(
@@ -517,7 +570,10 @@ describe("processSamsProviderEvent", () => {
   });
 
   it("ignores clubsSyncCompleted and teamsSyncCompleted without persisting ops", async () => {
-    for (const type of [SamsEventType.clubsSyncCompleted, SamsEventType.teamsSyncCompleted]) {
+    for (const type of [
+      SamsEventType.clubsSyncCompleted,
+      SamsEventType.teamsSyncCompleted,
+    ]) {
       await processSamsProviderEvent(
         parseSamsEventFromSqsBody(
           JSON.stringify({
@@ -557,7 +613,9 @@ describe("processSamsProviderEvent", () => {
       (entry) => entry.type === SamsEventType.clubUpdated,
     );
     expect(fixture).toBeDefined();
-    const event = parseSamsEventFromSqsBody(buildMockSamsProviderSqsBody(fixture!));
+    const event = parseSamsEventFromSqsBody(
+      buildMockSamsProviderSqsBody(fixture!),
+    );
     const payload = event.payload as {
       uuid: string;
       name: string;
@@ -575,7 +633,8 @@ describe("processSamsProviderEvent", () => {
     await processSamsProviderEvent(event, repos);
 
     expect(repos.clubs.upsert).toHaveBeenCalledOnce();
-    const upserted = (repos.clubs.upsert as ReturnType<typeof vi.fn>).mock.calls[0][0] as {
+    const upserted = (repos.clubs.upsert as ReturnType<typeof vi.fn>).mock
+      .calls[0][0] as {
       sportsclubUuid: string;
       snapshotVersion: string;
       ttl: number;
@@ -609,7 +668,9 @@ describe("processSamsProviderEvent", () => {
       },
     ]);
 
-    const event = parseSamsEventFromSqsBody(buildMockSamsProviderSqsBody(fixture!));
+    const event = parseSamsEventFromSqsBody(
+      buildMockSamsProviderSqsBody(fixture!),
+    );
     await processSamsProviderEvent(event, repos);
 
     expect(repos.appTabelle.replaceDataset).toHaveBeenCalled();
@@ -640,7 +701,9 @@ describe("processSamsProviderEvent", () => {
       },
     ]);
 
-    const event = parseSamsEventFromSqsBody(buildMockSamsProviderSqsBody(fixture!));
+    const event = parseSamsEventFromSqsBody(
+      buildMockSamsProviderSqsBody(fixture!),
+    );
     await processSamsProviderEvent(event, repos);
 
     expect(repos.appTabelle.replaceDataset).toHaveBeenCalled();
@@ -653,7 +716,9 @@ describe("processSamsProviderEvent", () => {
     );
     expect(fixture).toBeDefined();
 
-    const event = parseSamsEventFromSqsBody(buildMockSamsProviderSqsBody(fixture!));
+    const event = parseSamsEventFromSqsBody(
+      buildMockSamsProviderSqsBody(fixture!),
+    );
     await processSamsProviderEvent(event, repos);
 
     expect(repos.rosters.upsert).toHaveBeenCalled();
@@ -666,8 +731,12 @@ describe("processSamsProviderEvent", () => {
       (entry) => entry.type === SamsEventType.leagueRankingUpdated,
     );
     expect(fixture).toBeDefined();
-    const event = parseSamsEventFromSqsBody(buildMockSamsProviderSqsBody(fixture!));
-    repos.rankings.get = vi.fn().mockResolvedValue({ snapshotVersion: event.snapshotVersion });
+    const event = parseSamsEventFromSqsBody(
+      buildMockSamsProviderSqsBody(fixture!),
+    );
+    repos.rankings.get = vi
+      .fn()
+      .mockResolvedValue({ snapshotVersion: event.snapshotVersion });
 
     await processSamsProviderEvent(event, repos);
 

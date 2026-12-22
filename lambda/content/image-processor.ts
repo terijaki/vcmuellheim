@@ -7,8 +7,15 @@
  */
 
 import type { Readable } from "node:stream";
-import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
-import { type ProcessImagePayload, shouldProcessImageKey } from "@/lib/media/image-processing";
+import {
+  GetObjectCommand,
+  PutObjectCommand,
+  S3Client,
+} from "@aws-sdk/client-s3";
+import {
+  type ProcessImagePayload,
+  shouldProcessImageKey,
+} from "@/lib/media/image-processing";
 import { IMAGE_SIZES } from "@utils/image-config";
 import { Sentry, wrapLambdaHandler } from "../utils/sentry";
 import {
@@ -123,7 +130,9 @@ export const processImage = async (
   return variants;
 };
 
-const lambdaHandler = async (event: ProcessImagePayload): Promise<ProcessingJobResult> => {
+const lambdaHandler = async (
+  event: ProcessImagePayload,
+): Promise<ProcessingJobResult> => {
   const { bucket, key } = event;
 
   console.log(`Processing image: s3://${bucket}/${key}`);

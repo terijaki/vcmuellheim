@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import { mapSessionUser } from "./session-utils";
 
 describe("mapSessionUser", () => {
@@ -18,7 +18,11 @@ describe("mapSessionUser", () => {
   });
 
   it("sets name to undefined when null", () => {
-    const result = mapSessionUser({ id: "u1", email: "test@example.com", name: null });
+    const result = mapSessionUser({
+      id: "u1",
+      email: "test@example.com",
+      name: null,
+    });
     expect(result.name).toBeUndefined();
   });
 
@@ -28,7 +32,11 @@ describe("mapSessionUser", () => {
   });
 
   it("sets authRole to undefined for non-string authRole value", () => {
-    const result = mapSessionUser({ id: "u1", email: "test@example.com", authRole: 42 });
+    const result = mapSessionUser({
+      id: "u1",
+      email: "test@example.com",
+      authRole: 42,
+    });
     expect(result.authRole).toBeUndefined();
   });
 
@@ -38,12 +46,20 @@ describe("mapSessionUser", () => {
   });
 
   it("preserves authRole as a string", () => {
-    const result = mapSessionUser({ id: "u1", email: "test@example.com", authRole: "Moderator" });
+    const result = mapSessionUser({
+      id: "u1",
+      email: "test@example.com",
+      authRole: "Moderator",
+    });
     expect(result.authRole).toBe("Moderator");
   });
 
   it("ignores unknown extra fields", () => {
-    const result = mapSessionUser({ id: "u1", email: "test@example.com", someThing: true });
+    const result = mapSessionUser({
+      id: "u1",
+      email: "test@example.com",
+      someThing: true,
+    });
     expect(result).not.toHaveProperty("someThing");
   });
 });

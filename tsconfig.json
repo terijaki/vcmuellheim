@@ -34,6 +34,8 @@
     "node_modules",
     "data/migrations",
     "apps/*/src/**", // required to avoid TS errors between different app tsconfigs
-    "app/src/**" // required to avoid TS errors between different app tsconfigs
+    "app/src/**", // required to avoid TS errors between different app tsconfigs
+    // Nitro virtual import; typechecked via the Vite/Nitro build, not the root project.
+    "app/server/aws-lambda-sentry-entry.ts"
   ]
 }

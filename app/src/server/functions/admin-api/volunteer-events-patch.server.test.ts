@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mockAuthenticate = vi.hoisted(() => vi.fn());
 
@@ -62,14 +62,17 @@ const mockEvent = {
 };
 
 function patchRequest(body: unknown) {
-  return new Request(`https://vcmuellheim.de/api/admin/volunteer-events/${volunteerEventId}`, {
-    method: "PATCH",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: "Bearer token",
+  return new Request(
+    `https://vcmuellheim.de/api/admin/volunteer-events/${volunteerEventId}`,
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer token",
+      },
+      body: JSON.stringify(body),
     },
-    body: JSON.stringify(body),
-  });
+  );
 }
 
 describe("updateVolunteerEventApi (repository integration)", () => {
@@ -101,8 +104,12 @@ describe("updateVolunteerEventApi (repository integration)", () => {
       },
     ]);
 
-    const { updateVolunteerEventApi } = await import("./volunteer-events.server");
-    const response = await updateVolunteerEventApi(patchRequest({ shifts: [] }), volunteerEventId);
+    const { updateVolunteerEventApi } =
+      await import("./volunteer-events.server");
+    const response = await updateVolunteerEventApi(
+      patchRequest({ shifts: [] }),
+      volunteerEventId,
+    );
 
     expect(response.status).toBe(409);
     const body = await response.json();
@@ -111,7 +118,8 @@ describe("updateVolunteerEventApi (repository integration)", () => {
   });
 
   it("returns 400 for unknown shift ids in PATCH", async () => {
-    const { updateVolunteerEventApi } = await import("./volunteer-events.server");
+    const { updateVolunteerEventApi } =
+      await import("./volunteer-events.server");
     const response = await updateVolunteerEventApi(
       patchRequest({
         shifts: [

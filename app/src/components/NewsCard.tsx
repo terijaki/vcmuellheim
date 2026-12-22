@@ -26,7 +26,10 @@ const NewsCard = forwardRef<HTMLAnchorElement, News>((props, ref) => {
     if (props.imageS3Keys.length === 1) {
       return props.imageS3Keys[0];
     }
-    const deterministicIndex = stableIndexFromId(props.id, props.imageS3Keys.length);
+    const deterministicIndex = stableIndexFromId(
+      props.id,
+      props.imageS3Keys.length,
+    );
     return props.imageS3Keys[deterministicIndex];
   }, [props.id, props.imageS3Keys]);
 
@@ -46,7 +49,13 @@ const NewsCard = forwardRef<HTMLAnchorElement, News>((props, ref) => {
     >
       <CardSection bg={hasImage && thumbnail ? "lion" : undefined} mb="xs">
         {thumbnail ? (
-          <Box style={{ position: "relative", height: CARD_HEIGHT, overflow: "hidden" }}>
+          <Box
+            style={{
+              position: "relative",
+              height: CARD_HEIGHT,
+              overflow: "hidden",
+            }}
+          >
             <Box
               style={{
                 position: "absolute",
@@ -61,7 +70,15 @@ const NewsCard = forwardRef<HTMLAnchorElement, News>((props, ref) => {
             >
               <ResponsiveImage source={thumbnail} alt={`Galleryfoto`} />
             </Box>
-            <Stack style={{ zIndex: 2, position: "absolute", bottom: 0, left: 0, right: 0 }}>
+            <Stack
+              style={{
+                zIndex: 2,
+                position: "absolute",
+                bottom: 0,
+                left: 0,
+                right: 0,
+              }}
+            >
               <Title
                 order={4}
                 fw="bold"

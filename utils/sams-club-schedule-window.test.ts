@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import {
   isClubScheduleWindow,
   mergeClubScheduleProjectionMatches,
@@ -8,12 +8,18 @@ const now = new Date("2026-09-01T12:00:00.000Z");
 
 describe("isClubScheduleWindow", () => {
   it("includes recent and upcoming dated matches", () => {
-    expect(isClubScheduleWindow({ date: "2026-08-25", time: "18:00" }, now)).toBe(true);
-    expect(isClubScheduleWindow({ date: "2026-09-10", time: "18:00" }, now)).toBe(true);
+    expect(
+      isClubScheduleWindow({ date: "2026-08-25", time: "18:00" }, now),
+    ).toBe(true);
+    expect(
+      isClubScheduleWindow({ date: "2026-09-10", time: "18:00" }, now),
+    ).toBe(true);
   });
 
   it("excludes matches outside the schedule window", () => {
-    expect(isClubScheduleWindow({ date: "2026-07-01", time: "18:00" }, now)).toBe(false);
+    expect(
+      isClubScheduleWindow({ date: "2026-07-01", time: "18:00" }, now),
+    ).toBe(false);
   });
 
   it("excludes matches without a date", () => {
@@ -48,7 +54,10 @@ describe("mergeClubScheduleProjectionMatches", () => {
       now,
     );
 
-    expect(merged.map((match) => match.uuid).sort()).toEqual(["old-result", "recent"]);
+    expect(merged.map((match) => match.uuid).sort()).toEqual([
+      "old-result",
+      "recent",
+    ]);
     expect(merged.find((match) => match.uuid === "recent")?.time).toBe("19:00");
   });
 });

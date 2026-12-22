@@ -36,7 +36,9 @@ export async function seedLocationsData(ctx: SeedContext): Promise<void> {
     updatedAt: dayjs().toISOString(),
   }));
 
-  const validatedLocations = locationsWithBaseMeta.map((loc) => locationSchema.parse(loc));
+  const validatedLocations = locationsWithBaseMeta.map((loc) =>
+    locationSchema.parse(loc),
+  );
 
   await putItems(ctx.entities.location, validatedLocations);
   console.log(`✅ Seeded ${validatedLocations.length} locations`);

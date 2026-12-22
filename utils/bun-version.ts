@@ -70,7 +70,8 @@ export function readCanonicalBunVersion(packageJsonText: string): string {
   }
 
   const field = packageJson.packageManager;
-  const match = typeof field === "string" ? /^bun@(\d+\.\d+\.\d+)$/.exec(field) : null;
+  const match =
+    typeof field === "string" ? /^bun@(\d+\.\d+\.\d+)$/.exec(field) : null;
   const version = match?.[1];
   if (version === undefined) {
     throw new Error(
@@ -88,7 +89,11 @@ function isScannedFile(name: string): boolean {
   );
 }
 
-function addPin(pins: HardcodedBunVersion[], seen: Set<string>, pin: HardcodedBunVersion): void {
+function addPin(
+  pins: HardcodedBunVersion[],
+  seen: Set<string>,
+  pin: HardcodedBunVersion,
+): void {
   const key = `${pin.path}:${pin.line}:${pin.version}`;
   if (seen.has(key)) {
     return;
@@ -167,7 +172,10 @@ function listTextFiles(repoRoot: string): TextFile[] {
   return files;
 }
 
-function formatBunVersionDrift(canonicalVersion: string, pins: HardcodedBunVersion[]): string {
+function formatBunVersionDrift(
+  canonicalVersion: string,
+  pins: HardcodedBunVersion[],
+): string {
   const lines = [
     `Hardcoded Bun version does not match package.json packageManager (bun@${canonicalVersion}). Canonical file: package.json`,
     ...pins.map((pin) => `${pin.path}:${pin.line} pins ${pin.version}`),
@@ -181,7 +189,10 @@ export function assertCanonicalBunVersion(repoRoot: string): void {
   const pins = listTextFiles(repoRoot)
     .flatMap((file) => pinsInFile(file))
     .filter((pin) => pin.version !== canonicalVersion)
-    .sort((left, right) => left.path.localeCompare(right.path) || left.line - right.line);
+    .sort(
+      (left, right) =>
+        left.path.localeCompare(right.path) || left.line - right.line,
+    );
 
   if (pins.length > 0) {
     throw new Error(formatBunVersionDrift(canonicalVersion, pins));
@@ -192,7 +203,8 @@ if (import.meta.main) {
   try {
     assertCanonicalBunVersion(join(import.meta.dirname, ".."));
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Bun version check failed";
+    const message =
+      error instanceof Error ? error.message : "Bun version check failed";
     console.error(message);
     process.exit(1);
   }

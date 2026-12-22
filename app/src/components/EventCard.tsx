@@ -7,7 +7,9 @@ import type { Event } from "@/lib/db/types";
 import { useTeams } from "../hooks/dataQueries";
 import { CardLink } from "./CustomLink";
 
-export default function EventCard(props: Event & { dark?: boolean; teamNames?: string[] }) {
+export default function EventCard(
+  props: Event & { dark?: boolean; teamNames?: string[] },
+) {
   const { id, title, startDate, endDate, location, teamIds, teamNames } = props;
   const [isHovering, setIsHovering] = useState(false);
   const { data: teamsData } = useTeams({ enabled: !teamNames });
@@ -57,7 +59,10 @@ export default function EventCard(props: Event & { dark?: boolean; teamNames?: s
           )}
         </Stack>
         <Text c={isHovering ? "turquoise" : undefined}>
-          <CalendarDays size={isHovering ? 44 : 32} style={{ transition: "0.3s" }} />
+          <CalendarDays
+            size={isHovering ? 44 : 32}
+            style={{ transition: "0.3s" }}
+          />
         </Text>
       </Group>
     </CardLink>

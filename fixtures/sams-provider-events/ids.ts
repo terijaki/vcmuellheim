@@ -1,8 +1,14 @@
 import { SAMS } from "@project.config";
 
-export const SEED_SEASON = { uuid: "season-vcm-2026-27", name: "2026/27" } as const;
+export const SEED_SEASON = {
+  uuid: "season-vcm-2026-27",
+  name: "2026/27",
+} as const;
 
-const ASSOCIATION = { uuid: "assoc-sbvv", name: SAMS.association.name } as const;
+const ASSOCIATION = {
+  uuid: "assoc-sbvv",
+  name: SAMS.association.name,
+} as const;
 
 export const SEED_VCM_CLUB = {
   uuid: "club-vc-muellheim",
@@ -192,11 +198,18 @@ export function opponentTeamDisplayName(
   return number == null ? club.shortName : `${club.shortName} ${number}`;
 }
 
-export function opponentTeamUuid(leagueUuid: string, opponentIndex: number): string {
+export function opponentTeamUuid(
+  leagueUuid: string,
+  opponentIndex: number,
+): string {
   return `team-opp-${leagueUuid}-${opponentIndex}`;
 }
 
-export function matchUuid(teamUuid: string, phase: "past" | "future", index: number): string {
+export function matchUuid(
+  teamUuid: string,
+  phase: "past" | "future",
+  index: number,
+): string {
   return `match-${teamUuid}-${phase}-${index}`;
 }
 

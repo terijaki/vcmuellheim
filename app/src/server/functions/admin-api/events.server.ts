@@ -37,7 +37,9 @@ const updateEventBodySchema = eventBodySchema
     location: z.string().nullable().optional(),
     variant: z.string().nullable().optional(),
   })
-  .refine((value) => Object.keys(value).length > 0, { message: "At least one field is required" });
+  .refine((value) => Object.keys(value).length > 0, {
+    message: "At least one field is required",
+  });
 
 export async function listEventsApi(request: Request): Promise<Response> {
   const denied = await requireApiKeyScope(request, "events");
@@ -52,7 +54,10 @@ export async function listEventsApi(request: Request): Promise<Response> {
   }
 }
 
-export async function getEventApi(request: Request, idParam: string): Promise<Response> {
+export async function getEventApi(
+  request: Request,
+  idParam: string,
+): Promise<Response> {
   const id = resourceId(idParam);
   if (!id) return errorResponse(404, "not_found", "Event not found");
 
@@ -88,7 +93,10 @@ export async function createEventApi(request: Request): Promise<Response> {
   }
 }
 
-export async function updateEventApi(request: Request, idParam: string): Promise<Response> {
+export async function updateEventApi(
+  request: Request,
+  idParam: string,
+): Promise<Response> {
   const id = resourceId(idParam);
   if (!id) return errorResponse(404, "not_found", "Event not found");
 
@@ -115,7 +123,10 @@ export async function updateEventApi(request: Request, idParam: string): Promise
   }
 }
 
-export async function deleteEventApi(request: Request, idParam: string): Promise<Response> {
+export async function deleteEventApi(
+  request: Request,
+  idParam: string,
+): Promise<Response> {
   const id = resourceId(idParam);
   if (!id) return errorResponse(404, "not_found", "Event not found");
 

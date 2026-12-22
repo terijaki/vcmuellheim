@@ -57,7 +57,11 @@ html {
 }
 
 .home-content-tabs-tab[data-active] {
-  border-color: color-mix(in srgb, var(--mantine-color-blumine-filled) 30%, transparent);
+  border-color: color-mix(
+    in srgb,
+    var(--mantine-color-blumine-filled) 30%,
+    transparent
+  );
   color: var(--mantine-color-blumine-filled);
 }
 
@@ -104,7 +108,11 @@ html {
 }
 
 .home-funktionaere-tabs-tab[data-active] {
-  border-color: color-mix(in srgb, var(--mantine-color-blumine-filled) 30%, transparent);
+  border-color: color-mix(
+    in srgb,
+    var(--mantine-color-blumine-filled) 30%,
+    transparent
+  );
   color: var(--mantine-color-blumine-filled);
 }
 

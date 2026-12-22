@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, it } from "vite-plus/test";
+import { afterEach, beforeEach, describe, it } from "vitest";
 import { Template } from "aws-cdk-lib/assertions";
 import { SocialMediaStack } from "./social-media-stack";
 import { createTestApp } from "./test-helpers";

@@ -13,6 +13,9 @@ export function resolveNewsPublicOrigin(request: Request): string {
 
 export type NewsWithPublicUrl = News & { publicUrl: string };
 
-export function withNewsPublicUrl(origin: string, article: News): NewsWithPublicUrl {
+export function withNewsPublicUrl(
+  origin: string,
+  article: News,
+): NewsWithPublicUrl {
   return { ...article, publicUrl: buildNewsPublicUrl(origin, article.id) };
 }

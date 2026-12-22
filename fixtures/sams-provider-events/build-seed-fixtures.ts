@@ -38,7 +38,10 @@ export function hashVariationSeed(seed: string): number {
   return hash >>> 0;
 }
 
-export function resolveTargetClubTeamCount(variationSeed: string, clubUuid: string): number {
+export function resolveTargetClubTeamCount(
+  variationSeed: string,
+  clubUuid: string,
+): number {
   return 1 + (hashVariationSeed(`${variationSeed}:${clubUuid}`) % 3);
 }
 
@@ -56,12 +59,16 @@ function clampOpponentsPerLeague(value: number | undefined): number {
   return Math.min(9, Math.max(6, value));
 }
 
-function clubLogoUrl(club: SeedTargetClub | (typeof SEED_OPPONENT_CLUBS)[number]): string | null {
+function clubLogoUrl(
+  club: SeedTargetClub | (typeof SEED_OPPONENT_CLUBS)[number],
+): string | null {
   if (!("picsumSeed" in club)) return null;
   return picsumImageUrl(club.picsumSeed, 128, 128);
 }
 
-function clubProjection(club: SeedTargetClub | (typeof SEED_OPPONENT_CLUBS)[number]) {
+function clubProjection(
+  club: SeedTargetClub | (typeof SEED_OPPONENT_CLUBS)[number],
+) {
   return {
     uuid: club.uuid,
     name: club.name,
@@ -72,13 +79,25 @@ function clubProjection(club: SeedTargetClub | (typeof SEED_OPPONENT_CLUBS)[numb
   };
 }
 
-function leagueOpponentOffset(leagueUuid: string, variationSeed: string): number {
-  return hashVariationSeed(`${variationSeed}:${leagueUuid}`) % SEED_OPPONENT_CLUBS.length;
+function leagueOpponentOffset(
+  leagueUuid: string,
+  variationSeed: string,
+): number {
+  return (
+    hashVariationSeed(`${variationSeed}:${leagueUuid}`) %
+    SEED_OPPONENT_CLUBS.length
+  );
 }
 
-function pickOpponentClub(leagueUuid: string, opponentIndex: number, variationSeed: string) {
+function pickOpponentClub(
+  leagueUuid: string,
+  opponentIndex: number,
+  variationSeed: string,
+) {
   const offset = leagueOpponentOffset(leagueUuid, variationSeed);
-  return SEED_OPPONENT_CLUBS[(offset + opponentIndex) % SEED_OPPONENT_CLUBS.length];
+  return SEED_OPPONENT_CLUBS[
+    (offset + opponentIndex) % SEED_OPPONENT_CLUBS.length
+  ];
 }
 
 function rankingStatsForRank(
@@ -87,7 +106,9 @@ function rankingStatsForRank(
   leagueUuid: string,
   variationSeed: string,
 ) {
-  const hash = hashVariationSeed(`${variationSeed}:stats:${leagueUuid}:${rank}`);
+  const hash = hashVariationSeed(
+    `${variationSeed}:stats:${leagueUuid}:${rank}`,
+  );
   const spread = hash % 5;
   const base = 22 - rank * 2 + leagueIndex * 3 + spread;
   const wins = Math.max(0, 9 - rank + leagueIndex + (hash % 3));
@@ -127,7 +148,12 @@ function buildOpponentRankingEntries(
   let opponentIndex = 0;
   for (let rank = 1; rank <= totalEntries; rank++) {
     if (rank === teamRank) {
-      const stats = rankingStatsForRank(rank, leagueIndex, team.leagueUuid, variationSeed);
+      const stats = rankingStatsForRank(
+        rank,
+        leagueIndex,
+        team.leagueUuid,
+        variationSeed,
+      );
       const logoUrl = clubLogoUrl(club);
       entries.push({
         rank,
@@ -140,7 +166,11 @@ function buildOpponentRankingEntries(
       continue;
     }
 
-    const opponentClub = pickOpponentClub(team.leagueUuid, opponentIndex, variationSeed);
+    const opponentClub = pickOpponentClub(
+      team.leagueUuid,
+      opponentIndex,
+      variationSeed,
+    );
     const teamUuid = opponentTeamUuid(team.leagueUuid, opponentIndex);
     const stats = rankingStatsForRank(
       rank,
@@ -152,7 +182,10 @@ function buildOpponentRankingEntries(
     entries.push({
       rank,
       teamUuid,
-      teamName: opponentTeamDisplayName(opponentClub, opponentIndex + leagueIndex * 2),
+      teamName: opponentTeamDisplayName(
+        opponentClub,
+        opponentIndex + leagueIndex * 2,
+      ),
       sportsclubUuid: opponentClub.uuid,
       ...(opponentLogoUrl ? { logoUrl: opponentLogoUrl } : {}),
       ...stats,
@@ -174,7 +207,11 @@ function buildMatchesForTeam(
   const displayName = team.name;
 
   for (let index = 1; index <= 4; index++) {
-    const opponentClub = pickOpponentClub(team.leagueUuid, index - 1, variationSeed);
+    const opponentClub = pickOpponentClub(
+      team.leagueUuid,
+      index - 1,
+      variationSeed,
+    );
     const opponentTeamUuidValue = opponentTeamUuid(
       team.leagueUuid,
       (index - 1) % opponentsPerLeague,
@@ -192,9 +229,17 @@ function buildMatchesForTeam(
       seasonUuid: SEED_SEASON.uuid,
       team1: isHome
         ? { uuid: team.uuid, name: displayName, sportsclubUuid: club.uuid }
-        : { uuid: opponentTeamUuidValue, name: opponentName, sportsclubUuid: opponentClub.uuid },
+        : {
+            uuid: opponentTeamUuidValue,
+            name: opponentName,
+            sportsclubUuid: opponentClub.uuid,
+          },
       team2: isHome
-        ? { uuid: opponentTeamUuidValue, name: opponentName, sportsclubUuid: opponentClub.uuid }
+        ? {
+            uuid: opponentTeamUuidValue,
+            name: opponentName,
+            sportsclubUuid: opponentClub.uuid,
+          }
         : { uuid: team.uuid, name: displayName, sportsclubUuid: club.uuid },
       host: isHome ? team.uuid : opponentTeamUuidValue,
       location: {
@@ -206,7 +251,9 @@ function buildMatchesForTeam(
         winner: clubWon ? team.uuid : opponentTeamUuidValue,
         winnerName: clubWon ? displayName : opponentName,
         setPoints: clubWon ? "3:1" : "1:3",
-        ballPoints: clubWon ? `${75 + index}:${60 + index}` : `${60 + index}:${75 + index}`,
+        ballPoints: clubWon
+          ? `${75 + index}:${60 + index}`
+          : `${60 + index}:${75 + index}`,
         sets: [
           {
             number: 1,
@@ -220,7 +267,11 @@ function buildMatchesForTeam(
   }
 
   for (let index = 1; index <= 3; index++) {
-    const opponentClub = pickOpponentClub(team.leagueUuid, index + 2, variationSeed);
+    const opponentClub = pickOpponentClub(
+      team.leagueUuid,
+      index + 2,
+      variationSeed,
+    );
     const opponentTeamUuidValue = opponentTeamUuid(
       team.leagueUuid,
       (index + 2) % opponentsPerLeague,
@@ -237,9 +288,17 @@ function buildMatchesForTeam(
       seasonUuid: SEED_SEASON.uuid,
       team1: isHome
         ? { uuid: team.uuid, name: displayName, sportsclubUuid: club.uuid }
-        : { uuid: opponentTeamUuidValue, name: opponentName, sportsclubUuid: opponentClub.uuid },
+        : {
+            uuid: opponentTeamUuidValue,
+            name: opponentName,
+            sportsclubUuid: opponentClub.uuid,
+          },
       team2: isHome
-        ? { uuid: opponentTeamUuidValue, name: opponentName, sportsclubUuid: opponentClub.uuid }
+        ? {
+            uuid: opponentTeamUuidValue,
+            name: opponentName,
+            sportsclubUuid: opponentClub.uuid,
+          }
         : { uuid: team.uuid, name: displayName, sportsclubUuid: club.uuid },
       host: isHome ? team.uuid : opponentTeamUuidValue,
       location: {
@@ -276,7 +335,13 @@ function buildRosterForTeam(club: SeedTargetClub, team: SeedTeam) {
       sportsclubUuid: club.uuid,
     },
     players,
-    officials: [{ uuid: `official-${team.uuid}-coach`, name: `Coach ${team.slug}`, role: "Coach" }],
+    officials: [
+      {
+        uuid: `official-${team.uuid}-coach`,
+        name: `Coach ${team.slug}`,
+        role: "Coach",
+      },
+    ],
   };
 }
 
@@ -284,14 +349,19 @@ export function buildSamsProviderSeedFixtures(
   options: BuildSamsProviderSeedFixturesOptions,
 ): SamsProviderFixture[] {
   const anchor = dayjs(options.now ?? new Date());
-  const opponentsPerLeague = clampOpponentsPerLeague(options.opponentsPerLeague);
+  const opponentsPerLeague = clampOpponentsPerLeague(
+    options.opponentsPerLeague,
+  );
   const projectedAt = anchor.toISOString();
   const fixtures: SamsProviderFixture[] = [];
   let snapshotIndex = 0;
 
   for (const club of SEED_TARGET_CLUBS) {
     const teams = SEED_CLUB_TEAMS[club.uuid];
-    const teamCount = resolveTargetClubTeamCount(options.variationSeed, club.uuid);
+    const teamCount = resolveTargetClubTeamCount(
+      options.variationSeed,
+      club.uuid,
+    );
     const activeTeams = teams.slice(0, teamCount);
 
     fixtures.push({
@@ -337,7 +407,13 @@ export function buildSamsProviderSeedFixtures(
         club: clubProjection(club),
         season: { ...SEED_SEASON, current: true },
         matches: activeTeams.flatMap((team) =>
-          buildMatchesForTeam(club, team, anchor, opponentsPerLeague, options.variationSeed),
+          buildMatchesForTeam(
+            club,
+            team,
+            anchor,
+            opponentsPerLeague,
+            options.variationSeed,
+          ),
         ),
         projectedAt,
         cachedAt: projectedAt,
@@ -368,7 +444,10 @@ export function buildSamsProviderSeedFixtures(
             options.variationSeed,
           ),
         },
-        snapshotVersion: snapshotVersion(options.variationSeed, snapshotIndex++),
+        snapshotVersion: snapshotVersion(
+          options.variationSeed,
+          snapshotIndex++,
+        ),
       });
     }
   }

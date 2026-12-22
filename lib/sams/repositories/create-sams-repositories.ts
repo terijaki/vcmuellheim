@@ -3,8 +3,14 @@ import {
   createAppHeimspieleRepository,
   type AppHeimspieleRepository,
 } from "./app-heimspiele-repository";
-import { createAppTabelleRepository, type AppTabelleRepository } from "./app-tabelle-repository";
-import { createAppTermineRepository, type AppTermineRepository } from "./app-termine-repository";
+import {
+  createAppTabelleRepository,
+  type AppTabelleRepository,
+} from "./app-tabelle-repository";
+import {
+  createAppTermineRepository,
+  type AppTermineRepository,
+} from "./app-termine-repository";
 import {
   createSamsClubLogoRepository,
   type SamsClubLogoRepository,
@@ -13,17 +19,26 @@ import {
   createSamsTeamLogoRepository,
   type SamsTeamLogoRepository,
 } from "./sams-team-logo-repository";
-import { createSamsClubsRepository, type SamsClubsRepository } from "./sams-clubs-repository";
+import {
+  createSamsClubsRepository,
+  type SamsClubsRepository,
+} from "./sams-clubs-repository";
 import {
   createSamsRankingProjectionRepository,
   type SamsRankingProjectionRepository,
 } from "./sams-ranking-projection-repository";
-import { createSamsRostersRepository, type SamsRostersRepository } from "./sams-rosters-repository";
+import {
+  createSamsRostersRepository,
+  type SamsRostersRepository,
+} from "./sams-rosters-repository";
 import {
   createSamsScheduleProjectionRepository,
   type SamsScheduleProjectionRepository,
 } from "./sams-schedule-projection-repository";
-import { createSamsTeamsRepository, type SamsTeamsRepository } from "./sams-teams-repository";
+import {
+  createSamsTeamsRepository,
+  type SamsTeamsRepository,
+} from "./sams-teams-repository";
 
 /** Public methods only — class private fields are not part of the processor port. */
 type PublicInstance<T> = { [K in keyof T]: T[K] };

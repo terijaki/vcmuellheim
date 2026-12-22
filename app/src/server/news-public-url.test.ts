@@ -1,10 +1,13 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import { buildNewsPublicUrl, withNewsPublicUrl } from "./news-public-url";
 
 describe("news public URL", () => {
   it("builds /news/{id} under the given origin", () => {
     expect(
-      buildNewsPublicUrl("https://vcmuellheim.de", "11111111-1111-4111-8111-111111111111"),
+      buildNewsPublicUrl(
+        "https://vcmuellheim.de",
+        "11111111-1111-4111-8111-111111111111",
+      ),
     ).toBe("https://vcmuellheim.de/news/11111111-1111-4111-8111-111111111111");
     expect(buildNewsPublicUrl("https://vcmuellheim.de/", "abc")).toBe(
       "https://vcmuellheim.de/news/abc",

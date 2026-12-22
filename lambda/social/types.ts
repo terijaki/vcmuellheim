@@ -11,7 +11,9 @@ export const BeholdSyncLambdaEnvironmentSchema = z.object({
   BEHOLD_FEED_URL: requiredEnvString,
 });
 
-export type BeholdSyncLambdaEnvironment = z.infer<typeof BeholdSyncLambdaEnvironmentSchema>;
+export type BeholdSyncLambdaEnvironment = z.infer<
+  typeof BeholdSyncLambdaEnvironmentSchema
+>;
 
 // ============================================================================
 // Behold.so Schemas & Types
@@ -76,14 +78,16 @@ export const BeholdPostSchema = z.object({
 export type BeholdPost = z.infer<typeof BeholdPostSchema>;
 
 // Compile-time drift detection: if @behold/types diverges from our Zod schema,
-// TypeScript will fail here during `vp check`. The check verifies that any value
+// TypeScript will fail here during `bun check`. The check verifies that any value
 // the Behold API produces (typed as their official Post) is assignable to our
 // schema-derived type — i.e., our schema accepts all valid Behold responses.
 import type { Post as _BeholdApiPost } from "@behold/types";
 declare const _beholdPostDriftCheck: _BeholdApiPost extends BeholdPost
   ? true
   : "⚠ Drift detected: update BeholdPostSchema to match @behold/types Post";
-declare const _assertDriftCheck: typeof _beholdPostDriftCheck extends true ? true : never;
+declare const _assertDriftCheck: typeof _beholdPostDriftCheck extends true
+  ? true
+  : never;
 
 /**
  * Top-level response from the Behold.so feed API.

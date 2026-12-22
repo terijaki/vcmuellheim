@@ -86,7 +86,9 @@ export const Route = createFileRoute("/_layout/teams/$slug")({
     }
 
     const samsTeamsResult = await listSamsTeamsFn();
-    const samsTeam = samsTeamsResult.teams.find((t) => t.uuid === team.sbvvTeamId);
+    const samsTeam = samsTeamsResult.teams.find(
+      (t) => t.uuid === team.sbvvTeamId,
+    );
 
     if (!samsTeam) {
       return {
@@ -101,16 +103,28 @@ export const Route = createFileRoute("/_layout/teams/$slug")({
 
     const [rankingsResult, matchesSsr] = await Promise.allSettled([
       samsTeam.leagueUuid
-        ? peekSamsRankingsCacheFn({ data: { leagueUuids: [samsTeam.leagueUuid] } })
+        ? peekSamsRankingsCacheFn({
+            data: { leagueUuids: [samsTeam.leagueUuid] },
+          })
         : Promise.resolve(undefined),
       loadSamsMatchesForSsrFn({ data: { team: samsTeam.uuid } }),
     ]);
 
-    const rankings = rankingsResult.status === "fulfilled" ? rankingsResult.value : undefined;
+    const rankings =
+      rankingsResult.status === "fulfilled" ? rankingsResult.value : undefined;
     const matchesQueryOptions: SamsMatchesHookOptions =
-      matchesSsr.status === "fulfilled" ? matchesSsr.value.hookOptions : { team: samsTeam.uuid };
+      matchesSsr.status === "fulfilled"
+        ? matchesSsr.value.hookOptions
+        : { team: samsTeam.uuid };
 
-    return { team, members, locations, samsTeam, rankings, matchesQueryOptions };
+    return {
+      team,
+      members,
+      locations,
+      samsTeam,
+      rankings,
+      matchesQueryOptions,
+    };
   },
   head: ({ loaderData, params }) => {
     if (!loaderData?.team) {
@@ -126,7 +140,9 @@ export const Route = createFileRoute("/_layout/teams/$slug")({
       plainDescription?.slice(0, 160) ||
       `Mannschaft ${team.name}${team.league ? ` – ${team.league}` : ""} beim VC Müllheim.`;
 
-    const memberById = new Map((members?.items ?? []).map((member) => [member.id, member]));
+    const memberById = new Map(
+      (members?.items ?? []).map((member) => [member.id, member]),
+    );
     const coaches = (team.trainerIds ?? [])
       .map((id) => memberById.get(id))
       .filter((member): member is NonNullable<typeof member> => member != null)
@@ -140,7 +156,10 @@ export const Route = createFileRoute("/_layout/teams/$slug")({
     );
     const trainingLocations = (team.trainingSchedules ?? [])
       .map((schedule) => locationById.get(schedule.locationId))
-      .filter((location): location is NonNullable<typeof location> => location != null)
+      .filter(
+        (location): location is NonNullable<typeof location> =>
+          location != null,
+      )
       .map((location) => ({
         name: location.name,
         street: location.street,
@@ -172,7 +191,12 @@ export const Route = createFileRoute("/_layout/teams/$slug")({
     ]);
 
     const links = samsTeam
-      ? [buildCalendarAlternateLink(`/ics/${params.slug}.ics`, `${team.name} Kalender`)]
+      ? [
+          buildCalendarAlternateLink(
+            `/ics/${params.slug}.ics`,
+            `${team.name} Kalender`,
+          ),
+        ]
       : [];
 
     return buildRouteHead({
@@ -181,8 +205,14 @@ export const Route = createFileRoute("/_layout/teams/$slug")({
       path,
       links,
       scripts: [
-        { type: "application/ld+json", children: jsonLdScriptPayload(sportsTeam) },
-        { type: "application/ld+json", children: jsonLdScriptPayload(breadcrumbs) },
+        {
+          type: "application/ld+json",
+          children: jsonLdScriptPayload(sportsTeam),
+        },
+        {
+          type: "application/ld+json",
+          children: jsonLdScriptPayload(breadcrumbs),
+        },
       ],
     });
   },
@@ -274,7 +304,8 @@ function TeamCalendar({
         >
           <IconSubscribe /> Abboniere unseren Kalender
         </Anchor>
-        , um neue Termine saisonübergreifend automatisch in deiner Kalender-App zu empfangen.
+        , um neue Termine saisonübergreifend automatisch in deiner Kalender-App
+        zu empfangen.
       </Text>
     </Card>
   );
@@ -309,8 +340,8 @@ function TeamMatches({
         <CardTitle>Keine Spieltermine gefunden</CardTitle>
         {isOffSeason && (
           <Text>
-            Die Saison im Hallenvolleyball findet in der Regel in den Monaten von September bis
-            April statt.
+            Die Saison im Hallenvolleyball findet in der Regel in den Monaten
+            von September bis April statt.
           </Text>
         )}
       </Card>
@@ -333,7 +364,9 @@ function TeamMatches({
               type="past"
               matches={pastMatches}
               timestamp={
-                resolvedMatches.timestamp ? new Date(resolvedMatches.timestamp) : undefined
+                resolvedMatches.timestamp
+                  ? new Date(resolvedMatches.timestamp)
+                  : undefined
               }
               highlightTeamUuid={loaderSamsTeam?.uuid}
               uniqueLeague
@@ -349,7 +382,9 @@ function TeamMatches({
               type="future"
               matches={futureMatches}
               timestamp={
-                resolvedMatches.timestamp ? new Date(resolvedMatches.timestamp) : undefined
+                resolvedMatches.timestamp
+                  ? new Date(resolvedMatches.timestamp)
+                  : undefined
               }
               highlightTeamUuid={loaderSamsTeam?.uuid}
             />
@@ -358,11 +393,13 @@ function TeamMatches({
       ) : (
         <Card>
           <CardTitle>Spielplan</CardTitle>
-          <Text>Aktuell stehen keine weiteren Spieltermine für diese Saison an.</Text>
+          <Text>
+            Aktuell stehen keine weiteren Spieltermine für diese Saison an.
+          </Text>
           {isOffSeason && (
             <Text>
-              Die Saison im Hallenvolleyball findet in der Regel in den Monaten von September bis
-              April statt.
+              Die Saison im Hallenvolleyball findet in der Regel in den Monaten
+              von September bis April statt.
             </Text>
           )}
         </Card>
@@ -371,10 +408,15 @@ function TeamMatches({
   );
 }
 
-function TeamSchedule({ team }: { team: NonNullable<ReturnType<typeof useTeamBySlug>["data"]> }) {
+function TeamSchedule({
+  team,
+}: {
+  team: NonNullable<ReturnType<typeof useTeamBySlug>["data"]>;
+}) {
   const { data: locations } = useLocations();
 
-  if (!team.trainingSchedules || team.trainingSchedules.length === 0) return null;
+  if (!team.trainingSchedules || team.trainingSchedules.length === 0)
+    return null;
 
   return (
     <Card>
@@ -382,15 +424,20 @@ function TeamSchedule({ team }: { team: NonNullable<ReturnType<typeof useTeamByS
         <CardTitle>Trainingszeiten</CardTitle>
         <Flex columnGap="xl" rowGap="md" wrap="wrap">
           {team.trainingSchedules.map((schedule) => {
-            const location = locations?.items.find((loc) => loc.id === schedule.locationId);
-            const dayNames = schedule.days.map((d) => `${dayjs().weekday(d).format("dddd")}s`);
+            const location = locations?.items.find(
+              (loc) => loc.id === schedule.locationId,
+            );
+            const dayNames = schedule.days.map(
+              (d) => `${dayjs().weekday(d).format("dddd")}s`,
+            );
             const separator = dayNames.length > 2 ? ", " : " & ";
             const scheduleKey = `${schedule.days.join("-")}-${schedule.startTime}-${schedule.endTime}`;
 
             return (
               <Stack key={scheduleKey} gap={0}>
                 <Text>
-                  {dayNames.join(separator)} {schedule.startTime} - {schedule.endTime} Uhr
+                  {dayNames.join(separator)} {schedule.startTime} -{" "}
+                  {schedule.endTime} Uhr
                 </Text>
                 {location && (
                   <MapsLink
@@ -429,7 +476,9 @@ function MemberList({
       <CardTitle>{title}</CardTitle>
       <Flex wrap="wrap" gap="xl">
         {memberList.map((member) => {
-          const avatarUrl = member.avatarS3Key ? avatarUrlByKey.get(member.avatarS3Key) : undefined;
+          const avatarUrl = member.avatarS3Key
+            ? avatarUrlByKey.get(member.avatarS3Key)
+            : undefined;
           const person = (
             <Group align="center">
               <Avatar src={avatarUrl} name={member.name} />
@@ -448,7 +497,11 @@ function MemberList({
 
           if (member.proxyEmail) {
             return (
-              <Anchor key={member.id} href={`mailto:${member.proxyEmail}`} underline="never">
+              <Anchor
+                key={member.id}
+                href={`mailto:${member.proxyEmail}`}
+                underline="never"
+              >
                 {person}
               </Anchor>
             );
@@ -505,9 +558,17 @@ function TeamTrainers({
   return (
     <Card>
       <Flex wrap="wrap" columnGap="xl" rowGap="md">
-        <MemberList title="Trainer" memberList={trainers} avatarUrlByKey={avatarUrlByKey} />
         <MemberList
-          title={contacts && contacts.length > 1 ? "Ansprechpersonen" : "Ansprechperson"}
+          title="Trainer"
+          memberList={trainers}
+          avatarUrlByKey={avatarUrlByKey}
+        />
+        <MemberList
+          title={
+            contacts && contacts.length > 1
+              ? "Ansprechpersonen"
+              : "Ansprechperson"
+          }
           memberList={contacts}
           avatarUrlByKey={avatarUrlByKey}
         />
@@ -520,7 +581,11 @@ function compareRosterPlayers(
   a: { jerseyNumber?: number; name: string },
   b: { jerseyNumber?: number; name: string },
 ): number {
-  if (a.jerseyNumber != null && b.jerseyNumber != null && a.jerseyNumber !== b.jerseyNumber) {
+  if (
+    a.jerseyNumber != null &&
+    b.jerseyNumber != null &&
+    a.jerseyNumber !== b.jerseyNumber
+  ) {
     return a.jerseyNumber - b.jerseyNumber;
   }
   if ((a.jerseyNumber != null) !== (b.jerseyNumber != null)) {
@@ -584,7 +649,10 @@ function TeamRoster({
   );
 
   const officialsWithRole = useMemo(
-    () => (roster ? dedupeSamsRosterOfficials(roster.officials, { cmsTrainerNames }) : []),
+    () =>
+      roster
+        ? dedupeSamsRosterOfficials(roster.officials, { cmsTrainerNames })
+        : [],
     [cmsTrainerNames, roster],
   );
 
@@ -602,7 +670,12 @@ function TeamRoster({
             {sortedPlayers.map((player) => (
               <Group key={player.uuid} gap="sm" wrap="nowrap" align="center">
                 {player.portraitImageLink ? (
-                  <Avatar src={player.portraitImageLink} name={player.name} size={48} radius="xl" />
+                  <Avatar
+                    src={player.portraitImageLink}
+                    name={player.name}
+                    size={48}
+                    radius="xl"
+                  />
                 ) : (
                   <JerseyNumber number={player.jerseyNumber} />
                 )}
@@ -633,12 +706,23 @@ function TeamRoster({
         )}
         {officialsWithRole.length > 0 && (
           <Stack gap="sm">
-            <Text fw={700} size="sm" c="dimmed" tt="uppercase" style={{ letterSpacing: "0.06em" }}>
+            <Text
+              fw={700}
+              size="sm"
+              c="dimmed"
+              tt="uppercase"
+              style={{ letterSpacing: "0.06em" }}
+            >
               Offizielle
             </Text>
             <SimpleGrid cols={{ base: 1, xs: 2, sm: 3 }} spacing="md">
               {officialsWithRole.map((official) => (
-                <Group key={official.uuid} gap="sm" wrap="nowrap" align="center">
+                <Group
+                  key={official.uuid}
+                  gap="sm"
+                  wrap="nowrap"
+                  align="center"
+                >
                   <Avatar
                     name={rosterOfficialDisplayName(official.name)}
                     size={40}
@@ -663,7 +747,11 @@ function TeamRoster({
   );
 }
 
-function TeamPictures({ team }: { team: NonNullable<ReturnType<typeof useTeamBySlug>["data"]> }) {
+function TeamPictures({
+  team,
+}: {
+  team: NonNullable<ReturnType<typeof useTeamBySlug>["data"]>;
+}) {
   const { data: imageUrls } = useFileUrls(team.pictureS3Keys || []);
 
   if (!team.pictureS3Keys || team.pictureS3Keys.length === 0) return null;

@@ -8,7 +8,9 @@ export type LlmsTeamSummary = {
 };
 
 export function buildLlmsTxt(teams: LlmsTeamSummary[]): string {
-  const sortedTeams = [...teams].sort((a, b) => a.name.localeCompare(b.name, "de"));
+  const sortedTeams = [...teams].sort((a, b) =>
+    a.name.localeCompare(b.name, "de"),
+  );
   const teamLines = sortedTeams.map((team) => {
     const leagueSuffix = team.league ? ` (${team.league})` : "";
     return `- [${team.name}${leagueSuffix}](${canonicalUrl(`/teams/${team.slug}`)})`;

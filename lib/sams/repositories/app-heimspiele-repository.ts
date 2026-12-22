@@ -1,8 +1,16 @@
 import type { DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
 import { docClient } from "@/lib/db/client";
 import { getSamsTableName } from "@/lib/db/env";
-import { deleteItem, getItem, parseDomain, putItem } from "@/lib/db/repositories/dynamo-helpers";
-import { appHeimspieleItemFromDomain, appHeimspieleKeys } from "@/lib/db/sams-keys";
+import {
+  deleteItem,
+  getItem,
+  parseDomain,
+  putItem,
+} from "@/lib/db/repositories/dynamo-helpers";
+import {
+  appHeimspieleItemFromDomain,
+  appHeimspieleKeys,
+} from "@/lib/db/sams-keys";
 import {
   APP_DATASET_CURRENT,
   appHeimspieleSchema,
@@ -27,7 +35,9 @@ export class AppHeimspieleRepository {
     return this.tableName ?? getSamsTableName();
   }
 
-  async get(datasetId: string = APP_DATASET_CURRENT): Promise<AppHeimspieleInput | null> {
+  async get(
+    datasetId: string = APP_DATASET_CURRENT,
+  ): Promise<AppHeimspieleInput | null> {
     const item = await getItem(
       this.documentClient,
       this.table(),
@@ -58,7 +68,11 @@ export class AppHeimspieleRepository {
       },
       "Failed to parse Heimspiele document",
     );
-    await putItem(this.documentClient, this.table(), appHeimspieleItemFromDomain(item));
+    await putItem(
+      this.documentClient,
+      this.table(),
+      appHeimspieleItemFromDomain(item),
+    );
     return item;
   }
 

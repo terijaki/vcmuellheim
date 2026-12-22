@@ -39,19 +39,26 @@ export async function getNewsBySlug(slug: string): Promise<News | null> {
   return newsRepository.getBySlug(slug);
 }
 
-export async function getAdminMemberByPrivateEmail(privateEmail: string): Promise<Member | null> {
+export async function getAdminMemberByPrivateEmail(
+  privateEmail: string,
+): Promise<Member | null> {
   const member = await memberRepository.getByPrivateEmail(privateEmail);
   if (!member) return null;
-  if (member.authRole !== "Admin" && member.authRole !== "Moderator") return null;
+  if (member.authRole !== "Admin" && member.authRole !== "Moderator")
+    return null;
   return memberSchema.parse(member);
 }
 
-export async function getMemberByProxyEmail(proxyEmail: string): Promise<Member | null> {
+export async function getMemberByProxyEmail(
+  proxyEmail: string,
+): Promise<Member | null> {
   const member = await memberRepository.getByProxyEmail(proxyEmail);
   return member ? memberSchema.parse(member) : null;
 }
 
-export async function getAllSamsClubs(): Promise<PaginatedResult<ClubResponse>> {
+export async function getAllSamsClubs(): Promise<
+  PaginatedResult<ClubResponse>
+> {
   const items = await samsClubsRepository.listAll();
   return { items: items.map((item) => ClubResponseSchema.parse(item)) };
 }
@@ -63,28 +70,38 @@ export async function getSamsClubBySportsclubUuid(
   return club ? ClubResponseSchema.parse(club) : null;
 }
 
-export async function getSamsClubByNameSlug(nameSlug: string): Promise<ClubResponse | null> {
+export async function getSamsClubByNameSlug(
+  nameSlug: string,
+): Promise<ClubResponse | null> {
   const club = await samsClubsRepository.getByNameSlug(nameSlug);
   return club ? ClubResponseSchema.parse(club) : null;
 }
 
-export async function getSamsClubByNameSlugPrefix(prefix: string): Promise<ClubResponse | null> {
+export async function getSamsClubByNameSlugPrefix(
+  prefix: string,
+): Promise<ClubResponse | null> {
   const clubs = await samsClubsRepository.queryByNameSlugPrefix(prefix);
   const club = clubs[0];
   return club ? ClubResponseSchema.parse(club) : null;
 }
 
-export async function getAllSamsTeams(): Promise<PaginatedResult<TeamResponse>> {
+export async function getAllSamsTeams(): Promise<
+  PaginatedResult<TeamResponse>
+> {
   const items = await samsTeamsRepository.listAll();
   return { items: items.map((item) => TeamResponseSchema.parse(item)) };
 }
 
-export async function getSamsTeamByUuid(uuid: string): Promise<TeamResponse | null> {
+export async function getSamsTeamByUuid(
+  uuid: string,
+): Promise<TeamResponse | null> {
   const team = await samsTeamsRepository.getById(uuid);
   return team ? TeamResponseSchema.parse(team) : null;
 }
 
-export async function getSamsRosterByTeamUuid(teamUuid: string): Promise<RosterResponse | null> {
+export async function getSamsRosterByTeamUuid(
+  teamUuid: string,
+): Promise<RosterResponse | null> {
   const roster = await samsRostersRepository.getByTeamUuid(teamUuid);
   return roster ? RosterResponseSchema.parse(roster) : null;
 }

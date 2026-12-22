@@ -10,7 +10,8 @@ export async function seedVolunteerEventsData(ctx: SeedContext): Promise<void> {
       id: crypto.randomUUID(),
       type: "volunteerEvent" as const,
       title: "Frühjahrsputz im Vereinsheim",
-      description: "Gemeinsames Aufräumen und Aufbereiten des Vereinsheims für die neue Saison.",
+      description:
+        "Gemeinsames Aufräumen und Aufbereiten des Vereinsheims für die neue Saison.",
       location: "Vereinsheim VC Müllheim",
       organizerName: "Miriam Weber",
       organizerEmail: "volunteer@vc-muellheim.de",
@@ -18,8 +19,18 @@ export async function seedVolunteerEventsData(ctx: SeedContext): Promise<void> {
         {
           id: crypto.randomUUID(),
           label: "Aufräumen und Staub wischen",
-          startDate: dayjs().subtract(32, "days").hour(9).minute(0).second(0).toISOString(),
-          endDate: dayjs().subtract(32, "days").hour(12).minute(0).second(0).toISOString(),
+          startDate: dayjs()
+            .subtract(32, "days")
+            .hour(9)
+            .minute(0)
+            .second(0)
+            .toISOString(),
+          endDate: dayjs()
+            .subtract(32, "days")
+            .hour(12)
+            .minute(0)
+            .second(0)
+            .toISOString(),
           roles: [
             {
               id: crypto.randomUUID(),
@@ -40,8 +51,18 @@ export async function seedVolunteerEventsData(ctx: SeedContext): Promise<void> {
         {
           id: crypto.randomUUID(),
           label: "Aufräumen und Staub wischen",
-          startDate: dayjs().subtract(31, "day").hour(10).minute(0).second(0).toISOString(),
-          endDate: dayjs().subtract(31, "day").hour(13).minute(0).second(0).toISOString(),
+          startDate: dayjs()
+            .subtract(31, "day")
+            .hour(10)
+            .minute(0)
+            .second(0)
+            .toISOString(),
+          endDate: dayjs()
+            .subtract(31, "day")
+            .hour(13)
+            .minute(0)
+            .second(0)
+            .toISOString(),
           roles: [
             {
               id: crypto.randomUUID(),
@@ -62,8 +83,18 @@ export async function seedVolunteerEventsData(ctx: SeedContext): Promise<void> {
         {
           id: crypto.randomUUID(),
           label: "Fenster und Spiegel polieren",
-          startDate: dayjs().subtract(31, "day").hour(13).minute(0).second(0).toISOString(),
-          endDate: dayjs().subtract(31, "day").hour(16).minute(0).second(0).toISOString(),
+          startDate: dayjs()
+            .subtract(31, "day")
+            .hour(13)
+            .minute(0)
+            .second(0)
+            .toISOString(),
+          endDate: dayjs()
+            .subtract(31, "day")
+            .hour(16)
+            .minute(0)
+            .second(0)
+            .toISOString(),
           roles: [
             {
               id: crypto.randomUUID(),
@@ -89,7 +120,8 @@ export async function seedVolunteerEventsData(ctx: SeedContext): Promise<void> {
       id: crypto.randomUUID(),
       type: "volunteerEvent" as const,
       title: "Kartenverkauf beim Sommerturnier",
-      description: "Hilf beim Verkauf der Eintrittskarten und an der Information am Turniertag.",
+      description:
+        "Hilf beim Verkauf der Eintrittskarten und an der Information am Turniertag.",
       location: "Römerhalle Müllheim",
       organizerName: "Lars Zimmermann",
       organizerEmail: "turnierhilfe@vc-muellheim.de",
@@ -97,13 +129,24 @@ export async function seedVolunteerEventsData(ctx: SeedContext): Promise<void> {
         {
           id: crypto.randomUUID(),
           label: "Kartenverkauf am Eingang",
-          startDate: dayjs().add(10, "days").hour(8).minute(30).second(0).toISOString(),
-          endDate: dayjs().add(10, "days").hour(12).minute(0).second(0).toISOString(),
+          startDate: dayjs()
+            .add(10, "days")
+            .hour(8)
+            .minute(30)
+            .second(0)
+            .toISOString(),
+          endDate: dayjs()
+            .add(10, "days")
+            .hour(12)
+            .minute(0)
+            .second(0)
+            .toISOString(),
           roles: [
             {
               id: crypto.randomUUID(),
               label: "Kassenhilfe",
-              description: "Eintrittskarten verkaufen und Besucher informieren.",
+              description:
+                "Eintrittskarten verkaufen und Besucher informieren.",
               minCapacity: 1,
               maxCapacity: 2,
             },
@@ -126,8 +169,18 @@ export async function seedVolunteerEventsData(ctx: SeedContext): Promise<void> {
         {
           id: crypto.randomUUID(),
           label: "Check-in und Begrüßung",
-          startDate: dayjs().add(3, "weeks").hour(14).minute(0).second(0).toISOString(),
-          endDate: dayjs().add(3, "weeks").hour(16).minute(0).second(0).toISOString(),
+          startDate: dayjs()
+            .add(3, "weeks")
+            .hour(14)
+            .minute(0)
+            .second(0)
+            .toISOString(),
+          endDate: dayjs()
+            .add(3, "weeks")
+            .hour(16)
+            .minute(0)
+            .second(0)
+            .toISOString(),
           roles: [
             {
               id: crypto.randomUUID(),
@@ -141,8 +194,18 @@ export async function seedVolunteerEventsData(ctx: SeedContext): Promise<void> {
         {
           id: crypto.randomUUID(),
           label: "Küche und Getränke",
-          startDate: dayjs().add(3, "weeks").hour(15).minute(0).second(0).toISOString(),
-          endDate: dayjs().add(3, "weeks").hour(18).minute(0).second(0).toISOString(),
+          startDate: dayjs()
+            .add(3, "weeks")
+            .hour(15)
+            .minute(0)
+            .second(0)
+            .toISOString(),
+          endDate: dayjs()
+            .add(3, "weeks")
+            .hour(18)
+            .minute(0)
+            .second(0)
+            .toISOString(),
           roles: [
             {
               id: crypto.randomUUID(),

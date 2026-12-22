@@ -12,7 +12,12 @@ import { withTimestamps } from "../dynamo";
 import { parseServerArray, parseServerData } from "../schema-parse";
 import { resolveNullableUpdates } from "./patch-helpers";
 
-const teamInputSchema = teamSchema.omit({ id: true, createdAt: true, updatedAt: true, slug: true });
+const teamInputSchema = teamSchema.omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  slug: true,
+});
 
 const teamUpdateDataSchema = teamSchema
   .omit({ id: true, createdAt: true, updatedAt: true, slug: true })
@@ -38,12 +43,16 @@ export async function handleListTeams() {
 
 export async function handleGetTeamBySlug(slug: string) {
   const team = await teamRepository.getBySlug(slug);
-  return team ? parseServerData(teamSchema, team, "Failed to parse team data") : null;
+  return team
+    ? parseServerData(teamSchema, team, "Failed to parse team data")
+    : null;
 }
 
 export async function handleGetTeamById(id: string) {
   const team = await teamRepository.getById(id);
-  return team ? parseServerData(teamSchema, team, "Failed to parse team data") : null;
+  return team
+    ? parseServerData(teamSchema, team, "Failed to parse team data")
+    : null;
 }
 
 function storedExperienceLevels(
@@ -75,8 +84,15 @@ export async function handleUpdateTeam(id: string, updates: TeamUpdateInput) {
   const existing = await teamRepository.getById(id);
   if (!existing) throw new Error("Team not found");
 
-  const { description, sbvvTeamId, ageGroup, league, name, experienceLevels, ...restUpdates } =
-    updates;
+  const {
+    description,
+    sbvvTeamId,
+    ageGroup,
+    league,
+    name,
+    experienceLevels,
+    ...restUpdates
+  } = updates;
   const { setFields: nullableFields, removeKeys } = resolveNullableUpdates({
     description,
     sbvvTeamId,

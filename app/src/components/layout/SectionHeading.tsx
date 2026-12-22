@@ -1,4 +1,10 @@
-import { Center, Divider, type MantineColor, Stack, Title } from "@mantine/core";
+import {
+  Center,
+  Divider,
+  type MantineColor,
+  Stack,
+  Title,
+} from "@mantine/core";
 
 export default function SectionHeading({
   text,

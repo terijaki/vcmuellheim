@@ -1,9 +1,14 @@
-import { describe, expect, it } from "vite-plus/test";
-import { buildOtpEmailHtml, buildOtpEmailSubject, buildOtpEmailText } from "./auth-otp-email";
+import { describe, expect, it } from "vitest";
+import {
+  buildOtpEmailHtml,
+  buildOtpEmailSubject,
+  buildOtpEmailText,
+} from "./auth-otp-email";
 
 const BASE_OPTIONS = {
   otp: "123456",
-  otpLoginLink: "https://vcmuellheim.de/admin/otp-login?email=test%40example.com&otp=123456",
+  otpLoginLink:
+    "https://vcmuellheim.de/admin/otp-login?email=test%40example.com&otp=123456",
   clubShortName: "VCM",
   domain: "vcmuellheim.de",
   expirationMinutes: 10,

@@ -52,7 +52,12 @@ export function findInstalledPackageVersions(
           if (!scoped.isDirectory()) {
             continue;
           }
-          const nested = join(nodeModulesDir, entry.name, scoped.name, "node_modules");
+          const nested = join(
+            nodeModulesDir,
+            entry.name,
+            scoped.name,
+            "node_modules",
+          );
           if (existsSync(nested)) {
             visitNodeModules(nested);
           }

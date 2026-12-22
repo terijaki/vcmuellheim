@@ -4,7 +4,9 @@ export type TimestampFields = Pick<BaseEntity, "createdAt" | "updatedAt">;
 
 const IMMUTABLE_UPDATE_KEYS = new Set(["id", "createdAt"]);
 
-export function withTimestamps<T extends Record<string, unknown>>(item: T): T & TimestampFields {
+export function withTimestamps<T extends Record<string, unknown>>(
+  item: T,
+): T & TimestampFields {
   const now = new Date().toISOString();
   return {
     ...item,

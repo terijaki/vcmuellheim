@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import { buildSitemapXml } from "./sitemap-xml";
 
 describe("buildSitemapXml", () => {
@@ -6,7 +6,10 @@ describe("buildSitemapXml", () => {
     const xml = buildSitemapXml(
       [
         { path: "/" },
-        { path: "/news/11111111-1111-4111-8111-111111111111", lastmod: "2024-06-01T12:00:00.000Z" },
+        {
+          path: "/news/11111111-1111-4111-8111-111111111111",
+          lastmod: "2024-06-01T12:00:00.000Z",
+        },
       ],
       "https://example.com",
     );

@@ -5,7 +5,10 @@ export function featureBranchSeedToken(branchName: string): string {
   return createHash("sha256").update(branchName).digest("hex");
 }
 
-export function seedTokenMatches(branchName: string, presented: string): boolean {
+export function seedTokenMatches(
+  branchName: string,
+  presented: string,
+): boolean {
   const expected = Buffer.from(featureBranchSeedToken(branchName));
   const actual = Buffer.from(presented);
   if (expected.length !== actual.length) return false;
@@ -27,7 +30,9 @@ export function authorizeFeatureBranchSeed(input: {
     return { ok: false, status: 404 };
   }
   const header = input.authorizationHeader ?? "";
-  const token = header.startsWith("Bearer ") ? header.slice("Bearer ".length).trim() : "";
+  const token = header.startsWith("Bearer ")
+    ? header.slice("Bearer ".length).trim()
+    : "";
   if (!seedTokenMatches(input.branchName, token)) {
     return { ok: false, status: 401 };
   }

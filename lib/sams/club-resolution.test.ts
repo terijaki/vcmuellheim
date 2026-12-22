@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import {
   filterConfiguredSamsClubs,
   findMissingConfiguredClubSlugs,
@@ -42,9 +42,17 @@ describe("resolveConfiguredSamsClubsFromRecords", () => {
 describe("filterConfiguredSamsClubs", () => {
   it("keeps only configured target clubs with a sportsclub UUID", () => {
     const filtered = filterConfiguredSamsClubs([
-      { nameSlug: "vc-muellheim", sportsclubUuid: "uuid-a", name: "VC Müllheim" },
+      {
+        nameSlug: "vc-muellheim",
+        sportsclubUuid: "uuid-a",
+        name: "VC Müllheim",
+      },
       { nameSlug: "other-club", sportsclubUuid: "uuid-b", name: "Other" },
-      { nameSlug: "markgraefler-volleys", sportsclubUuid: "uuid-c", name: "Markgräfler Volleys" },
+      {
+        nameSlug: "markgraefler-volleys",
+        sportsclubUuid: "uuid-c",
+        name: "Markgräfler Volleys",
+      },
     ]);
 
     expect(filtered.map((c) => c.nameSlug).sort()).toEqual([

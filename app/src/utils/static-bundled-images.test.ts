@@ -26,17 +26,23 @@ describe("static-bundled-images", () => {
 
   it("sets literal fallback background and image-set custom property", () => {
     const style = staticBundledBackgroundImageStyle("backgrounds/pageheading");
-    expect(style.backgroundImage).toBe('url("/assets/backgrounds/pageheading.jpg")');
+    expect(style.backgroundImage).toBe(
+      'url("/assets/backgrounds/pageheading.jpg")',
+    );
     expect(style["--static-bg-image-set"]).toContain('type("image/webp")');
     expect(style["--static-bg-image-set"]).toContain('type("image/jpeg")');
     expect(style["--static-bg-image-set"]).toContain("pageheading.webp");
   });
 
   it("has webp and fallback files on disk for every registry entry", () => {
-    for (const id of Object.keys(STATIC_BUNDLED_IMAGES) as StaticBundledImageId[]) {
+    for (const id of Object.keys(
+      STATIC_BUNDLED_IMAGES,
+    ) as StaticBundledImageId[]) {
       const { webp, fallback } = getStaticBundledImage(id);
       expect(existsSync(publicAssetPath(webp)), `missing ${webp}`).toBe(true);
-      expect(existsSync(publicAssetPath(fallback)), `missing ${fallback}`).toBe(true);
+      expect(existsSync(publicAssetPath(fallback)), `missing ${fallback}`).toBe(
+        true,
+      );
     }
   });
 });

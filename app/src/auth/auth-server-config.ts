@@ -10,7 +10,11 @@ import { SESv2Client, SendEmailCommand } from "@aws-sdk/client-sesv2";
 import { Club, Mail } from "@project.config";
 import { betterAuth } from "better-auth";
 import { emailOTP } from "better-auth/plugins";
-import { buildOtpEmailHtml, buildOtpEmailSubject, buildOtpEmailText } from "./auth-otp-email";
+import {
+  buildOtpEmailHtml,
+  buildOtpEmailSubject,
+  buildOtpEmailText,
+} from "./auth-otp-email";
 import { memberAuthAdapter } from "./auth-member-adapter";
 import { dynamoDBSecondaryStorage } from "./auth-secondary-storage";
 import { getMemberByProxyEmail } from "../server/queries";
@@ -62,7 +66,11 @@ function resolveAppOrigin(request?: Request): string {
   return `https://${Club.domain}`;
 }
 
-function createOtpLoginLink(email: string, otp: string, request?: Request): string {
+function createOtpLoginLink(
+  email: string,
+  otp: string,
+  request?: Request,
+): string {
   const loginUrl = new URL("/admin/otp-login", resolveAppOrigin(request));
   loginUrl.searchParams.set("email", email);
   loginUrl.searchParams.set("otp", otp);
@@ -158,7 +166,9 @@ function createAuth() {
 
           await sesClient.send(
             new SendEmailCommand({
-              FromEmailAddress: isProd ? Mail.prod.systemFromEmail : Mail.dev.systemFromEmail,
+              FromEmailAddress: isProd
+                ? Mail.prod.systemFromEmail
+                : Mail.dev.systemFromEmail,
               Destination: { ToAddresses: [targetEmail] },
               Content: {
                 Simple: {

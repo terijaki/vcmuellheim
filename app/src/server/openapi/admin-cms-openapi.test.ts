@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import { buildAdminCmsOpenApiDocument } from "./admin-cms-openapi";
 
 describe("admin CMS OpenAPI document", () => {
@@ -8,13 +8,19 @@ describe("admin CMS OpenAPI document", () => {
     expect(doc.openapi).toBe("3.1.0");
     expect(doc.servers[0]?.url).toBe("https://dev.new.vcmuellheim.de");
     expect(doc.paths["/api/admin/news"]).toBeDefined();
-    const newsById = doc.paths["/api/admin/news/{id}"] as { patch?: unknown; delete?: unknown };
+    const newsById = doc.paths["/api/admin/news/{id}"] as {
+      patch?: unknown;
+      delete?: unknown;
+    };
     expect(newsById.patch).toBeDefined();
     expect(newsById.delete).toBeDefined();
     expect(doc.paths["/api/admin/news/{id}/publish"]).toBeDefined();
     expect(doc.paths["/api/admin/media/upload-url"]).toBeDefined();
     expect(doc.paths["/api/admin/media/process"]).toBeDefined();
-    const events = doc.paths["/api/admin/events"] as { get?: unknown; post?: unknown };
+    const events = doc.paths["/api/admin/events"] as {
+      get?: unknown;
+      post?: unknown;
+    };
     expect(events.get).toBeDefined();
     expect(events.post).toBeDefined();
     const eventById = doc.paths["/api/admin/events/{id}"] as {
@@ -25,7 +31,10 @@ describe("admin CMS OpenAPI document", () => {
     expect(eventById.get).toBeDefined();
     expect(eventById.patch).toBeDefined();
     expect(eventById.delete).toBeDefined();
-    const teams = doc.paths["/api/admin/teams"] as { get?: unknown; post?: unknown };
+    const teams = doc.paths["/api/admin/teams"] as {
+      get?: unknown;
+      post?: unknown;
+    };
     expect(teams.get).toBeDefined();
     expect(teams.post).toBeDefined();
     const teamById = doc.paths["/api/admin/teams/{id}"] as {
@@ -42,14 +51,21 @@ describe("admin CMS OpenAPI document", () => {
     };
     expect(volunteerEvents.get).toBeDefined();
     expect(volunteerEvents.post).toBeDefined();
-    const volunteerEventById = doc.paths["/api/admin/volunteer-events/{id}"] as {
+    const volunteerEventById = doc.paths[
+      "/api/admin/volunteer-events/{id}"
+    ] as {
       get?: unknown;
       patch?: unknown;
     };
     expect(volunteerEventById.get).toBeDefined();
     expect(volunteerEventById.patch).toBeDefined();
-    expect(doc.paths["/api/admin/volunteer-events/{id}/registrations"]).toBeDefined();
-    const bus = doc.paths["/api/admin/bus"] as { get?: unknown; post?: unknown };
+    expect(
+      doc.paths["/api/admin/volunteer-events/{id}/registrations"],
+    ).toBeDefined();
+    const bus = doc.paths["/api/admin/bus"] as {
+      get?: unknown;
+      post?: unknown;
+    };
     expect(bus.get).toBeDefined();
     expect(bus.post).toBeDefined();
     const busById = doc.paths["/api/admin/bus/{id}"] as {
@@ -66,7 +82,9 @@ describe("admin CMS OpenAPI document", () => {
     expect(doc.components.schemas.CreateEventRequest).toBeDefined();
     expect(doc.components.schemas.Team).toBeDefined();
     expect(doc.components.schemas.TrainingSchedule).toBeDefined();
-    const teamSchema = doc.components.schemas.Team as { properties?: Record<string, unknown> };
+    const teamSchema = doc.components.schemas.Team as {
+      properties?: Record<string, unknown>;
+    };
     expect(teamSchema.properties?.pictureUrls).toBeDefined();
     expect(teamSchema.properties?.experienceLevels).toBeDefined();
     const uploadRequest = doc.components.schemas.MediaUploadUrlRequest as {

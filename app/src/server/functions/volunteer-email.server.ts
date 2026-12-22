@@ -163,7 +163,14 @@ function buildConfirmedDuplicateHtml(opts: {
   organizerName: string;
   organizerEmail: string;
 }): string {
-  const { firstName, eventTitle, shiftLabel, shiftDate, organizerName, organizerEmail } = opts;
+  const {
+    firstName,
+    eventTitle,
+    shiftLabel,
+    shiftDate,
+    organizerName,
+    organizerEmail,
+  } = opts;
   return `<p>Hallo ${firstName},</p>
 <p>du bist bereits für <strong>${eventTitle}</strong> angemeldet:</p>
 <p><strong>${shiftLabel}</strong> am <strong>${shiftDate}</strong>.</p>
@@ -180,7 +187,14 @@ function buildVolunteerCancellationHtml(opts: {
   organizerName: string;
   organizerEmail: string;
 }): string {
-  const { firstName, eventTitle, shiftLabel, shiftDate, organizerName, organizerEmail } = opts;
+  const {
+    firstName,
+    eventTitle,
+    shiftLabel,
+    shiftDate,
+    organizerName,
+    organizerEmail,
+  } = opts;
   return `<p>Hallo ${firstName},</p>
 <p>deine Anmeldung wurde storniert.</p>
 <p><strong>Veranstaltung:</strong> ${eventTitle}<br>
@@ -199,7 +213,14 @@ function buildOrganizerNotificationHtml(opts: {
   roleLabel: string;
   organizerName: string;
 }): string {
-  const { volunteerName, volunteerEmail, eventTitle, shiftLabel, shiftDate, roleLabel } = opts;
+  const {
+    volunteerName,
+    volunteerEmail,
+    eventTitle,
+    shiftLabel,
+    shiftDate,
+    roleLabel,
+  } = opts;
   const safeVolunteerName = escapeHtml(volunteerName);
   const safeVolunteerEmail = escapeHtml(volunteerEmail);
   const safeEventTitle = escapeHtml(eventTitle);
@@ -239,7 +260,8 @@ function buildOrganizerCancellationNotificationHtml(opts: {
     organizerName,
     canceledBy,
   } = opts;
-  const sourceLabel = canceledBy === "volunteer" ? "Selbststornierung" : "Admin-Stornierung";
+  const sourceLabel =
+    canceledBy === "volunteer" ? "Selbststornierung" : "Admin-Stornierung";
   return `<p>Hallo ${escapeHtml(organizerName)},</p>
 <p>eine Anmeldung wurde storniert.</p>
 <hr/>
@@ -273,7 +295,8 @@ export async function sendVolunteerConfirmationEmail(opts: {
   const { toEmail, firstName, event, shiftId, tokenId } = opts;
 
   const shift = event.shifts.find((s) => s.id === shiftId);
-  if (!shift) throw new Error(`Shift ${shiftId} not found on event ${event.id}`);
+  if (!shift)
+    throw new Error(`Shift ${shiftId} not found on event ${event.id}`);
 
   const confirmationUrl = `${appBaseUrl()}${routePath("/e/$uuid", { uuid: event.id })}?token=${encodeURIComponent(tokenId)}`;
   const shiftDate = formatShiftDate(shift);
@@ -297,7 +320,10 @@ export async function sendVolunteerConfirmationEmail(opts: {
       Destination: { ToAddresses: [toEmail] },
       Content: {
         Simple: {
-          Subject: { Data: `Anmeldung bestätigen: ${event.title}`, Charset: "UTF-8" },
+          Subject: {
+            Data: `Anmeldung bestätigen: ${event.title}`,
+            Charset: "UTF-8",
+          },
           Body: {
             Html: { Data: html, Charset: "UTF-8" },
             Text: {
@@ -319,7 +345,8 @@ export async function sendVolunteerReceiptEmail(opts: {
   const { signup, event } = opts;
 
   const shift = event.shifts.find((s) => s.id === signup.shiftId);
-  if (!shift) throw new Error(`Shift ${signup.shiftId} not found on event ${event.id}`);
+  if (!shift)
+    throw new Error(`Shift ${signup.shiftId} not found on event ${event.id}`);
 
   const icsContent = buildIcsAttachment(event, signup.shiftId);
   const eventUrl = `${appBaseUrl()}${routePath("/e/$uuid", { uuid: event.id })}`;
@@ -396,9 +423,12 @@ export async function sendVolunteerOrganizerNotificationEmail(opts: {
   const { signup, event } = opts;
 
   const shift = event.shifts.find((s) => s.id === signup.shiftId);
-  if (!shift) throw new Error(`Shift ${signup.shiftId} not found on event ${event.id}`);
+  if (!shift)
+    throw new Error(`Shift ${signup.shiftId} not found on event ${event.id}`);
 
-  const assignedRoleLabel = shift.roles.find((role) => role.id === signup.assignedRoleId)?.label;
+  const assignedRoleLabel = shift.roles.find(
+    (role) => role.id === signup.assignedRoleId,
+  )?.label;
   const roleLabel = assignedRoleLabel ?? "Noch nicht zugewiesen";
   const volunteerName = `${signup.firstName} ${signup.lastName}`;
   const shiftDate = formatShiftDate(shift);
@@ -446,7 +476,8 @@ export async function sendVolunteerConfirmedDuplicateEmail(opts: {
 }): Promise<void> {
   const { toEmail, firstName, event, shiftId } = opts;
   const shift = event.shifts.find((s) => s.id === shiftId);
-  if (!shift) throw new Error(`Shift ${shiftId} not found on event ${event.id}`);
+  if (!shift)
+    throw new Error(`Shift ${shiftId} not found on event ${event.id}`);
 
   const shiftDate = formatShiftDate(shift);
   const organizerEmail = event.organizerEmail;
@@ -467,7 +498,10 @@ export async function sendVolunteerConfirmedDuplicateEmail(opts: {
       Destination: { ToAddresses: [toEmail] },
       Content: {
         Simple: {
-          Subject: { Data: `Bereits angemeldet: ${event.title}`, Charset: "UTF-8" },
+          Subject: {
+            Data: `Bereits angemeldet: ${event.title}`,
+            Charset: "UTF-8",
+          },
           Body: {
             Html: { Data: html, Charset: "UTF-8" },
           },
@@ -483,7 +517,8 @@ export async function sendVolunteerCancellationEmail(opts: {
 }): Promise<void> {
   const { signup, event } = opts;
   const shift = event.shifts.find((s) => s.id === signup.shiftId);
-  if (!shift) throw new Error(`Shift ${signup.shiftId} not found on event ${event.id}`);
+  if (!shift)
+    throw new Error(`Shift ${signup.shiftId} not found on event ${event.id}`);
 
   const shiftDate = formatShiftDate(shift);
   const html = buildVolunteerCancellationHtml({
@@ -503,7 +538,10 @@ export async function sendVolunteerCancellationEmail(opts: {
       Destination: { ToAddresses: [signup.email] },
       Content: {
         Simple: {
-          Subject: { Data: `Anmeldung storniert: ${event.title}`, Charset: "UTF-8" },
+          Subject: {
+            Data: `Anmeldung storniert: ${event.title}`,
+            Charset: "UTF-8",
+          },
           Body: {
             Html: { Data: html, Charset: "UTF-8" },
           },
@@ -520,9 +558,12 @@ export async function sendVolunteerOrganizerCancellationNotificationEmail(opts: 
 }): Promise<void> {
   const { signup, event, canceledBy } = opts;
   const shift = event.shifts.find((s) => s.id === signup.shiftId);
-  if (!shift) throw new Error(`Shift ${signup.shiftId} not found on event ${event.id}`);
+  if (!shift)
+    throw new Error(`Shift ${signup.shiftId} not found on event ${event.id}`);
 
-  const assignedRoleLabel = shift.roles.find((role) => role.id === signup.assignedRoleId)?.label;
+  const assignedRoleLabel = shift.roles.find(
+    (role) => role.id === signup.assignedRoleId,
+  )?.label;
   const roleLabel = assignedRoleLabel ?? "Noch nicht zugewiesen";
   const volunteerName = `${signup.firstName} ${signup.lastName}`;
   const shiftDate = formatShiftDate(shift);

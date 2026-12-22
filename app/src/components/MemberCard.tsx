@@ -21,7 +21,9 @@ export default function MemberCard({
     roleTitle,
     avatarUrl: signedAvatarUrl,
   } = member;
-  const { data: fetchedAvatarUrl } = useFileUrl(signedAvatarUrl ? undefined : avatarS3Key);
+  const { data: fetchedAvatarUrl } = useFileUrl(
+    signedAvatarUrl ? undefined : avatarS3Key,
+  );
   const avatarUrl = signedAvatarUrl ?? fetchedAvatarUrl;
   return (
     <Card
@@ -56,19 +58,33 @@ export default function MemberCard({
           </Stack>
           <Stack flex={1} gap={0} justify="space-around">
             <Stack flex={1} justify="center" p="xs">
-              <Text lineClamp={2} c={dark ? "white" : undefined} fw={dark ? "bold" : undefined}>
+              <Text
+                lineClamp={2}
+                c={dark ? "white" : undefined}
+                fw={dark ? "bold" : undefined}
+              >
                 {name}
               </Text>
             </Stack>
             {show === "roles" && roleTitle && (
-              <Center p={2} c="white" bg="blumine" display={{ base: "flex", xs: "none" }}>
+              <Center
+                p={2}
+                c="white"
+                bg="blumine"
+                display={{ base: "flex", xs: "none" }}
+              >
                 <Text size="xs">{roleTitle}</Text>
               </Center>
             )}
           </Stack>
         </Group>
         {show === "roles" && roleTitle && (
-          <Center p={2} c="white" bg="blumine" display={{ base: "none", xs: "flex" }}>
+          <Center
+            p={2}
+            c="white"
+            bg="blumine"
+            display={{ base: "none", xs: "flex" }}
+          >
             <Text size="xs">{roleTitle}</Text>
           </Center>
         )}

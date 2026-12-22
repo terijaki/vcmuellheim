@@ -1,4 +1,9 @@
-import { BackgroundImage, Box, type BoxProps, type MantineRadius } from "@mantine/core";
+import {
+  BackgroundImage,
+  Box,
+  type BoxProps,
+  type MantineRadius,
+} from "@mantine/core";
 import type { CSSProperties, ReactNode } from "react";
 import {
   staticBundledBackgroundImageStyle,
@@ -53,10 +58,26 @@ export function OptionalStaticBackgroundImage({
   ...rest
 }: OptionalStaticBackgroundImageProps) {
   if (src) {
-    return <BackgroundImage src={src} style={style} className={className} {...rest} />;
+    return (
+      <BackgroundImage
+        src={src}
+        style={style}
+        className={className}
+        {...rest}
+      />
+    );
   }
   if (!imageId) {
-    throw new Error("OptionalStaticBackgroundImage requires either src or imageId");
+    throw new Error(
+      "OptionalStaticBackgroundImage requires either src or imageId",
+    );
   }
-  return <StaticBackgroundImage imageId={imageId} style={style} className={className} {...rest} />;
+  return (
+    <StaticBackgroundImage
+      imageId={imageId}
+      style={style}
+      className={className}
+      {...rest}
+    />
+  );
 }

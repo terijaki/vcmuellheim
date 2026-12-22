@@ -1,4 +1,7 @@
-import { FaFacebook as IconFacebook, FaInstagram as IconInstagram } from "@webapp/components/icons";
+import {
+  FaFacebook as IconFacebook,
+  FaInstagram as IconInstagram,
+} from "@webapp/components/icons";
 import { Instagram } from "@project.config";
 
 export default function socialList() {

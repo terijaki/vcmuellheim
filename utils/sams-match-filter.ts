@@ -8,13 +8,23 @@ type MatchWithResult = {
   hasResult?: boolean;
 };
 
-function compareMatchDates(a: MatchWithResult, b: MatchWithResult, ascending: boolean): number {
+function compareMatchDates(
+  a: MatchWithResult,
+  b: MatchWithResult,
+  ascending: boolean,
+): number {
   if (!a.date) return 1;
   if (!b.date) return -1;
   const aDate = dayjs(a.date);
   const bDate = dayjs(b.date);
   if (aDate.isSame(bDate)) return 0;
-  return ascending ? (aDate.isBefore(bDate) ? -1 : 1) : aDate.isAfter(bDate) ? -1 : 1;
+  return ascending
+    ? aDate.isBefore(bDate)
+      ? -1
+      : 1
+    : aDate.isAfter(bDate)
+      ? -1
+      : 1;
 }
 
 function filterAndSortByRange<T extends MatchWithResult>(
@@ -25,7 +35,9 @@ function filterAndSortByRange<T extends MatchWithResult>(
     range === "future"
       ? matches.filter((match) => !match.hasResult)
       : matches.filter((match) => !!match.hasResult);
-  return [...filtered].sort((a, b) => compareMatchDates(a, b, range === "future"));
+  return [...filtered].sort((a, b) =>
+    compareMatchDates(a, b, range === "future"),
+  );
 }
 
 /** Post-fetch range/limit filtering for SAMS league matches (after API pagination). */
@@ -62,5 +74,7 @@ export function filterHomeMatches<T extends MatchWithHostTeam>(
   matches: readonly T[],
   ownedTeamUuids: ReadonlySet<string>,
 ): T[] {
-  return matches.filter((match) => isMatchHostedByOwnedTeam(match, ownedTeamUuids));
+  return matches.filter((match) =>
+    isMatchHostedByOwnedTeam(match, ownedTeamUuids),
+  );
 }

@@ -1,8 +1,11 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect, it } from "vite-plus/test";
-import { assertCanonicalBunVersion, readCanonicalBunVersion } from "./bun-version.ts";
+import { describe, expect, it } from "vitest";
+import {
+  assertCanonicalBunVersion,
+  readCanonicalBunVersion,
+} from "./bun-version.ts";
 
 const repoRoot = join(import.meta.dirname, "..");
 
@@ -17,12 +20,21 @@ function bumpPatch(version: string): string {
 }
 
 function writeFixture(root: string, canonical: string, pinned: string): void {
-  writeFileSync(join(root, "package.json"), `{"packageManager":"bun@${canonical}"}\n`);
+  writeFileSync(
+    join(root, "package.json"),
+    `{"packageManager":"bun@${canonical}"}\n`,
+  );
   writeFileSync(join(root, "Dockerfile"), `FROM oven/bun:${pinned}\n`);
   writeFileSync(join(root, ".bun-version"), `${pinned}\n`);
   writeFileSync(join(root, ".tool-versions"), `bun ${pinned}\n`);
-  writeFileSync(join(root, "package-deps.json"), `{"devDependencies":{"bun-types":"${pinned}"}}\n`);
-  writeFileSync(join(root, "runtime.ts"), `export const BUN_VERSION = "${pinned}" as const;\n`);
+  writeFileSync(
+    join(root, "package-deps.json"),
+    `{"devDependencies":{"bun-types":"${pinned}"}}\n`,
+  );
+  writeFileSync(
+    join(root, "runtime.ts"),
+    `export const BUN_VERSION = "${pinned}" as const;\n`,
+  );
   writeFileSync(join(root, "ci.yml"), `bun-version: "${pinned}"\n`);
   writeFileSync(
     join(root, "release.txt"),
@@ -35,17 +47,21 @@ describe("canonical Bun version", () => {
     const text = readFileSync(join(repoRoot, "package.json"), "utf8");
     const packageJson = JSON.parse(text) as { packageManager: string };
 
-    expect(packageJson.packageManager).toBe(`bun@${readCanonicalBunVersion(text)}`);
-  });
-
-  it("names package.json when packageManager is not an exact Bun pin", () => {
-    expect(() => readCanonicalBunVersion(`{"packageManager":"npm@10.9.2"}`)).toThrow(
-      /Canonical file: package\.json/,
+    expect(packageJson.packageManager).toBe(
+      `bun@${readCanonicalBunVersion(text)}`,
     );
   });
 
+  it("names package.json when packageManager is not an exact Bun pin", () => {
+    expect(() =>
+      readCanonicalBunVersion(`{"packageManager":"npm@10.9.2"}`),
+    ).toThrow(/Canonical file: package\.json/);
+  });
+
   it("accepts consumers that pin the package.json version", () => {
-    const canonical = readCanonicalBunVersion(readFileSync(join(repoRoot, "package.json"), "utf8"));
+    const canonical = readCanonicalBunVersion(
+      readFileSync(join(repoRoot, "package.json"), "utf8"),
+    );
     const root = mkdtempSync(join(tmpdir(), "bun-version-match-"));
     try {
       writeFixture(root, canonical, canonical);
@@ -56,7 +72,9 @@ describe("canonical Bun version", () => {
   });
 
   it("fails naming package.json when a hardcoded Bun version disagrees", () => {
-    const canonical = readCanonicalBunVersion(readFileSync(join(repoRoot, "package.json"), "utf8"));
+    const canonical = readCanonicalBunVersion(
+      readFileSync(join(repoRoot, "package.json"), "utf8"),
+    );
     const drifted = bumpPatch(canonical);
     const root = mkdtempSync(join(tmpdir(), "bun-version-drift-"));
     try {

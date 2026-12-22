@@ -51,5 +51,7 @@ export function formatTrainingSlots(
   options: { compact?: boolean } = {},
 ): string[] {
   if (!schedules?.length) return [];
-  return schedules.map((schedule) => formatTrainingSlot(schedule, locations, options));
+  return schedules.map((schedule) =>
+    formatTrainingSlot(schedule, locations, options),
+  );
 }

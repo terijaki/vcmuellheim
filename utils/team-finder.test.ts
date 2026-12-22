@@ -57,16 +57,25 @@ const sampleTeams: FinderTeam[] = [
   },
 ];
 
-function walkLeafTeams(teams: readonly FinderTeam[], answers: FinderAnswers = {}): FinderTeam[][] {
+function walkLeafTeams(
+  teams: readonly FinderTeam[],
+  answers: FinderAnswers = {},
+): FinderTeam[][] {
   const step = nextFinderStep(teams, answers);
   if (step.kind === "results") return [step.teams];
   if (step.kind === "experience") {
-    return step.options.flatMap((experience) => walkLeafTeams(teams, { experience }));
+    return step.options.flatMap((experience) =>
+      walkLeafTeams(teams, { experience }),
+    );
   }
   if (step.kind === "ageScope") {
-    return step.options.flatMap((ageScope) => walkLeafTeams(teams, { ...answers, ageScope }));
+    return step.options.flatMap((ageScope) =>
+      walkLeafTeams(teams, { ...answers, ageScope }),
+    );
   }
-  return step.options.flatMap((gender) => walkLeafTeams(teams, { ...answers, gender }));
+  return step.options.flatMap((gender) =>
+    walkLeafTeams(teams, { ...answers, gender }),
+  );
 }
 
 describe("getTeamExperienceLevels", () => {
@@ -80,11 +89,15 @@ describe("getTeamExperienceLevels", () => {
   });
 
   it("falls back to league when league is set and experienceLevels is missing", () => {
-    expect(getTeamExperienceLevels({ name: "Damen 1", league: "Oberliga" })).toEqual(["league"]);
+    expect(
+      getTeamExperienceLevels({ name: "Damen 1", league: "Oberliga" }),
+    ).toEqual(["league"]);
   });
 
   it("falls back to beginner for youth teams without a league", () => {
-    expect(getTeamExperienceLevels({ name: "Jugend", isYouth: true })).toEqual(["beginner"]);
+    expect(getTeamExperienceLevels({ name: "Jugend", isYouth: true })).toEqual([
+      "beginner",
+    ]);
   });
 
   it("falls back to beginner for youth teams that also have a league", () => {
@@ -98,19 +111,27 @@ describe("getTeamExperienceLevels", () => {
   });
 
   it("falls back to hobby for recreational adult teams", () => {
-    expect(getTeamExperienceLevels({ name: "Freizeit", isYouth: false })).toEqual(["hobby"]);
+    expect(
+      getTeamExperienceLevels({ name: "Freizeit", isYouth: false }),
+    ).toEqual(["hobby"]);
   });
 
   it("treats an empty experienceLevels array as unset", () => {
     expect(
-      getTeamExperienceLevels({ name: "Freizeit", isYouth: false, experienceLevels: [] }),
+      getTeamExperienceLevels({
+        name: "Freizeit",
+        isYouth: false,
+        experienceLevels: [],
+      }),
     ).toEqual(["hobby"]);
   });
 });
 
 describe("team finder decision tree", () => {
   it("offers only experience levels that match at least one team", () => {
-    const ligaOnly = sampleTeams.filter((team) => team.experienceLevels?.includes("league"));
+    const ligaOnly = sampleTeams.filter((team) =>
+      team.experienceLevels?.includes("league"),
+    );
     expect(availableExperienceLevels(ligaOnly)).toEqual(["league"]);
   });
 
@@ -119,21 +140,42 @@ describe("team finder decision tree", () => {
     expect(step.kind).toBe("gender");
     if (step.kind === "gender") {
       expect(step.options).toEqual(["female", "male", "mixed"]);
-      expect(step.labels).toEqual({ female: "Damen", male: "Herren", mixed: "Gemischt" });
+      expect(step.labels).toEqual({
+        female: "Damen",
+        male: "Herren",
+        mixed: "Gemischt",
+      });
     }
   });
 
   it("maps live league teams to Damen, Herren and Gemischt", () => {
     const live: FinderTeam[] = [
-      { name: "Herren 1", gender: "male", league: "Landesliga", experienceLevels: ["league"] },
-      { name: "Damen 1", gender: "female", league: "Oberliga", experienceLevels: ["league"] },
-      { name: "Damen 2", gender: "female", league: "Bezirksliga", experienceLevels: ["league"] },
+      {
+        name: "Herren 1",
+        gender: "male",
+        league: "Landesliga",
+        experienceLevels: ["league"],
+      },
+      {
+        name: "Damen 1",
+        gender: "female",
+        league: "Oberliga",
+        experienceLevels: ["league"],
+      },
+      {
+        name: "Damen 2",
+        gender: "female",
+        league: "Bezirksliga",
+        experienceLevels: ["league"],
+      },
       { name: "Sechs Pistols", gender: "mixed", experienceLevels: ["league"] },
     ];
     expect(nextFinderStep(live, { experience: "league" }).kind).toBe("gender");
     const names = (gender: "female" | "male" | "mixed") => {
       const step = nextFinderStep(live, { experience: "league", gender });
-      return step.kind === "results" ? step.teams.map((team) => team.name).sort() : [];
+      return step.kind === "results"
+        ? step.teams.map((team) => team.name).sort()
+        : [];
     };
     expect(names("female")).toEqual(["Damen 1", "Damen 2"]);
     expect(names("male")).toEqual(["Herren 1"]);
@@ -143,9 +185,16 @@ describe("team finder decision tree", () => {
   it("asks Jugend vs Erwachsene for league experience when youth and adult teams both match", () => {
     const withYouthLeague: FinderTeam[] = [
       ...sampleTeams,
-      { name: "U18", gender: "female", isYouth: true, experienceLevels: ["league"] },
+      {
+        name: "U18",
+        gender: "female",
+        isYouth: true,
+        experienceLevels: ["league"],
+      },
     ];
-    expect(nextFinderStep(withYouthLeague, { experience: "league" }).kind).toBe("ageScope");
+    expect(nextFinderStep(withYouthLeague, { experience: "league" }).kind).toBe(
+      "ageScope",
+    );
   });
 
   it("asks Jugend vs Erwachsene when beginner matches both youth and adult teams", () => {
@@ -168,7 +217,10 @@ describe("team finder decision tree", () => {
   });
 
   it("skips gender when the remaining bucket has only one distinct gender", () => {
-    const step = nextFinderStep(sampleTeams, { experience: "hobby", ageScope: "adult" });
+    const step = nextFinderStep(sampleTeams, {
+      experience: "hobby",
+      ageScope: "adult",
+    });
     expect(step.kind).toBe("results");
     if (step.kind === "results") {
       expect(step.teams.map((team) => team.name)).toEqual(["Freizeit 2"]);
@@ -194,7 +246,12 @@ describe("team finder decision tree", () => {
   it("keeps teams without gender reachable", () => {
     const withMissing: FinderTeam[] = [
       ...sampleTeams,
-      { name: "Offen", gender: null, league: "Bezirksliga", experienceLevels: ["league"] },
+      {
+        name: "Offen",
+        gender: null,
+        league: "Bezirksliga",
+        experienceLevels: ["league"],
+      },
     ];
     const female = matchingTeamsForFinder(withMissing, {
       experience: "league",
@@ -219,7 +276,9 @@ describe("team finder decision tree", () => {
 
     const afterBeginner = { experience: "beginner" as const };
     const afterAge = { ...afterBeginner, ageScope: "youth" as const };
-    expect(previousFinderAnswers(sampleTeams, { ...afterAge, gender: "male" })).toEqual(afterAge);
+    expect(
+      previousFinderAnswers(sampleTeams, { ...afterAge, gender: "male" }),
+    ).toEqual(afterAge);
     expect(previousFinderAnswers(sampleTeams, afterAge)).toEqual(afterBeginner);
   });
 
@@ -237,7 +296,11 @@ describe("team finder decision tree", () => {
       { name: "Hobby", gender: "mixed", isYouth: false },
       { name: "Jugend Mädchen", gender: "female", isYouth: true },
     ];
-    expect(availableExperienceLevels(legacy)).toEqual(["beginner", "hobby", "league"]);
+    expect(availableExperienceLevels(legacy)).toEqual([
+      "beginner",
+      "hobby",
+      "league",
+    ]);
     const leaves = walkLeafTeams(legacy);
     for (const teams of leaves) {
       expect(teams.length).toBeGreaterThan(0);

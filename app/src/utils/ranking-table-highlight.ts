@@ -26,7 +26,9 @@ export function resolveRankingRowHighlight(input: {
 
   if (input.cmsTeam?.sbvvTeamId) {
     const teamLink =
-      input.linkToTeamPage && input.cmsTeam.slug ? `/teams/${input.cmsTeam.slug}` : null;
+      input.linkToTeamPage && input.cmsTeam.slug
+        ? `/teams/${input.cmsTeam.slug}`
+        : null;
     return { variant: "cms", teamLink };
   }
 

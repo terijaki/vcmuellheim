@@ -1,6 +1,10 @@
-import { DynamoDBDocumentClient, PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
+import {
+  DynamoDBDocumentClient,
+  PutCommand,
+  QueryCommand,
+} from "@aws-sdk/lib-dynamodb";
 import { mockClient } from "aws-sdk-client-mock";
-import { beforeEach, describe, expect, it } from "vite-plus/test";
+import { beforeEach, describe, expect, it } from "vitest";
 import { AppTermineRepository } from "./app-termine-repository";
 
 const ddbMock = mockClient(DynamoDBDocumentClient);
@@ -32,7 +36,9 @@ describe("AppTermineRepository.query", () => {
   });
 
   it("queries future matches with DynamoDB limit instead of loading the full partition", async () => {
-    ddbMock.on(QueryCommand).resolves({ Items: [matchItem()], LastEvaluatedKey: undefined });
+    ddbMock
+      .on(QueryCommand)
+      .resolves({ Items: [matchItem()], LastEvaluatedKey: undefined });
 
     const repo = new AppTermineRepository(ddbMock as never, "sams-test");
     const matches = await repo.query({ range: "future", limit: 1 });
@@ -51,7 +57,11 @@ describe("AppTermineRepository.query", () => {
     });
 
     const repo = new AppTermineRepository(ddbMock as never, "sams-test");
-    const matches = await repo.query({ range: "future", homeOnly: true, limit: 1 });
+    const matches = await repo.query({
+      range: "future",
+      homeOnly: true,
+      limit: 1,
+    });
 
     expect(matches).toHaveLength(1);
     expect(ddbMock.commandCalls(QueryCommand)).toHaveLength(1);
@@ -67,7 +77,10 @@ describe("AppTermineRepository.query", () => {
       .resolvesOnce({ Items: [matchItem()], LastEvaluatedKey: undefined });
 
     const repo = new AppTermineRepository(ddbMock as never, "sams-test");
-    const matches = await repo.query({ teamUuids: ["t1", "t1-cup-alias"], limit: 1 });
+    const matches = await repo.query({
+      teamUuids: ["t1", "t1-cup-alias"],
+      limit: 1,
+    });
 
     expect(matches).toHaveLength(1);
     expect(matches[0]?.team1.uuid).toBe("t1");

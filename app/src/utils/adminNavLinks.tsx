@@ -32,19 +32,22 @@ export function getAdminRoutesWithLabels(authRole?: string): AdminRoute[] {
       to: "/admin/events",
       label: "Termine",
       icon: <CalendarDays />,
-      description: "Erstelle Veranstaltungen, Turniere und sonstige Vereinsaktivitäten.",
+      description:
+        "Erstelle Veranstaltungen, Turniere und sonstige Vereinsaktivitäten.",
     },
     {
       to: "/admin/teams",
       label: "Mannschaften",
       icon: <Users />,
-      description: "Informationen zu den Mannschaften, wie Trainingszeiten, Trainer, Alter, Fotos.",
+      description:
+        "Informationen zu den Mannschaften, wie Trainingszeiten, Trainer, Alter, Fotos.",
     },
     {
       to: "/admin/members",
       label: "Mitglieder",
       icon: <Contact />,
-      description: "Verwalte die Mitglieder die Auf der Startseite angezeigt werden.",
+      description:
+        "Verwalte die Mitglieder die Auf der Startseite angezeigt werden.",
     },
     {
       to: "/admin/locations",
@@ -81,7 +84,8 @@ export function getAdminRoutesWithLabels(authRole?: string): AdminRoute[] {
       to: "/admin/api-keys",
       label: "API-Schlüssel",
       icon: <KeyRound />,
-      description: "Erstelle und lösche Schlüssel für den programmatischen Zugriff.",
+      description:
+        "Erstelle und lösche Schlüssel für den programmatischen Zugriff.",
       adminOnly: true,
     },
   ];

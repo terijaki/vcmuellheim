@@ -48,7 +48,9 @@ export async function compressOriginal(
     }).resize(2400, undefined, { fit: "inside", withoutEnlargement: true });
 
     if (extension === "png") {
-      lastBuffer = Buffer.from(await pipeline.png({ compressionLevel: 9 }).buffer());
+      lastBuffer = Buffer.from(
+        await pipeline.png({ compressionLevel: 9 }).buffer(),
+      );
     } else if (extension === "webp") {
       lastBuffer = Buffer.from(await pipeline.webp({ quality }).buffer());
     } else {
@@ -76,7 +78,10 @@ export async function compressOriginal(
 }
 
 /** Generate a JPEG variant resized to the given width. */
-export async function generateJpegVariant(input: Uint8Array, width: number): Promise<Buffer> {
+export async function generateJpegVariant(
+  input: Uint8Array,
+  width: number,
+): Promise<Buffer> {
   const pipeline = new Bun.Image(input, {
     maxPixels: MAX_DECODE_PIXELS,
     autoOrient: true,
@@ -88,7 +93,10 @@ export async function generateJpegVariant(input: Uint8Array, width: number): Pro
 }
 
 /** Generate a WebP variant resized to the given width. */
-export async function generateWebpVariant(input: Uint8Array, width: number): Promise<Buffer> {
+export async function generateWebpVariant(
+  input: Uint8Array,
+  width: number,
+): Promise<Buffer> {
   const pipeline = new Bun.Image(input, {
     maxPixels: MAX_DECODE_PIXELS,
     autoOrient: true,

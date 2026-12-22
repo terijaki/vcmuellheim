@@ -1,5 +1,8 @@
-import { describe, expect, it } from "vite-plus/test";
-import { findInstalledPackageVersions, uniqueVersions } from "./check-aws-sdk-dedupe";
+import { describe, expect, it } from "vitest";
+import {
+  findInstalledPackageVersions,
+  uniqueVersions,
+} from "./check-aws-sdk-dedupe";
 
 const PACKAGES = ["@aws-sdk/lib-dynamodb", "@aws-sdk/util-dynamodb"] as const;
 
@@ -18,7 +21,9 @@ describe("AWS SDK version dedupe", () => {
           "version, then reinstall.",
           "",
           "Installed copies:",
-          ...installs.map((install) => `- ${install.version} (${install.path})`),
+          ...installs.map(
+            (install) => `- ${install.version} (${install.path})`,
+          ),
         ].join("\n"),
       ).toHaveLength(1);
 

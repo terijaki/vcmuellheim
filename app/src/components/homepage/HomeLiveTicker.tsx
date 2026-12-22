@@ -1,5 +1,18 @@
-import { Badge, Box, Card, Container, Flex, Group, SimpleGrid, Stack, Text } from "@mantine/core";
-import { getLiveTickerScoreDisplay, type LiveTickerDisplayMatch } from "../../utils/liveTicker";
+import {
+  Badge,
+  Box,
+  Card,
+  Container,
+  Flex,
+  Group,
+  SimpleGrid,
+  Stack,
+  Text,
+} from "@mantine/core";
+import {
+  getLiveTickerScoreDisplay,
+  type LiveTickerDisplayMatch,
+} from "../../utils/liveTicker";
 import ClubLogo from "../ClubLogo";
 
 type HomeLiveTickerProps = {
@@ -8,7 +21,10 @@ type HomeLiveTickerProps = {
   embedded?: boolean;
 };
 
-export default function HomeLiveTicker({ matches, embedded = false }: HomeLiveTickerProps) {
+export default function HomeLiveTicker({
+  matches,
+  embedded = false,
+}: HomeLiveTickerProps) {
   const grid = (
     <SimpleGrid cols={{ base: 1, md: 2 }} spacing="lg">
       {matches.map((m) => (
@@ -43,13 +59,33 @@ function MatchTeamLogo({
 function LiveMatchCard({ match }: { match: LiveTickerDisplayMatch }) {
   const { primaryText, secondaryText } = getLiveTickerScoreDisplay(match);
 
-  const team1Logo = <MatchTeamLogo teamUuid={match.team1Uuid} label={match.team1Name} size={104} />;
-  const team2Logo = <MatchTeamLogo teamUuid={match.team2Uuid} label={match.team2Name} size={104} />;
+  const team1Logo = (
+    <MatchTeamLogo
+      teamUuid={match.team1Uuid}
+      label={match.team1Name}
+      size={104}
+    />
+  );
+  const team2Logo = (
+    <MatchTeamLogo
+      teamUuid={match.team2Uuid}
+      label={match.team2Name}
+      size={104}
+    />
+  );
   const team1LogoMobile = (
-    <MatchTeamLogo teamUuid={match.team1Uuid} label={match.team1Name} size={72} />
+    <MatchTeamLogo
+      teamUuid={match.team1Uuid}
+      label={match.team1Name}
+      size={72}
+    />
   );
   const team2LogoMobile = (
-    <MatchTeamLogo teamUuid={match.team2Uuid} label={match.team2Name} size={72} />
+    <MatchTeamLogo
+      teamUuid={match.team2Uuid}
+      label={match.team2Name}
+      size={72}
+    />
   );
 
   return (
@@ -73,7 +109,13 @@ function LiveMatchCard({ match }: { match: LiveTickerDisplayMatch }) {
             </Flex>
 
             <Stack gap={0} align="center" style={{ minWidth: 96 }}>
-              <Text fw={900} size="3.2rem" c="onyx" lh={1} style={{ whiteSpace: "nowrap" }}>
+              <Text
+                fw={900}
+                size="3.2rem"
+                c="onyx"
+                lh={1}
+                style={{ whiteSpace: "nowrap" }}
+              >
                 {primaryText}
               </Text>
 
@@ -110,16 +152,32 @@ function LiveMatchCard({ match }: { match: LiveTickerDisplayMatch }) {
           </Flex>
         </Stack>
 
-        <Flex justify="space-between" align="flex-start" gap="xs" visibleFrom="sm">
+        <Flex
+          justify="space-between"
+          align="flex-start"
+          gap="xs"
+          visibleFrom="sm"
+        >
           <Stack gap={6} align="center" style={{ flex: 1 }}>
             {team1Logo}
-            <Text ta="center" fw={500} lineClamp={2} style={{ textWrap: "balance" }}>
+            <Text
+              ta="center"
+              fw={500}
+              lineClamp={2}
+              style={{ textWrap: "balance" }}
+            >
               {match.team1Name}
             </Text>
           </Stack>
 
           <Stack gap={0} align="center" style={{ minWidth: 140 }}>
-            <Text fw={900} size="4rem" c="onyx" lh={1} style={{ whiteSpace: "nowrap" }}>
+            <Text
+              fw={900}
+              size="4rem"
+              c="onyx"
+              lh={1}
+              style={{ whiteSpace: "nowrap" }}
+            >
               {primaryText}
             </Text>
 
@@ -132,7 +190,12 @@ function LiveMatchCard({ match }: { match: LiveTickerDisplayMatch }) {
 
           <Stack gap={6} align="center" style={{ flex: 1 }}>
             {team2Logo}
-            <Text ta="center" fw={500} lineClamp={2} style={{ textWrap: "balance" }}>
+            <Text
+              ta="center"
+              fw={500}
+              lineClamp={2}
+              style={{ textWrap: "balance" }}
+            >
               {match.team2Name}
             </Text>
           </Stack>

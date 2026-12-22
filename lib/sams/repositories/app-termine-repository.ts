@@ -39,7 +39,10 @@ export type AppTermineQueryOptions = {
 
 const DEFAULT_PAGE_SIZE = 50;
 
-function matchInvolvesTeam(match: AppTermineMatchInput, teamUuids: ReadonlySet<string>): boolean {
+function matchInvolvesTeam(
+  match: AppTermineMatchInput,
+  teamUuids: ReadonlySet<string>,
+): boolean {
   return teamUuids.has(match.team1.uuid) || teamUuids.has(match.team2.uuid);
 }
 
@@ -53,7 +56,9 @@ export class AppTermineRepository {
     return this.tableName ?? getSamsTableName();
   }
 
-  async listByDataset(datasetId: string = APP_DATASET_CURRENT): Promise<AppTermineMatchInput[]> {
+  async listByDataset(
+    datasetId: string = APP_DATASET_CURRENT,
+  ): Promise<AppTermineMatchInput[]> {
     const page = await queryTablePk(this.documentClient, this.table(), {
       pk: `appTermine#${datasetId}`,
     });
@@ -66,13 +71,21 @@ export class AppTermineRepository {
     );
   }
 
-  async query(options: AppTermineQueryOptions = {}): Promise<AppTermineMatchInput[]> {
+  async query(
+    options: AppTermineQueryOptions = {},
+  ): Promise<AppTermineMatchInput[]> {
     const datasetId = options.datasetId ?? APP_DATASET_CURRENT;
     const rangePrefix =
-      options.range === "past" ? "P#" : options.range === "future" ? "F#" : undefined;
+      options.range === "past"
+        ? "P#"
+        : options.range === "future"
+          ? "F#"
+          : undefined;
     const order = options.range === "past" ? false : true;
     const teamUuidSet =
-      options.teamUuids && options.teamUuids.length > 0 ? new Set(options.teamUuids) : undefined;
+      options.teamUuids && options.teamUuids.length > 0
+        ? new Set(options.teamUuids)
+        : undefined;
     const needsPostFilter = Boolean(teamUuidSet);
     const targetCount = options.limit;
 
@@ -81,7 +94,9 @@ export class AppTermineRepository {
 
     do {
       const remaining =
-        targetCount === undefined ? DEFAULT_PAGE_SIZE : Math.max(targetCount - collected.length, 1);
+        targetCount === undefined
+          ? DEFAULT_PAGE_SIZE
+          : Math.max(targetCount - collected.length, 1);
       const pageLimit =
         options.homeOnly || needsPostFilter
           ? Math.min(DEFAULT_PAGE_SIZE, remaining * 3)
@@ -94,7 +109,9 @@ export class AppTermineRepository {
         limit: pageLimit,
         cursor,
         filterExpression: options.homeOnly ? "isHomeGame = :home" : undefined,
-        expressionAttributeValues: options.homeOnly ? { ":home": true } : undefined,
+        expressionAttributeValues: options.homeOnly
+          ? { ":home": true }
+          : undefined,
       });
 
       let batch = page.items.map((item) =>
@@ -118,7 +135,9 @@ export class AppTermineRepository {
       cursor = page.cursor;
     } while (cursor);
 
-    return targetCount === undefined ? collected : collected.slice(0, targetCount);
+    return targetCount === undefined
+      ? collected
+      : collected.slice(0, targetCount);
   }
 
   async replaceDataset(
@@ -131,7 +150,11 @@ export class AppTermineRepository {
 
     for (const stale of existing) {
       if (!nextKeys.has(stale.matchSortKey)) {
-        await deleteItem(this.documentClient, table, appTermineKeys(datasetId, stale.matchSortKey));
+        await deleteItem(
+          this.documentClient,
+          table,
+          appTermineKeys(datasetId, stale.matchSortKey),
+        );
       }
     }
 

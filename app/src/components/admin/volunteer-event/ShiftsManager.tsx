@@ -30,9 +30,13 @@ function RolesManager({
   roles: RoleFormValue[];
   onRolesChange: (roles: RoleFormValue[]) => void;
 }) {
-  const [deleteModalOpened, { open: openDeleteModal, close: closeDeleteModal }] =
-    useDisclosure(false);
-  const [pendingDeleteIndex, setPendingDeleteIndex] = useState<number | null>(null);
+  const [
+    deleteModalOpened,
+    { open: openDeleteModal, close: closeDeleteModal },
+  ] = useDisclosure(false);
+  const [pendingDeleteIndex, setPendingDeleteIndex] = useState<number | null>(
+    null,
+  );
 
   const addRole = () => {
     onRolesChange([
@@ -69,10 +73,16 @@ function RolesManager({
 
   return (
     <>
-      <Modal opened={deleteModalOpened} onClose={closeDeleteModal} title="Rolle löschen?" size="sm">
+      <Modal
+        opened={deleteModalOpened}
+        onClose={closeDeleteModal}
+        title="Rolle löschen?"
+        size="sm"
+      >
         <Text size="sm">
-          Soll diese Rolle wirklich gelöscht werden? Bestehende Anmeldungen verlieren ihre
-          Rollenzuweisung, bleiben aber erhalten und können neu zugewiesen werden.
+          Soll diese Rolle wirklich gelöscht werden? Bestehende Anmeldungen
+          verlieren ihre Rollenzuweisung, bleiben aber erhalten und können neu
+          zugewiesen werden.
         </Text>
         <Group justify="flex-end" mt="md">
           <Button variant="subtle" onClick={closeDeleteModal}>
@@ -116,7 +126,9 @@ function RolesManager({
                   label="Ziel"
                   min={1}
                   value={role.minCapacity}
-                  onChange={(val) => updateRole(index, { minCapacity: Number(val) || 1 })}
+                  onChange={(val) =>
+                    updateRole(index, { minCapacity: Number(val) || 1 })
+                  }
                   w={70}
                 />
                 <NumberInput
@@ -127,7 +139,8 @@ function RolesManager({
                   value={role.maxCapacity ?? ""}
                   onChange={(val) =>
                     updateRole(index, {
-                      maxCapacity: val === "" || val === 0 ? null : Number(val) || 1,
+                      maxCapacity:
+                        val === "" || val === 0 ? null : Number(val) || 1,
                     })
                   }
                   w={70}
@@ -139,7 +152,11 @@ function RolesManager({
                   min={0}
                   max={90}
                   value={role.minAge ?? ""}
-                  onChange={(val) => updateRole(index, { minAge: val === "" ? null : Number(val) })}
+                  onChange={(val) =>
+                    updateRole(index, {
+                      minAge: val === "" ? null : Number(val),
+                    })
+                  }
                   placeholder="–"
                   allowDecimal={false}
                 />
@@ -149,7 +166,9 @@ function RolesManager({
                   label="Beschreibung (optional)"
                   placeholder="z. B. Getränke ausgeben, Kasse bedienen"
                   value={role.description}
-                  onChange={(e) => updateRole(index, { description: e.target.value })}
+                  onChange={(e) =>
+                    updateRole(index, { description: e.target.value })
+                  }
                   autosize
                   maxRows={3}
                   style={{ flex: 1 }}
@@ -205,7 +224,10 @@ export function ShiftsManager({
       onShiftsChange(shifts.filter((_, i) => i !== index));
     } else {
       const updated = [...shifts];
-      updated[index] = { ...updated[index], archivedAt: new Date().toISOString() };
+      updated[index] = {
+        ...updated[index],
+        archivedAt: new Date().toISOString(),
+      };
       onShiftsChange(updated);
     }
     setShiftActionModal(null);
@@ -246,7 +268,11 @@ export function ShiftsManager({
       <Modal
         opened={!!shiftActionModal}
         onClose={() => setShiftActionModal(null)}
-        title={shiftActionModal?.action === "delete" ? "Schicht löschen?" : "Schicht archivieren?"}
+        title={
+          shiftActionModal?.action === "delete"
+            ? "Schicht löschen?"
+            : "Schicht archivieren?"
+        }
         size="sm"
       >
         <Text size="sm">
@@ -315,7 +341,8 @@ export function ShiftsManager({
                   {shift.startDate && (
                     <Text size="xs" c="dimmed">
                       {dayjs(shift.startDate).format("DD.MM.YYYY HH:mm")}
-                      {shift.endDate && ` – ${dayjs(shift.endDate).format("HH:mm")}`}
+                      {shift.endDate &&
+                        ` – ${dayjs(shift.endDate).format("HH:mm")}`}
                     </Text>
                   )}
                 </Box>
@@ -328,7 +355,9 @@ export function ShiftsManager({
                       required
                       placeholder="z. B. Aufbau, Mittagsschicht, Abbau"
                       value={shift.label}
-                      onChange={(e) => updateShift(index, { label: e.target.value })}
+                      onChange={(e) =>
+                        updateShift(index, { label: e.target.value })
+                      }
                       style={{ flex: 1 }}
                     />
                     <Tooltip label="Schicht kopieren">
@@ -348,7 +377,9 @@ export function ShiftsManager({
                         <ActionIcon
                           color="orange"
                           variant="subtle"
-                          onClick={() => setShiftActionModal({ index, action: "archive" })}
+                          onClick={() =>
+                            setShiftActionModal({ index, action: "archive" })
+                          }
                           mb={8}
                         >
                           <Archive size={16} />
@@ -358,7 +389,9 @@ export function ShiftsManager({
                       <ActionIcon
                         color="red"
                         variant="subtle"
-                        onClick={() => setShiftActionModal({ index, action: "delete" })}
+                        onClick={() =>
+                          setShiftActionModal({ index, action: "delete" })
+                        }
                         mb={8}
                       >
                         <Trash2 size={16} />
@@ -371,7 +404,9 @@ export function ShiftsManager({
                       required
                       value={shift.startDate}
                       onChange={(val) =>
-                        updateShift(index, { startDate: val ? new Date(val) : null })
+                        updateShift(index, {
+                          startDate: val ? new Date(val) : null,
+                        })
                       }
                       locale="de"
                       valueFormat="DD.MM.YYYY HH:mm"
@@ -380,7 +415,9 @@ export function ShiftsManager({
                       label="Ende (optional)"
                       value={shift.endDate}
                       onChange={(val) =>
-                        updateShift(index, { endDate: val ? new Date(val) : null })
+                        updateShift(index, {
+                          endDate: val ? new Date(val) : null,
+                        })
                       }
                       locale="de"
                       minDate={shift.startDate || undefined}

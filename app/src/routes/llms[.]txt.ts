@@ -7,7 +7,11 @@ export const Route = createFileRoute("/llms.txt")({
   server: {
     handlers: {
       GET: async () => {
-        let teams: Array<{ name: string; slug: string; league?: string | null }> = [];
+        let teams: Array<{
+          name: string;
+          slug: string;
+          league?: string | null;
+        }> = [];
         try {
           const result = await handleListTeams();
           teams = result.items.map((team) => ({

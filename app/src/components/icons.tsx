@@ -11,7 +11,14 @@ export type Fa6IconProps = SVGAttributes<SVGElement> & {
 };
 
 function createFa6Icon(viewBox: string, paths: readonly string[]) {
-  const Icon = ({ size = "1em", title, className, style, color, ...rest }: Fa6IconProps) => (
+  const Icon = ({
+    size = "1em",
+    title,
+    className,
+    style,
+    color,
+    ...rest
+  }: Fa6IconProps) => (
     <svg
       stroke="currentColor"
       fill="currentColor"

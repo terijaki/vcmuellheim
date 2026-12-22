@@ -10,7 +10,10 @@ export function buildLambdaFunctionName(baseName: string): string {
   return `vcm-${baseName}-${environment}${branchSuffix()}`;
 }
 
-export function buildLambdaLogGroupName(namespace: string, baseName: string): string {
+export function buildLambdaLogGroupName(
+  namespace: string,
+  baseName: string,
+): string {
   const environment = process.env.CDK_ENVIRONMENT || "dev";
   return `/vcm/${environment}${branchSuffix()}/${namespace}/${baseName}`;
 }

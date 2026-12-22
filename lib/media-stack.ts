@@ -19,7 +19,10 @@ import { buildLambdaFunctionName } from "@utils/lambda-names";
  * Single source of truth shared by MediaStack and any consuming stack that needs the
  * bucket name as a plain string (no CloudFormation cross-stack reference).
  */
-export function computeMediaBucketName(environment: string, branch: string): string {
+export function computeMediaBucketName(
+  environment: string,
+  branch: string,
+): string {
   const branchSuffix = branch ? `-${branch}` : "";
   return `${Club.slug}-media-${environment}${branchSuffix}`;
 }
@@ -59,7 +62,11 @@ export class MediaStack extends cdk.Stack {
       encryption: s3.BucketEncryption.S3_MANAGED,
       cors: [
         {
-          allowedMethods: [s3.HttpMethods.GET, s3.HttpMethods.PUT, s3.HttpMethods.POST],
+          allowedMethods: [
+            s3.HttpMethods.GET,
+            s3.HttpMethods.PUT,
+            s3.HttpMethods.POST,
+          ],
           allowedOrigins: ["*"], // For presigned upload URLs
           allowedHeaders: ["*"],
           maxAge: 3000,
@@ -71,7 +78,9 @@ export class MediaStack extends cdk.Stack {
         },
       ],
       blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
-      removalPolicy: isProd ? cdk.RemovalPolicy.RETAIN : cdk.RemovalPolicy.DESTROY,
+      removalPolicy: isProd
+        ? cdk.RemovalPolicy.RETAIN
+        : cdk.RemovalPolicy.DESTROY,
       autoDeleteObjects: !isProd, // Auto-delete objects on stack deletion in dev
     });
 
@@ -90,7 +99,9 @@ export class MediaStack extends cdk.Stack {
         compress: true,
       },
       priceClass: cloudfront.PriceClass.PRICE_CLASS_100, // Use only North America and Europe
-      comment: isProd ? "VCM Media Distribution (Prod)" : "VCM Media Distribution (Dev)",
+      comment: isProd
+        ? "VCM Media Distribution (Prod)"
+        : "VCM Media Distribution (Dev)",
       ...(props?.cloudFrontCertificate && props?.hostedZone
         ? {
             domainNames: [mediaDomain],
@@ -115,20 +126,26 @@ export class MediaStack extends cdk.Stack {
     }
 
     // === Image Processing Lambda (Bun.Image on custom runtime) ===
-    const imageProcessorFunction = new VcmBunFunction(this, "BunImageProcessor", {
-      namespace: "media",
-      name: "bun-image-processor",
-      entry: "lambda/content/image-processor.ts",
-      timeout: cdk.Duration.minutes(5),
-      environment: {
-        CDK_ENVIRONMENT: environment,
+    const imageProcessorFunction = new VcmBunFunction(
+      this,
+      "BunImageProcessor",
+      {
+        namespace: "media",
+        name: "bun-image-processor",
+        entry: "lambda/content/image-processor.ts",
+        timeout: cdk.Duration.minutes(5),
+        environment: {
+          CDK_ENVIRONMENT: environment,
+        },
       },
-    }).lambdaFunction;
+    ).lambdaFunction;
 
     // Grant Lambda permission to read/write to S3 bucket
     this.bucket.grantRead(imageProcessorFunction);
     this.bucket.grantWrite(imageProcessorFunction);
 
-    this.imageProcessorFunctionName = buildLambdaFunctionName("bun-image-processor");
+    this.imageProcessorFunctionName = buildLambdaFunctionName(
+      "bun-image-processor",
+    );
   }
 }

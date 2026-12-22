@@ -37,14 +37,18 @@ function createDeployedSeedContext(): SeedContext {
     socialTableName: getSocialTableName(),
     entities: seedEntityWriters,
     docClient,
-    s3Client: new S3Client({ region: process.env.AWS_REGION || "eu-central-1" }),
+    s3Client: new S3Client({
+      region: process.env.AWS_REGION || "eu-central-1",
+    }),
     locationCache: [],
     membersCache: [],
     teamCache: [],
   };
 }
 
-export async function runFixtureSeed(options?: { adminEmail?: string }): Promise<void> {
+export async function runFixtureSeed(options?: {
+  adminEmail?: string;
+}): Promise<void> {
   const ctx = createDeployedSeedContext();
   await cleanupDatabase(ctx);
   await seedLocationsData(ctx);

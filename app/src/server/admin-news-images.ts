@@ -1,5 +1,8 @@
 import type { News } from "@/lib/db/types";
-import { CMS_NEWS_S3_PREFIX, validateNewsGalleryS3Keys } from "./admin-cms-media";
+import {
+  CMS_NEWS_S3_PREFIX,
+  validateNewsGalleryS3Keys,
+} from "./admin-cms-media";
 import { handleGetFileUrls } from "./functions/upload.server";
 import { withNewsPublicUrl } from "./news-public-url";
 
@@ -15,9 +18,12 @@ export const CMS_NEWS_IMAGE_CONTENT_TYPES = [
   "image/svg+xml",
 ] as const;
 
-export type CmsNewsImageContentType = (typeof CMS_NEWS_IMAGE_CONTENT_TYPES)[number];
+export type CmsNewsImageContentType =
+  (typeof CMS_NEWS_IMAGE_CONTENT_TYPES)[number];
 
-export function isCmsNewsImageContentType(value: string): value is CmsNewsImageContentType {
+export function isCmsNewsImageContentType(
+  value: string,
+): value is CmsNewsImageContentType {
   return (CMS_NEWS_IMAGE_CONTENT_TYPES as readonly string[]).includes(value);
 }
 

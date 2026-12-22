@@ -1,4 +1,13 @@
-import { Badge, Card, Center, Divider, Group, Stack, Text, ThemeIcon } from "@mantine/core";
+import {
+  Badge,
+  Card,
+  Center,
+  Divider,
+  Group,
+  Stack,
+  Text,
+  ThemeIcon,
+} from "@mantine/core";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import PageWithHeading from "@webapp/components/layout/PageWithHeading";
 import SharingButton from "@webapp/components/SharingButton";
@@ -42,7 +51,9 @@ export const Route = createFileRoute("/_layout/termine/$id")({
       `Veranstaltung: ${event.title} am ${dayjs(event.startDate).format("DD.MM.YYYY")}`;
 
     const associatedTeams =
-      event.teamIds && teams ? teams.filter((team) => event.teamIds?.includes(team.id)) : [];
+      event.teamIds && teams
+        ? teams.filter((team) => event.teamIds?.includes(team.id))
+        : [];
     const sportsEvent = buildSportsEventJsonLd({
       name: event.title,
       startDate: event.startDate,
@@ -61,8 +72,14 @@ export const Route = createFileRoute("/_layout/termine/$id")({
       description,
       path,
       scripts: [
-        { type: "application/ld+json", children: jsonLdScriptPayload(sportsEvent) },
-        { type: "application/ld+json", children: jsonLdScriptPayload(breadcrumbs) },
+        {
+          type: "application/ld+json",
+          children: jsonLdScriptPayload(sportsEvent),
+        },
+        {
+          type: "application/ld+json",
+          children: jsonLdScriptPayload(breadcrumbs),
+        },
       ],
     });
   },
@@ -88,7 +105,9 @@ function RouteComponent() {
 
   const now = dayjs();
   const isUpcoming = startDayjs.isAfter(now);
-  const isOngoing = endDayjs ? now.isAfter(startDayjs) && now.isBefore(endDayjs) : false;
+  const isOngoing = endDayjs
+    ? now.isAfter(startDayjs) && now.isBefore(endDayjs)
+    : false;
   const isPast = endDayjs ? endDayjs.isBefore(now) : startDayjs.isBefore(now);
 
   return (
@@ -114,8 +133,17 @@ function RouteComponent() {
               )}
               {teamsList.length > 0 &&
                 teamsList.map((team) => (
-                  <Link to="/teams/$slug" params={{ slug: team.slug }} key={team.id}>
-                    <Badge key={team.id} size="lg" variant="light" color="blumine">
+                  <Link
+                    to="/teams/$slug"
+                    params={{ slug: team.slug }}
+                    key={team.id}
+                  >
+                    <Badge
+                      key={team.id}
+                      size="lg"
+                      variant="light"
+                      color="blumine"
+                    >
                       {team.name}
                     </Badge>
                   </Link>
@@ -147,7 +175,12 @@ function RouteComponent() {
               <>
                 <Divider />
                 <Group align="flex-start" wrap="nowrap">
-                  <ThemeIcon size={42} radius="md" variant="light" color="turquoise">
+                  <ThemeIcon
+                    size={42}
+                    radius="md"
+                    variant="light"
+                    color="turquoise"
+                  >
                     <MapPin size={24} />
                   </ThemeIcon>
                   <Stack gap={4} flex={1}>
@@ -164,7 +197,12 @@ function RouteComponent() {
               <>
                 <Divider />
                 <Group align="flex-start" wrap="nowrap">
-                  <ThemeIcon size={42} radius="md" variant="light" color="gamboge">
+                  <ThemeIcon
+                    size={42}
+                    radius="md"
+                    variant="light"
+                    color="gamboge"
+                  >
                     <Info size={24} />
                   </ThemeIcon>
                   <Stack gap={4} flex={1}>

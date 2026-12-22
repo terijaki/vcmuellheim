@@ -9,7 +9,10 @@ import type { RankingResponse } from "@/lambda/sams/types";
 import type { PaginationCursor } from "@/lib/db/types";
 import type { SamsMatchesHookOptions } from "@webapp/utils/sams-ssr";
 import { SAMS_MATCHES_CACHE_TTL_MS } from "@utils/sams-api";
-import { getEventByIdFn, getUpcomingEventsFn } from "../server/functions/events";
+import {
+  getEventByIdFn,
+  getUpcomingEventsFn,
+} from "../server/functions/events";
 import { listLocationsFn } from "../server/functions/locations";
 import { getHomeMembersFn } from "../server/functions/members";
 
@@ -55,7 +58,8 @@ export const useNews = ({
 } = {}) => {
   return useInfiniteQuery({
     queryKey: ["news", limit],
-    queryFn: ({ pageParam }) => getPublishedNewsFn({ data: { limit, cursor: pageParam } }),
+    queryFn: ({ pageParam }) =>
+      getPublishedNewsFn({ data: { limit, cursor: pageParam } }),
     getNextPageParam: (lastPage) => lastPage.lastEvaluatedKey,
     initialPageParam: undefined as PaginationCursor | undefined,
     initialData: initialItems
@@ -91,7 +95,9 @@ export const useGalleryImages = ({
   return useInfiniteQuery({
     queryKey: ["galleryImages", limit, format, shuffle],
     queryFn: ({ pageParam }) =>
-      getGalleryImagesFn({ data: { limit, format, shuffle, cursor: pageParam } }),
+      getGalleryImagesFn({
+        data: { limit, format, shuffle, cursor: pageParam },
+      }),
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
     initialPageParam: undefined as PaginationCursor | undefined,
     initialData: initialImages
@@ -288,9 +294,20 @@ export const useSamsMatches = ({
   enabled,
 }: SamsMatchesHookOptions & { enabled?: boolean } = {}) => {
   return useQuery({
-    queryKey: ["samsMatches", league, season, sportsclub, team, limit, range, homeOnly],
+    queryKey: [
+      "samsMatches",
+      league,
+      season,
+      sportsclub,
+      team,
+      limit,
+      range,
+      homeOnly,
+    ],
     queryFn: () =>
-      getSamsMatchesFn({ data: { league, season, sportsclub, team, limit, range, homeOnly } }),
+      getSamsMatchesFn({
+        data: { league, season, sportsclub, team, limit, range, homeOnly },
+      }),
     enabled: enabled ?? true,
     retry: 1,
     staleTime: SAMS_MATCHES_CACHE_TTL_MS,

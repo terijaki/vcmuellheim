@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import {
   DEFAULT_SHUFFLE_SEED,
   hashStringFnv1a,
@@ -31,12 +31,16 @@ describe("seededShuffle", () => {
   });
 
   it("uses a deterministic fallback when the seed is omitted", () => {
-    expect(seededShuffle(sample)).toEqual(seededShuffle(sample, DEFAULT_SHUFFLE_SEED));
+    expect(seededShuffle(sample)).toEqual(
+      seededShuffle(sample, DEFAULT_SHUFFLE_SEED),
+    );
   });
 
   it("hashes the same string to the same FNV-1a value", () => {
     expect(hashStringFnv1a("2026-12-18")).toBe(hashStringFnv1a("2026-12-18"));
-    expect(hashStringFnv1a("2026-12-18")).not.toBe(hashStringFnv1a("2026-12-19"));
+    expect(hashStringFnv1a("2026-12-18")).not.toBe(
+      hashStringFnv1a("2026-12-19"),
+    );
   });
 });
 
@@ -44,14 +48,16 @@ describe("pickDailyTeamPictureKey", () => {
   const keys = ["teams/a.jpg", "teams/b.jpg", "teams/c.jpg", "teams/d.jpg"];
 
   it("returns undefined for empty or undefined pictureS3Keys", () => {
-    expect(pickDailyTeamPictureKey(undefined, "team-1", "2026-12-18")).toBeUndefined();
+    expect(
+      pickDailyTeamPictureKey(undefined, "team-1", "2026-12-18"),
+    ).toBeUndefined();
     expect(pickDailyTeamPictureKey([], "team-1", "2026-12-18")).toBeUndefined();
   });
 
   it("returns the sole item when pictureS3Keys has length 1", () => {
-    expect(pickDailyTeamPictureKey(["teams/only.jpg"], "team-1", "2026-12-18")).toBe(
-      "teams/only.jpg",
-    );
+    expect(
+      pickDailyTeamPictureKey(["teams/only.jpg"], "team-1", "2026-12-18"),
+    ).toBe("teams/only.jpg");
   });
 
   it("is deterministic for the same (seed, teamId)", () => {
@@ -64,7 +70,11 @@ describe("pickDailyTeamPictureKey", () => {
   it("varies across different day seeds", () => {
     const picks = new Set(
       Array.from({ length: 14 }, (_, i) =>
-        pickDailyTeamPictureKey(keys, "team-1", `2026-12-${String(i + 1).padStart(2, "0")}`),
+        pickDailyTeamPictureKey(
+          keys,
+          "team-1",
+          `2026-12-${String(i + 1).padStart(2, "0")}`,
+        ),
       ),
     );
     expect(picks.size).toBeGreaterThan(1);

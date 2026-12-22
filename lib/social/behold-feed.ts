@@ -54,7 +54,11 @@ export class BeholdFeedRepository {
     }
   }
 
-  async writePosts(posts: BeholdPost[], ttlSeconds: number, nowMs = Date.now()): Promise<void> {
+  async writePosts(
+    posts: BeholdPost[],
+    ttlSeconds: number,
+    nowMs = Date.now(),
+  ): Promise<void> {
     const item: BeholdFeedItem = {
       pk: BEHOLD_FEED_PK,
       sk: BEHOLD_FEED_SK,

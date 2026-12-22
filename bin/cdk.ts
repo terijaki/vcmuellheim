@@ -67,7 +67,9 @@ if (deployBuntime) {
     description: `DNS & Route53 (${envLabel})`,
     hostedZoneId: isProd ? DNS.prod.hostedZoneId : DNS.dev.hostedZoneId,
     hostedZoneName: isProd ? DNS.prod.hostedZoneName : DNS.dev.hostedZoneName,
-    regionalCertificateArn: isProd ? DNS.prod.certificateArn : DNS.dev.certificateArn,
+    regionalCertificateArn: isProd
+      ? DNS.prod.certificateArn
+      : DNS.dev.certificateArn,
     cloudFrontCertificateArn: isProd
       ? DNS.prod.cloudFrontCertificateArn
       : DNS.dev.cloudFrontCertificateArn,
@@ -128,11 +130,15 @@ if (deployBuntime) {
     } else {
       const message = "❌ CDK_BUDGET_ALERT_EMAIL not set";
       if (isProd) {
-        console.error(`🚨  ${message} - production deployment requires budget alerts.`);
+        console.error(
+          `🚨  ${message} - production deployment requires budget alerts.`,
+        );
         process.exit(1);
       } else {
         console.warn(`⚠️  ${message} - skipping budget stack.`);
-        console.warn("    Set CDK_BUDGET_ALERT_EMAIL in .env to enable cost alerts.");
+        console.warn(
+          "    Set CDK_BUDGET_ALERT_EMAIL in .env to enable cost alerts.",
+        );
       }
     }
   } else {

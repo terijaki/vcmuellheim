@@ -1,10 +1,12 @@
-import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import * as cdk from "aws-cdk-lib";
 import { Template } from "aws-cdk-lib/assertions";
 import { createTestApp } from "../test-helpers";
 import { VcmNodejsFunction } from "./vcm-nodejs-function";
 
-function createTemplate(props?: Partial<ConstructorParameters<typeof VcmNodejsFunction>[2]>) {
+function createTemplate(
+  props?: Partial<ConstructorParameters<typeof VcmNodejsFunction>[2]>,
+) {
   const app = createTestApp();
   const stack = new cdk.Stack(app, "TestStack");
   new VcmNodejsFunction(stack, "TestFn", {

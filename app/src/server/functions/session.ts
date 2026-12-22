@@ -18,4 +18,6 @@ export const getSessionFn = createServerFn()
   });
 
 /** Root-route session with anonymous cookie short-circuit (SSR + client RPC). */
-export const resolveRootSessionFn = createServerFn().handler(async () => resolveRootSession());
+export const resolveRootSessionFn = createServerFn().handler(async () =>
+  resolveRootSession(),
+);

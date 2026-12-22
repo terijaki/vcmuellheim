@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { Template } from "aws-cdk-lib/assertions";
 import { MediaStack } from "./media-stack";
 import { createTestApp } from "./test-helpers";
@@ -281,7 +281,8 @@ describe("MediaStack", () => {
 
       expect(imageProcessor).toBeDefined();
       const layers =
-        (imageProcessor as { Properties: { Layers?: string[] } }).Properties.Layers ?? [];
+        (imageProcessor as { Properties: { Layers?: string[] } }).Properties
+          .Layers ?? [];
       expect(layers).toHaveLength(1);
       expect(JSON.stringify(layers)).not.toContain("image-magick");
     });
@@ -308,7 +309,9 @@ describe("MediaStack", () => {
         },
       });
 
-      expect(stack.imageProcessorFunctionName).toBe("vcm-bun-image-processor-dev");
+      expect(stack.imageProcessorFunctionName).toBe(
+        "vcm-bun-image-processor-dev",
+      );
     });
   });
 });

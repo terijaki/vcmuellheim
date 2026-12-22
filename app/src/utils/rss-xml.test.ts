@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import { buildNewsRssXml } from "./rss-xml";
 
 describe("buildNewsRssXml", () => {
@@ -12,7 +12,10 @@ describe("buildNewsRssXml", () => {
           description: "<p>Kurzfassung mit <b>HTML</b> & Co.</p>",
         },
       ],
-      { baseUrl: "https://example.com", buildDate: new Date("2026-03-02T00:00:00.000Z") },
+      {
+        baseUrl: "https://example.com",
+        buildDate: new Date("2026-03-02T00:00:00.000Z"),
+      },
     );
 
     expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);
@@ -26,7 +29,9 @@ describe("buildNewsRssXml", () => {
       "<link>https://example.com/news/11111111-1111-1111-1111-111111111111</link>",
     );
     expect(xml).toContain('isPermaLink="true"');
-    expect(xml).toContain("<description>Kurzfassung mit HTML &amp; Co.</description>");
+    expect(xml).toContain(
+      "<description>Kurzfassung mit HTML &amp; Co.</description>",
+    );
     expect(xml).not.toContain("<b>");
   });
 

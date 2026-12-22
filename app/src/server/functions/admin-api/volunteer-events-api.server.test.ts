@@ -1,5 +1,5 @@
 import samplePayload from "./fixtures/volunteer-event-sample-payload.json";
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const {
   mockAuthenticate,
@@ -21,16 +21,24 @@ vi.mock("../volunteer.server", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../volunteer.server")>();
   return {
     ...actual,
-    handleGetVolunteerEvent: (...args: unknown[]) => mockGetVolunteerEvent(...args),
-    handleCreateVolunteerEvent: (...args: unknown[]) => mockCreateVolunteerEvent(...args),
-    handleUpdateVolunteerEvent: (...args: unknown[]) => mockUpdateVolunteerEvent(...args),
+    handleGetVolunteerEvent: (...args: unknown[]) =>
+      mockGetVolunteerEvent(...args),
+    handleCreateVolunteerEvent: (...args: unknown[]) =>
+      mockCreateVolunteerEvent(...args),
+    handleUpdateVolunteerEvent: (...args: unknown[]) =>
+      mockUpdateVolunteerEvent(...args),
     handleListVolunteerSignups: vi.fn(),
   };
 });
 
 const volunteerEventId = "22222222-2222-4222-8222-222222222222";
 
-function request(path: string, method: string, body?: unknown, authorization?: string) {
+function request(
+  path: string,
+  method: string,
+  body?: unknown,
+  authorization?: string,
+) {
   return new Request(`https://vcmuellheim.de${path}`, {
     method,
     headers: {
@@ -59,7 +67,8 @@ describe("volunteer events CMS HTTP API (write)", () => {
       reason: "missing_token",
       message: "Authorization header with Bearer API key is required",
     });
-    const { createVolunteerEventApi } = await import("./volunteer-events.server");
+    const { createVolunteerEventApi } =
+      await import("./volunteer-events.server");
     const response = await createVolunteerEventApi(
       request("/api/admin/volunteer-events", "POST", { title: "x" }),
     );
@@ -73,43 +82,76 @@ describe("volunteer events CMS HTTP API (write)", () => {
       status: 403,
       code: "forbidden",
       reason: "wrong_scope",
-      message: 'API key scopes [bus] do not allow this action (required: "volunteerEvents")',
+      message:
+        'API key scopes [bus] do not allow this action (required: "volunteerEvents")',
     });
-    const { createVolunteerEventApi } = await import("./volunteer-events.server");
+    const { createVolunteerEventApi } =
+      await import("./volunteer-events.server");
     const response = await createVolunteerEventApi(
-      request("/api/admin/volunteer-events", "POST", samplePayload, "Bearer token"),
+      request(
+        "/api/admin/volunteer-events",
+        "POST",
+        samplePayload,
+        "Bearer token",
+      ),
     );
     expect(response.status).toBe(403);
-    expect(mockAuthenticate).toHaveBeenCalledWith("Bearer token", "volunteerEvents", undefined);
+    expect(mockAuthenticate).toHaveBeenCalledWith(
+      "Bearer token",
+      "volunteerEvents",
+      undefined,
+    );
     expect(mockCreateVolunteerEvent).not.toHaveBeenCalled();
   });
 
   it("allows create for a moderator key with volunteerEvents scope", async () => {
-    const createdEvent = { id: volunteerEventId, title: samplePayload.title, shifts: [] };
+    const createdEvent = {
+      id: volunteerEventId,
+      title: samplePayload.title,
+      shifts: [],
+    };
     mockCreateVolunteerEvent.mockResolvedValue(createdEvent);
 
-    const { createVolunteerEventApi } = await import("./volunteer-events.server");
+    const { createVolunteerEventApi } =
+      await import("./volunteer-events.server");
     const response = await createVolunteerEventApi(
-      request("/api/admin/volunteer-events", "POST", samplePayload, "Bearer mod-token"),
+      request(
+        "/api/admin/volunteer-events",
+        "POST",
+        samplePayload,
+        "Bearer mod-token",
+      ),
     );
 
     expect(response.status).toBe(201);
-    expect(mockAuthenticate).toHaveBeenCalledWith("Bearer mod-token", "volunteerEvents", undefined);
+    expect(mockAuthenticate).toHaveBeenCalledWith(
+      "Bearer mod-token",
+      "volunteerEvents",
+      undefined,
+    );
     expect(mockCreateVolunteerEvent).toHaveBeenCalledWith(
       expect.objectContaining({
         title: samplePayload.title,
         shifts: expect.any(Array),
       }),
     );
-    const createArg = mockCreateVolunteerEvent.mock.calls[0]?.[0] as { shifts: { id: string }[] };
+    const createArg = mockCreateVolunteerEvent.mock.calls[0]?.[0] as {
+      shifts: { id: string }[];
+    };
     expect(createArg.shifts).toHaveLength(10);
     await expect(response.json()).resolves.toEqual(createdEvent);
   });
 
   it("validates create request body", async () => {
-    const { createVolunteerEventApi } = await import("./volunteer-events.server");
+    const { createVolunteerEventApi } =
+      await import("./volunteer-events.server");
     const response = await createVolunteerEventApi(
-      request("/api/admin/volunteer-events", "POST", { title: "" }, "Bearer token"),
+      request(
+        "/api/admin/volunteer-events",
+        "POST",
+        { title: "" },
+        "Bearer token",
+      ),
     );
     expect(response.status).toBe(400);
     expect(mockCreateVolunteerEvent).not.toHaveBeenCalled();
@@ -117,10 +159,15 @@ describe("volunteer events CMS HTTP API (write)", () => {
 
   it("patches volunteer event fields", async () => {
     const updated = { id: volunteerEventId, title: "Neu", shifts: [] };
-    mockGetVolunteerEvent.mockResolvedValue({ id: volunteerEventId, title: "Alt", shifts: [] });
+    mockGetVolunteerEvent.mockResolvedValue({
+      id: volunteerEventId,
+      title: "Alt",
+      shifts: [],
+    });
     mockUpdateVolunteerEvent.mockResolvedValue(updated);
 
-    const { updateVolunteerEventApi } = await import("./volunteer-events.server");
+    const { updateVolunteerEventApi } =
+      await import("./volunteer-events.server");
     const response = await updateVolunteerEventApi(
       request(
         `/api/admin/volunteer-events/${volunteerEventId}`,
@@ -132,7 +179,11 @@ describe("volunteer events CMS HTTP API (write)", () => {
     );
 
     expect(response.status).toBe(200);
-    expect(mockAuthenticate).toHaveBeenCalledWith("Bearer token", "volunteerEvents", undefined);
+    expect(mockAuthenticate).toHaveBeenCalledWith(
+      "Bearer token",
+      "volunteerEvents",
+      undefined,
+    );
     expect(mockUpdateVolunteerEvent).toHaveBeenCalledWith(
       volunteerEventId,
       { title: "Neu" },
@@ -142,9 +193,12 @@ describe("volunteer events CMS HTTP API (write)", () => {
   });
 
   it("returns 404 when patching an unknown event id", async () => {
-    mockGetVolunteerEvent.mockRejectedValue(new Error("Volunteer event not found"));
+    mockGetVolunteerEvent.mockRejectedValue(
+      new Error("Volunteer event not found"),
+    );
 
-    const { updateVolunteerEventApi } = await import("./volunteer-events.server");
+    const { updateVolunteerEventApi } =
+      await import("./volunteer-events.server");
     const response = await updateVolunteerEventApi(
       request(
         `/api/admin/volunteer-events/${volunteerEventId}`,
@@ -160,10 +214,20 @@ describe("volunteer events CMS HTTP API (write)", () => {
   });
 
   it("rejects empty patch bodies", async () => {
-    mockGetVolunteerEvent.mockResolvedValue({ id: volunteerEventId, title: "Alt", shifts: [] });
-    const { updateVolunteerEventApi } = await import("./volunteer-events.server");
+    mockGetVolunteerEvent.mockResolvedValue({
+      id: volunteerEventId,
+      title: "Alt",
+      shifts: [],
+    });
+    const { updateVolunteerEventApi } =
+      await import("./volunteer-events.server");
     const response = await updateVolunteerEventApi(
-      request(`/api/admin/volunteer-events/${volunteerEventId}`, "PATCH", {}, "Bearer token"),
+      request(
+        `/api/admin/volunteer-events/${volunteerEventId}`,
+        "PATCH",
+        {},
+        "Bearer token",
+      ),
       volunteerEventId,
     );
     expect(response.status).toBe(400);
@@ -171,8 +235,13 @@ describe("volunteer events CMS HTTP API (write)", () => {
   });
 
   it("returns 409 when shift update conflicts with registrations", async () => {
-    const { VolunteerEventUpdateConflictError } = await import("../volunteer.server");
-    mockGetVolunteerEvent.mockResolvedValue({ id: volunteerEventId, title: "Alt", shifts: [] });
+    const { VolunteerEventUpdateConflictError } =
+      await import("../volunteer.server");
+    mockGetVolunteerEvent.mockResolvedValue({
+      id: volunteerEventId,
+      title: "Alt",
+      shifts: [],
+    });
     mockUpdateVolunteerEvent.mockRejectedValue(
       new VolunteerEventUpdateConflictError(
         "Cannot remove shifts or roles that have active registrations",
@@ -183,7 +252,8 @@ describe("volunteer events CMS HTTP API (write)", () => {
       ),
     );
 
-    const { updateVolunteerEventApi } = await import("./volunteer-events.server");
+    const { updateVolunteerEventApi } =
+      await import("./volunteer-events.server");
     const response = await updateVolunteerEventApi(
       request(
         `/api/admin/volunteer-events/${volunteerEventId}`,

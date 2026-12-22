@@ -1,6 +1,8 @@
 import { AppShell, AppShellMain, Container } from "@mantine/core";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import AdminHeader, { ADMIN_HEADER_HEIGHT } from "@webapp/components/layout/AdminHeader";
+import AdminHeader, {
+  ADMIN_HEADER_HEIGHT,
+} from "@webapp/components/layout/AdminHeader";
 import { adminLayoutGuard } from "@webapp/lib/auth-guards";
 import { buildRouteHead } from "@webapp/utils/seo";
 

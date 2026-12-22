@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import {
   filterAndSortSamsMatches,
   filterHomeMatches,
@@ -24,7 +24,10 @@ describe("filterAndSortSamsMatches", () => {
   });
 
   it("applies limit after range filtering", () => {
-    const result = filterAndSortSamsMatches(matches, { range: "future", limit: 1 });
+    const result = filterAndSortSamsMatches(matches, {
+      range: "future",
+      limit: 1,
+    });
     expect(result).toHaveLength(1);
     expect(result[0]?.uuid).toBe("4");
   });
@@ -34,11 +37,15 @@ describe("isMatchHostedByOwnedTeam", () => {
   const ownedTeamUuids = new Set(["our-home", "our-other"]);
 
   it("is true when host is an owned team", () => {
-    expect(isMatchHostedByOwnedTeam({ host: "our-home" }, ownedTeamUuids)).toBe(true);
+    expect(isMatchHostedByOwnedTeam({ host: "our-home" }, ownedTeamUuids)).toBe(
+      true,
+    );
   });
 
   it("is false when host is not an owned team", () => {
-    expect(isMatchHostedByOwnedTeam({ host: "opponent-host" }, ownedTeamUuids)).toBe(false);
+    expect(
+      isMatchHostedByOwnedTeam({ host: "opponent-host" }, ownedTeamUuids),
+    ).toBe(false);
   });
 
   it("is false when host is missing", () => {
@@ -94,6 +101,8 @@ describe("filterHomeMatches", () => {
       team2: { uuid: "opponent-cup" },
     };
     expect(filterHomeMatches([cupHome], new Set(["league-team"]))).toEqual([]);
-    expect(filterHomeMatches([cupHome], new Set(["league-team", "cup-alias"]))).toEqual([cupHome]);
+    expect(
+      filterHomeMatches([cupHome], new Set(["league-team", "cup-alias"])),
+    ).toEqual([cupHome]);
   });
 });

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import { buildMapsSearchUrl } from "./build-maps-search-url";
 
 describe("buildMapsSearchUrl", () => {
@@ -13,7 +13,9 @@ describe("buildMapsSearchUrl", () => {
       "google",
     );
 
-    expect(url.startsWith("https://www.google.com/maps/search/?api=1&query=")).toBe(true);
+    expect(
+      url.startsWith("https://www.google.com/maps/search/?api=1&query="),
+    ).toBe(true);
     const query = decodeURIComponent(url.split("query=")[1] ?? "");
     expect(query).toBe("Arena Example, Musterstraße 12, 79379 Müllheim");
   });

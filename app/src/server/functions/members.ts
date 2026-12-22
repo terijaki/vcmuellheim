@@ -19,14 +19,23 @@ import {
 } from "./members.server";
 
 // Public member schema (excludes admin-only fields for privacy boundary)
-export const publicMemberSchema = memberSchema.omit({ privateEmail: true, authRole: true });
+export const publicMemberSchema = memberSchema.omit({
+  privateEmail: true,
+  authRole: true,
+});
 export type PublicMember = z.infer<typeof publicMemberSchema>;
 
-export const listMembersFn = createServerFn().handler(async () => handleListPublicMembers());
+export const listMembersFn = createServerFn().handler(async () =>
+  handleListPublicMembers(),
+);
 
-export const getHomeMembersFn = createServerFn().handler(async () => handleGetHomeMembers());
+export const getHomeMembersFn = createServerFn().handler(async () =>
+  handleGetHomeMembers(),
+);
 
-export const getTrainersFn = createServerFn().handler(async () => handleGetTrainers());
+export const getTrainersFn = createServerFn().handler(async () =>
+  handleGetTrainers(),
+);
 
 export const createMemberFn = createServerFn({ method: "POST" })
   .middleware([requireAdminMiddleware])
@@ -66,14 +75,18 @@ export const adminListMembersFn = createServerFn()
 
 export const suggestProxyAliasFn = createServerFn()
   .middleware([requireAdminMiddleware])
-  .validator(z.object({ name: z.string().min(1), excludeMemberId: z.uuid().optional() }))
+  .validator(
+    z.object({ name: z.string().min(1), excludeMemberId: z.uuid().optional() }),
+  )
   .handler(async ({ data: { name, excludeMemberId } }) =>
     handleSuggestProxyAlias(name, excludeMemberId),
   );
 
 export const checkProxyEmailFn = createServerFn()
   .middleware([requireAdminMiddleware])
-  .validator(z.object({ proxyEmail: z.email(), excludeMemberId: z.uuid().optional() }))
+  .validator(
+    z.object({ proxyEmail: z.email(), excludeMemberId: z.uuid().optional() }),
+  )
   .handler(async ({ data: { proxyEmail, excludeMemberId } }) =>
     handleCheckProxyEmail(proxyEmail, excludeMemberId),
   );

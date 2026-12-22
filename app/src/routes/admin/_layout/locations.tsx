@@ -44,7 +44,10 @@ function LocationsPage() {
     data: locations,
     isLoading,
     refetch,
-  } = useQuery({ queryKey: ["locations", "list"], queryFn: () => listLocationsFn() });
+  } = useQuery({
+    queryKey: ["locations", "list"],
+    queryFn: () => listLocationsFn(),
+  });
   const form = useForm({
     defaultValues: defaultFormValues,
     onSubmit: async ({ value }) => {
@@ -62,7 +65,9 @@ function LocationsPage() {
           data: payload,
         });
       } else {
-        createMutation.mutate(payload as Omit<LocationInput, "id" | "createdAt" | "updatedAt">);
+        createMutation.mutate(
+          payload as Omit<LocationInput, "id" | "createdAt" | "updatedAt">,
+        );
       }
     },
   });
@@ -144,7 +149,9 @@ function LocationsPage() {
     open();
   };
 
-  locations?.items.sort((a: LocationInput, b: LocationInput) => a.name.localeCompare(b.name));
+  locations?.items.sort((a: LocationInput, b: LocationInput) =>
+    a.name.localeCompare(b.name),
+  );
 
   return (
     <Stack gap="md">
@@ -153,7 +160,12 @@ function LocationsPage() {
         <Button onClick={handleOpenNew} leftSection={<Plus />} visibleFrom="sm">
           Neuer Ort
         </Button>
-        <ActionIcon onClick={handleOpenNew} hiddenFrom="sm" variant="filled" radius="xl">
+        <ActionIcon
+          onClick={handleOpenNew}
+          hiddenFrom="sm"
+          variant="filled"
+          radius="xl"
+        >
           <Plus size={20} />
         </ActionIcon>
       </Group>
@@ -262,9 +274,14 @@ function LocationsPage() {
                     <Button
                       variant="filled"
                       type="submit"
-                      loading={createMutation.isPending || updateMutation.isPending}
+                      loading={
+                        createMutation.isPending || updateMutation.isPending
+                      }
                       disabled={
-                        !formData.name || !formData.street || !formData.postal || !formData.city
+                        !formData.name ||
+                        !formData.street ||
+                        !formData.postal ||
+                        !formData.city
                       }
                     >
                       {editingId ? "Aktualisieren" : "Erstellen"}
@@ -302,7 +319,11 @@ function LocationsPage() {
                     </Table.Td>
                     <Table.Td>{location.description || "-"}</Table.Td>
                     <Table.Td>
-                      <Button visibleFrom="sm" size="xs" onClick={() => handleEdit(location)}>
+                      <Button
+                        visibleFrom="sm"
+                        size="xs"
+                        onClick={() => handleEdit(location)}
+                      >
                         Bearbeiten
                       </Button>
                       <ActionIcon

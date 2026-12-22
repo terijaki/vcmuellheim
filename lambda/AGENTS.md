@@ -25,8 +25,8 @@ This file provides instructions specific to the `lambda/` directory, which conta
 
 ## Testing
 
-- Run all Lambda tests: `vp test`
-- Run a single test file: `vp test lambda/sams/sams-provider-events.test.ts`
+- Run all Lambda tests: `bun run test`
+- Run a single test file: `bun run test lambda/sams/sams-provider-events.test.ts`
 - Mock AWS SDK calls with `aws-sdk-client-mock` (see existing tests for patterns).
 
 ## CDK wiring

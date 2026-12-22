@@ -1,15 +1,19 @@
-import { describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it, vi } from "vitest";
 import type { SamsRepositories } from "@/lib/sams/repositories/create-sams-repositories";
 import { rebuildAppProjections } from "./rebuild-app-projections";
 
-function createRepos(overrides: Partial<SamsRepositories> = {}): SamsRepositories {
+function createRepos(
+  overrides: Partial<SamsRepositories> = {},
+): SamsRepositories {
   return {
     clubs: {
-      listAll: vi
-        .fn()
-        .mockResolvedValue([
-          { sportsclubUuid: "club-vcm", name: "VC Müllheim", nameSlug: "vc-muellheim" },
-        ]),
+      listAll: vi.fn().mockResolvedValue([
+        {
+          sportsclubUuid: "club-vcm",
+          name: "VC Müllheim",
+          nameSlug: "vc-muellheim",
+        },
+      ]),
       getById: vi.fn(),
       getByNameSlug: vi.fn(),
       queryByNameSlugPrefix: vi.fn(),
@@ -134,7 +138,10 @@ describe("rebuildAppProjections", () => {
     expect(repos.appHeimspiele.put).toHaveBeenCalledWith(
       "current",
       expect.arrayContaining([
-        expect.objectContaining({ opponentName: "Opp", leagueName: "Bezirksliga" }),
+        expect.objectContaining({
+          opponentName: "Opp",
+          leagueName: "Bezirksliga",
+        }),
       ]),
       expect.any(Object),
     );
@@ -231,21 +238,26 @@ describe("rebuildAppProjections", () => {
         delete: vi.fn(),
       },
       rankings: {
-        get: vi.fn().mockImplementation(async (leagueUuid: string, seasonUuid: string) => ({
-          leagueUuid,
-          seasonUuid,
-          leagueName: leagueUuid === "league-2" ? "Landesliga" : "Bezirksliga",
-          seasonName: "2026/27",
-          teams: [
-            {
-              uuid: "team-new-1",
-              teamName: "VC",
-              rank: 1,
-              sportsclubUuid: "club-vcm",
-              points: 3,
-            },
-          ],
-        })),
+        get: vi
+          .fn()
+          .mockImplementation(
+            async (leagueUuid: string, seasonUuid: string) => ({
+              leagueUuid,
+              seasonUuid,
+              leagueName:
+                leagueUuid === "league-2" ? "Landesliga" : "Bezirksliga",
+              seasonName: "2026/27",
+              teams: [
+                {
+                  uuid: "team-new-1",
+                  teamName: "VC",
+                  rank: 1,
+                  sportsclubUuid: "club-vcm",
+                  points: 3,
+                },
+              ],
+            }),
+          ),
         replace: vi.fn(),
       },
       schedules: {
@@ -259,8 +271,16 @@ describe("rebuildAppProjections", () => {
             date: "2026-10-01T18:00:00.000Z",
             leagueUuid: "league-1",
             seasonUuid: "season-26",
-            team1: { uuid: "team-new-1", name: "VC", sportsclubUuid: "club-vcm" },
-            team2: { uuid: "team-opp", name: "Opp", sportsclubUuid: "club-opp" },
+            team1: {
+              uuid: "team-new-1",
+              name: "VC",
+              sportsclubUuid: "club-vcm",
+            },
+            team2: {
+              uuid: "team-opp",
+              name: "Opp",
+              sportsclubUuid: "club-opp",
+            },
             host: "team-new-1",
             hasResult: false,
           },
@@ -271,12 +291,24 @@ describe("rebuildAppProjections", () => {
     const result = await rebuildAppProjections(repos);
     expect(result.seasonUuid).toBe("season-26");
 
-    const tabelleCalls = (repos.appTabelle.replaceDataset as ReturnType<typeof vi.fn>).mock.calls;
-    const termineCalls = (repos.appTermine.replaceDataset as ReturnType<typeof vi.fn>).mock.calls;
-    expect(tabelleCalls.map((call) => call[0])).toEqual(["current", "season#season-26"]);
-    expect(termineCalls.map((call) => call[0])).toEqual(["current", "season#season-26"]);
+    const tabelleCalls = (
+      repos.appTabelle.replaceDataset as ReturnType<typeof vi.fn>
+    ).mock.calls;
+    const termineCalls = (
+      repos.appTermine.replaceDataset as ReturnType<typeof vi.fn>
+    ).mock.calls;
+    expect(tabelleCalls.map((call) => call[0])).toEqual([
+      "current",
+      "season#season-26",
+    ]);
+    expect(termineCalls.map((call) => call[0])).toEqual([
+      "current",
+      "season#season-26",
+    ]);
     expect(tabelleCalls[0][1][0].seasonUuid).toBe("season-26");
     // Prior season partitions are not deleted — only current + new season copy are written.
-    expect(tabelleCalls.some((call) => call[0] === "season#season-25")).toBe(false);
+    expect(tabelleCalls.some((call) => call[0] === "season#season-25")).toBe(
+      false,
+    );
   });
 });

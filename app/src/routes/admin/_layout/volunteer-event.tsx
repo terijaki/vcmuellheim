@@ -17,7 +17,10 @@ import { useDisclosure } from "@mantine/hooks";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useNotification } from "@webapp/hooks/useNotification";
-import { listVolunteerEventsFn, restoreVolunteerEventFn } from "@webapp/server/functions/volunteer";
+import {
+  listVolunteerEventsFn,
+  restoreVolunteerEventFn,
+} from "@webapp/server/functions/volunteer";
 import { getAppBaseUrlFn } from "@webapp/server/functions/app-base-url";
 import { EventDeleteArchiveModal } from "@webapp/components/admin/volunteer-event/EventDeleteArchiveModal";
 import { EventFormModal } from "@webapp/components/admin/volunteer-event/EventFormModal";
@@ -56,7 +59,9 @@ function getEventShiftDateRange(event: VolunteerEvent): string {
   }
 
   const eventStart = event.shifts.reduce((earliestStart, shift) => {
-    return dayjs(shift.startDate).isBefore(dayjs(earliestStart)) ? shift.startDate : earliestStart;
+    return dayjs(shift.startDate).isBefore(dayjs(earliestStart))
+      ? shift.startDate
+      : earliestStart;
   }, firstShift.startDate);
 
   const eventEnd = event.shifts.reduce((latestEnd, shift) => {
@@ -76,7 +81,10 @@ function getEventShiftDateRange(event: VolunteerEvent): string {
 
 export const Route = createFileRoute("/admin/_layout/volunteer-event")({
   loader: async () => {
-    const [data, appBaseUrl] = await Promise.all([listVolunteerEventsFn(), getAppBaseUrlFn()]);
+    const [data, appBaseUrl] = await Promise.all([
+      listVolunteerEventsFn(),
+      getAppBaseUrlFn(),
+    ]);
     return { events: data.items, appBaseUrl };
   },
   component: VolunteerEventAdminPage,
@@ -93,16 +101,26 @@ function VolunteerEventAdminPage() {
     initialData: { items: initialEvents },
   });
 
-  const [formOpened, { open: openForm, close: closeForm }] = useDisclosure(false);
-  const [editingEvent, setEditingEvent] = useState<VolunteerEvent | null>(null);
-  const [templateData, setTemplateData] = useState<EventFormInitialData | null>(null);
-  const [deleteModalOpened, { open: openDeleteModal, close: closeDeleteModal }] =
+  const [formOpened, { open: openForm, close: closeForm }] =
     useDisclosure(false);
-  const [pendingDeleteEvent, setPendingDeleteEvent] = useState<VolunteerEvent | null>(null);
+  const [editingEvent, setEditingEvent] = useState<VolunteerEvent | null>(null);
+  const [templateData, setTemplateData] = useState<EventFormInitialData | null>(
+    null,
+  );
+  const [
+    deleteModalOpened,
+    { open: openDeleteModal, close: closeDeleteModal },
+  ] = useDisclosure(false);
+  const [pendingDeleteEvent, setPendingDeleteEvent] =
+    useState<VolunteerEvent | null>(null);
   const [archivedVisible, { toggle: toggleArchived }] = useDisclosure(false);
   const [pastVisible, { toggle: togglePast }] = useDisclosure(false);
-  const [collapsedEventIds, setCollapsedEventIds] = useState<Record<string, boolean>>({});
-  const [showCanceledByEventId, setShowCanceledByEventId] = useState<Record<string, boolean>>({});
+  const [collapsedEventIds, setCollapsedEventIds] = useState<
+    Record<string, boolean>
+  >({});
+  const [showCanceledByEventId, setShowCanceledByEventId] = useState<
+    Record<string, boolean>
+  >({});
 
   const restoreEventMutation = useMutation({
     mutationFn: (id: string) => restoreVolunteerEventFn({ data: { id } }),
@@ -111,11 +129,15 @@ function VolunteerEventAdminPage() {
       notification.success("Veranstaltung wurde wiederhergestellt");
     },
     onError: () =>
-      notification.error({ message: "Veranstaltung konnte nicht wiederhergestellt werden" }),
+      notification.error({
+        message: "Veranstaltung konnte nicht wiederhergestellt werden",
+      }),
   });
 
   const events = eventsData.items;
-  const groupedEvents = events.reduce<Record<"active" | "past" | "archived", VolunteerEvent[]>>(
+  const groupedEvents = events.reduce<
+    Record<"active" | "past" | "archived", VolunteerEvent[]>
+  >(
     (acc, event) => {
       const group = getVolunteerEventGroup(event);
       acc[group].push(event);
@@ -199,7 +221,10 @@ function VolunteerEventAdminPage() {
   return (
     <>
       <EventFormModal
-        key={editingEvent?.id ?? (templateData ? `template-${templateData._sourceId}` : "new")}
+        key={
+          editingEvent?.id ??
+          (templateData ? `template-${templateData._sourceId}` : "new")
+        }
         opened={formOpened}
         onClose={handleFormClose}
         editingEvent={editingEvent}
@@ -224,11 +249,13 @@ function VolunteerEventAdminPage() {
           </Button>
         </Group>
 
-        {activeEvents.length === 0 && pastEvents.length === 0 && archivedEvents.length === 0 && (
-          <Card>
-            <Text c="dimmed">Noch keine Veranstaltungen erstellt.</Text>
-          </Card>
-        )}
+        {activeEvents.length === 0 &&
+          pastEvents.length === 0 &&
+          archivedEvents.length === 0 && (
+            <Card>
+              <Text c="dimmed">Noch keine Veranstaltungen erstellt.</Text>
+            </Card>
+          )}
 
         {activeEvents.map((event) => {
           const deeplink = `${appBaseUrl}/e/${event.id}`;
@@ -237,8 +264,16 @@ function VolunteerEventAdminPage() {
               <Stack gap="sm">
                 <Group>
                   <Stack gap="xs" flex={1}>
-                    <Group justify="space-between" align="flex-start" wrap="nowrap" gap="xs">
-                      <UnstyledButton flex={1} onClick={() => toggleEventExpanded(event.id)}>
+                    <Group
+                      justify="space-between"
+                      align="flex-start"
+                      wrap="nowrap"
+                      gap="xs"
+                    >
+                      <UnstyledButton
+                        flex={1}
+                        onClick={() => toggleEventExpanded(event.id)}
+                      >
                         <Title order={4}>{event.title}</Title>
                       </UnstyledButton>
                       <Group gap="xs" wrap="nowrap">
@@ -273,11 +308,14 @@ function VolunteerEventAdminPage() {
                             <Menu.Item
                               leftSection={<Link size={14} />}
                               onClick={() =>
-                                navigator.clipboard.writeText(deeplink).catch(() =>
-                                  notification.error({
-                                    message: "Link konnte nicht kopiert werden",
-                                  }),
-                                )
+                                navigator.clipboard
+                                  .writeText(deeplink)
+                                  .catch(() =>
+                                    notification.error({
+                                      message:
+                                        "Link konnte nicht kopiert werden",
+                                    }),
+                                  )
                               }
                             >
                               Link kopieren
@@ -349,7 +387,11 @@ function VolunteerEventAdminPage() {
                           component={event.locationUrl ? "a" : "span"}
                           href={event.locationUrl ?? undefined}
                           target={event.locationUrl ? "_blank" : undefined}
-                          rel={event.locationUrl ? "noopener noreferrer" : undefined}
+                          rel={
+                            event.locationUrl
+                              ? "noopener noreferrer"
+                              : undefined
+                          }
                         >
                           {event.location}
                         </Text>
@@ -359,7 +401,10 @@ function VolunteerEventAdminPage() {
                 </Group>
 
                 <Collapse expanded={isEventExpanded(event.id)}>
-                  <SignupDashboard event={event} showCanceled={isShowCanceledEnabled(event.id)} />
+                  <SignupDashboard
+                    event={event}
+                    showCanceled={isShowCanceledEnabled(event.id)}
+                  />
                 </Collapse>
               </Stack>
             </Card>
@@ -373,7 +418,11 @@ function VolunteerEventAdminPage() {
             <UnstyledButton mt="md" flex={1} onClick={togglePast}>
               <Group justify="space-between">
                 <Title order={4}>Vergangene Veranstaltungen</Title>
-                {pastVisible ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                {pastVisible ? (
+                  <ChevronUp size={16} />
+                ) : (
+                  <ChevronDown size={16} />
+                )}
               </Group>
             </UnstyledButton>
 
@@ -384,8 +433,16 @@ function VolunteerEventAdminPage() {
                   return (
                     <Card key={event.id} withBorder>
                       <Stack gap="sm">
-                        <Group justify="space-between" align="flex-start" wrap="nowrap" gap="xs">
-                          <UnstyledButton flex={1} onClick={() => toggleEventExpanded(event.id)}>
+                        <Group
+                          justify="space-between"
+                          align="flex-start"
+                          wrap="nowrap"
+                          gap="xs"
+                        >
+                          <UnstyledButton
+                            flex={1}
+                            onClick={() => toggleEventExpanded(event.id)}
+                          >
                             <Stack gap={0}>
                               <Group gap="xs" flex={1} wrap="nowrap">
                                 <Title order={4} flex={1}>
@@ -400,7 +457,12 @@ function VolunteerEventAdminPage() {
                                   Vergangen
                                 </Badge>
                               </Group>
-                              <Flex rowGap={0} columnGap="xs" direction="row" wrap="wrap">
+                              <Flex
+                                rowGap={0}
+                                columnGap="xs"
+                                direction="row"
+                                wrap="wrap"
+                              >
                                 <Text size="xs" c="dimmed">
                                   {getEventShiftDateRange(event)}
                                 </Text>
@@ -430,7 +492,10 @@ function VolunteerEventAdminPage() {
                             </ActionIcon>
                             <Menu shadow="md" position="bottom-end">
                               <Menu.Target>
-                                <ActionIcon variant="subtle" aria-label="Aktionen">
+                                <ActionIcon
+                                  variant="subtle"
+                                  aria-label="Aktionen"
+                                >
                                   <EllipsisVertical size={16} />
                                 </ActionIcon>
                               </Menu.Target>
@@ -450,11 +515,14 @@ function VolunteerEventAdminPage() {
                                 <Menu.Item
                                   leftSection={<Link size={14} />}
                                   onClick={() =>
-                                    navigator.clipboard.writeText(deeplink).catch(() =>
-                                      notification.error({
-                                        message: "Link konnte nicht kopiert werden",
-                                      }),
-                                    )
+                                    navigator.clipboard
+                                      .writeText(deeplink)
+                                      .catch(() =>
+                                        notification.error({
+                                          message:
+                                            "Link konnte nicht kopiert werden",
+                                        }),
+                                      )
                                   }
                                 >
                                   Link kopieren
@@ -512,7 +580,11 @@ function VolunteerEventAdminPage() {
             <UnstyledButton mt="md" flex={1} onClick={toggleArchived}>
               <Group justify="space-between">
                 <Title order={4}>Archivierte Veranstaltungen</Title>
-                {archivedVisible ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                {archivedVisible ? (
+                  <ChevronUp size={16} />
+                ) : (
+                  <ChevronDown size={16} />
+                )}
               </Group>
             </UnstyledButton>
             <Collapse expanded={archivedVisible}>
@@ -522,8 +594,16 @@ function VolunteerEventAdminPage() {
                   return (
                     <Card key={event.id} withBorder opacity={0.8}>
                       <Stack gap="sm">
-                        <Group justify="space-between" align="flex-start" wrap="nowrap" gap="xs">
-                          <UnstyledButton flex={1} onClick={() => toggleEventExpanded(event.id)}>
+                        <Group
+                          justify="space-between"
+                          align="flex-start"
+                          wrap="nowrap"
+                          gap="xs"
+                        >
+                          <UnstyledButton
+                            flex={1}
+                            onClick={() => toggleEventExpanded(event.id)}
+                          >
                             <Stack gap={0}>
                               <Group gap="xs" flex={1} wrap="nowrap">
                                 <Title order={4} flex={1}>
@@ -538,7 +618,12 @@ function VolunteerEventAdminPage() {
                                   Archiviert
                                 </Badge>
                               </Group>
-                              <Flex rowGap={0} columnGap="xs" direction="row" wrap="wrap">
+                              <Flex
+                                rowGap={0}
+                                columnGap="xs"
+                                direction="row"
+                                wrap="wrap"
+                              >
                                 <Text size="xs" c="dimmed">
                                   {getEventShiftDateRange(event)}
                                 </Text>
@@ -568,7 +653,10 @@ function VolunteerEventAdminPage() {
                             </ActionIcon>
                             <Menu shadow="md" position="bottom-end">
                               <Menu.Target>
-                                <ActionIcon variant="subtle" aria-label="Aktionen">
+                                <ActionIcon
+                                  variant="subtle"
+                                  aria-label="Aktionen"
+                                >
                                   <EllipsisVertical size={16} />
                                 </ActionIcon>
                               </Menu.Target>
@@ -588,11 +676,14 @@ function VolunteerEventAdminPage() {
                                 <Menu.Item
                                   leftSection={<Link size={14} />}
                                   onClick={() =>
-                                    navigator.clipboard.writeText(deeplink).catch(() =>
-                                      notification.error({
-                                        message: "Link konnte nicht kopiert werden",
-                                      }),
-                                    )
+                                    navigator.clipboard
+                                      .writeText(deeplink)
+                                      .catch(() =>
+                                        notification.error({
+                                          message:
+                                            "Link konnte nicht kopiert werden",
+                                        }),
+                                      )
                                   }
                                 >
                                   Link kopieren
@@ -626,7 +717,9 @@ function VolunteerEventAdminPage() {
                                 <Menu.Item
                                   leftSection={<Archive size={14} />}
                                   disabled={restoreEventMutation.isPending}
-                                  onClick={() => restoreEventMutation.mutate(event.id)}
+                                  onClick={() =>
+                                    restoreEventMutation.mutate(event.id)
+                                  }
                                 >
                                   Wiederherstellen
                                 </Menu.Item>

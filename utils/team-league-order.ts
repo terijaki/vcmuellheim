@@ -30,7 +30,10 @@ export type TeamLeagueSortable = {
 const LEAGUE_NAME_PATTERNS: ReadonlyArray<{ rank: number; pattern: RegExp }> = [
   { rank: 1, pattern: /\b2(?:\.\s*|\s+)?(?:bundesliga|bl)\b/i },
   { rank: 2, pattern: /\b3(?:\.\s*|\s+)?(?:liga|bundesliga)\b/i },
-  { rank: 0, pattern: /\b(?:1(?:\.\s*|\s+)?)?bundesliga\b|\b1(?:\.\s*|\s+)?bl\b|\bbl\b/i },
+  {
+    rank: 0,
+    pattern: /\b(?:1(?:\.\s*|\s+)?)?bundesliga\b|\b1(?:\.\s*|\s+)?bl\b|\bbl\b/i,
+  },
   { rank: 3, pattern: /\bregionalliga\b|\brl\b/i },
   { rank: 4, pattern: /\boberliga\b|\bol\b/i },
   { rank: 5, pattern: /\bverbandsliga\b|\bvl\b/i },
@@ -47,7 +50,9 @@ const GENDER_ORDER: Record<string, number> = {
   mixed: 2,
 };
 
-export function leagueRankFromName(leagueName: string | null | undefined): number {
+export function leagueRankFromName(
+  leagueName: string | null | undefined,
+): number {
   if (leagueName == null) return NO_LEAGUE_RANK;
   const trimmed = leagueName.trim();
   if (trimmed.length === 0) return NO_LEAGUE_RANK;
@@ -59,7 +64,10 @@ export function leagueRankFromName(leagueName: string | null | undefined): numbe
 }
 
 export function resolveTeamLeagueRank(team: TeamLeagueSortable): number {
-  if (typeof team.leagueHierarchyLevel === "number" && Number.isFinite(team.leagueHierarchyLevel)) {
+  if (
+    typeof team.leagueHierarchyLevel === "number" &&
+    Number.isFinite(team.leagueHierarchyLevel)
+  ) {
     return team.leagueHierarchyLevel;
   }
   return leagueRankFromName(team.league ?? team.leagueName);
@@ -70,7 +78,10 @@ function genderSortKey(gender: string | null | undefined): number {
   return GENDER_ORDER[gender] ?? 3;
 }
 
-export function compareTeamsByLeagueLevel(a: TeamLeagueSortable, b: TeamLeagueSortable): number {
+export function compareTeamsByLeagueLevel(
+  a: TeamLeagueSortable,
+  b: TeamLeagueSortable,
+): number {
   const rankDiff = resolveTeamLeagueRank(a) - resolveTeamLeagueRank(b);
   if (rankDiff !== 0) return rankDiff;
 
@@ -80,6 +91,8 @@ export function compareTeamsByLeagueLevel(a: TeamLeagueSortable, b: TeamLeagueSo
   return (a.name ?? "").localeCompare(b.name ?? "", "de");
 }
 
-export function sortTeamsByLeagueLevel<T extends TeamLeagueSortable>(teams: readonly T[]): T[] {
+export function sortTeamsByLeagueLevel<T extends TeamLeagueSortable>(
+  teams: readonly T[],
+): T[] {
   return [...teams].sort(compareTeamsByLeagueLevel);
 }

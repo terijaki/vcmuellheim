@@ -1,6 +1,10 @@
-import { DynamoDBDocumentClient, GetCommand, PutCommand } from "@aws-sdk/lib-dynamodb";
+import {
+  DynamoDBDocumentClient,
+  GetCommand,
+  PutCommand,
+} from "@aws-sdk/lib-dynamodb";
 import { mockClient } from "aws-sdk-client-mock";
-import { beforeEach, describe, expect, it } from "vite-plus/test";
+import { beforeEach, describe, expect, it } from "vitest";
 import { EventRepository } from "./content-entities-repository";
 
 const ddbMock = mockClient(DynamoDBDocumentClient);
@@ -45,7 +49,8 @@ describe("EventRepository.update", () => {
     expect(updated).not.toHaveProperty("location");
     expect(updated?.title).toBe("Training");
 
-    const put = ddbMock.commandCalls(PutCommand)[0]?.args[0].input.Item as Record<string, unknown>;
+    const put = ddbMock.commandCalls(PutCommand)[0]?.args[0].input
+      .Item as Record<string, unknown>;
     expect(put).toBeDefined();
     expect(put).not.toHaveProperty("description");
     expect(put).not.toHaveProperty("location");

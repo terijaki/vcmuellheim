@@ -3,11 +3,20 @@
  */
 
 import { randomUUID } from "node:crypto";
-import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import {
+  GetObjectCommand,
+  PutObjectCommand,
+  S3Client,
+} from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-import { assertMediaS3KeyAccess, invokeImageProcessorAsync } from "@/lib/media/image-processing";
+import {
+  assertMediaS3KeyAccess,
+  invokeImageProcessorAsync,
+} from "@/lib/media/image-processing";
 
-const s3Client = new S3Client({ region: process.env.AWS_REGION || "eu-central-1" });
+const s3Client = new S3Client({
+  region: process.env.AWS_REGION || "eu-central-1",
+});
 const BUCKET_NAME = () => process.env.MEDIA_BUCKET_NAME || "";
 const MEDIA_CLOUDFRONT_URL = () => process.env.MEDIA_CLOUDFRONT_URL || "";
 
@@ -38,7 +47,10 @@ export async function handleGetFileUrls(
     if (cfUrl) {
       result.push(`${cfUrl}/${s3Key}`);
     } else {
-      const command = new GetObjectCommand({ Bucket: BUCKET_NAME(), Key: s3Key });
+      const command = new GetObjectCommand({
+        Bucket: BUCKET_NAME(),
+        Key: s3Key,
+      });
       result.push(await getSignedUrl(s3Client, command, { expiresIn: 3600 }));
     }
   }
@@ -51,7 +63,9 @@ export async function handleGetPresignedUrl(data: {
   folder: "sponsors" | "teams" | "members" | "news" | "media";
 }) {
   const fileExtension = data.filename.split(".").pop() || "";
-  const sanitizedExtension = fileExtension.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const sanitizedExtension = fileExtension
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
   const uuid = randomUUID();
   const finalKey = sanitizedExtension
     ? `${data.folder}/${uuid}.${sanitizedExtension}`
@@ -63,7 +77,9 @@ export async function handleGetPresignedUrl(data: {
     ContentType: data.contentType,
   });
 
-  const presignedUrl = await getSignedUrl(s3Client, command, { expiresIn: 300 });
+  const presignedUrl = await getSignedUrl(s3Client, command, {
+    expiresIn: 300,
+  });
 
   return {
     uploadUrl: presignedUrl,

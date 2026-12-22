@@ -1,9 +1,24 @@
-import { Box, Button, Card, Flex, Group, Image, Stack, Text } from "@mantine/core";
-import { buildTeamContactMailto, resolveTeamContactEmails } from "@utils/team-contact-mailto";
+import {
+  Box,
+  Button,
+  Card,
+  Flex,
+  Group,
+  Image,
+  Stack,
+  Text,
+} from "@mantine/core";
+import {
+  buildTeamContactMailto,
+  resolveTeamContactEmails,
+} from "@utils/team-contact-mailto";
 import { formatTrainingSlots } from "@utils/team-training-format";
 import { useFileUrl, useLocations } from "@webapp/hooks/dataQueries";
 import type { PublicMember } from "@webapp/server/functions/members";
-import { DEFAULT_SHUFFLE_SEED, pickDailyTeamPictureKey } from "@webapp/utils/seededShuffle";
+import {
+  DEFAULT_SHUFFLE_SEED,
+  pickDailyTeamPictureKey,
+} from "@webapp/utils/seededShuffle";
 import type { Team } from "@/lib/db/types";
 import { ButtonLink } from "../CustomLink";
 
@@ -20,16 +35,28 @@ export default function TeamBandRow({
   pictureSeed?: string;
 }) {
   const { data: locations } = useLocations();
-  const pictureKey = pickDailyTeamPictureKey(team.pictureS3Keys, team.id, pictureSeed);
+  const pictureKey = pickDailyTeamPictureKey(
+    team.pictureS3Keys,
+    team.id,
+    pictureSeed,
+  );
   const { data: pictureUrl } = useFileUrl(pictureKey);
 
   const metaParts = [team.league, team.ageGroup].filter(Boolean);
-  const desktopSlots = formatTrainingSlots(team.trainingSchedules, locations?.items, {
-    compact: false,
-  });
-  const mobileSlots = formatTrainingSlots(team.trainingSchedules, locations?.items, {
-    compact: true,
-  });
+  const desktopSlots = formatTrainingSlots(
+    team.trainingSchedules,
+    locations?.items,
+    {
+      compact: false,
+    },
+  );
+  const mobileSlots = formatTrainingSlots(
+    team.trainingSchedules,
+    locations?.items,
+    {
+      compact: true,
+    },
+  );
 
   const recipients = resolveTeamContactEmails(team, members);
   const mailtoHref = buildTeamContactMailto({
@@ -38,10 +65,22 @@ export default function TeamBandRow({
   });
 
   return (
-    <Card withBorder shadow="xs" radius="md" bg="white" px={{ base: "sm", sm: "md" }} py="sm">
+    <Card
+      withBorder
+      shadow="xs"
+      radius="md"
+      bg="white"
+      px={{ base: "sm", sm: "md" }}
+      py="sm"
+    >
       {/* Desktop: 4-column horizontal row */}
       <Flex gap="md" align="center" justify="space-between" visibleFrom="sm">
-        <Group gap="md" wrap="nowrap" style={{ flex: 1, minWidth: 0 }} align="center">
+        <Group
+          gap="md"
+          wrap="nowrap"
+          style={{ flex: 1, minWidth: 0 }}
+          align="center"
+        >
           <TeamThumbnail pictureUrl={pictureUrl} size={56} />
 
           <Stack gap={2} style={{ minWidth: 0, flex: "1 1 180px" }}>
@@ -109,7 +148,9 @@ export default function TeamBandRow({
           </Stack>
         </Group>
 
-        <Box style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+        <Box
+          style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}
+        >
           <ButtonLink
             to="/teams/$slug"
             params={{ slug: team.slug }}
@@ -136,7 +177,13 @@ export default function TeamBandRow({
   );
 }
 
-function TeamThumbnail({ pictureUrl, size }: { pictureUrl?: string | null; size: number }) {
+function TeamThumbnail({
+  pictureUrl,
+  size,
+}: {
+  pictureUrl?: string | null;
+  size: number;
+}) {
   return (
     <Box
       w={size}
@@ -148,7 +195,9 @@ function TeamThumbnail({ pictureUrl, size }: { pictureUrl?: string | null; size:
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: pictureUrl ? "var(--mantine-color-aquahaze-0, #f0f7f8)" : undefined,
+        background: pictureUrl
+          ? "var(--mantine-color-aquahaze-0, #f0f7f8)"
+          : undefined,
       }}
     >
       {pictureUrl ? (

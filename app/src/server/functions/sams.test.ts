@@ -1,13 +1,16 @@
 import type { ClubResponse, TeamResponse } from "@/lib/db/schemas";
 import type { LeagueMatch } from "@/lambda/sams/types";
-import { berlinCalendarToday, berlinCalendarYesterday } from "@webapp/utils/berlinCalendarDay";
+import {
+  berlinCalendarToday,
+  berlinCalendarYesterday,
+} from "@webapp/utils/berlinCalendarDay";
 import dayjs from "dayjs";
 import timezone from "dayjs/plugin/timezone";
 import utc from "dayjs/plugin/utc";
 
 dayjs.extend(utc);
 dayjs.extend(timezone);
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   buildLiveMatchesFromRaw,
   clearSamsTickerCacheForTests,
@@ -22,12 +25,19 @@ import {
 } from "./sams.server";
 
 vi.mock("@/lib/sams/repositories", () => ({
-  samsScheduleProjectionRepository: { listMatchesForSportsclubs: vi.fn(), get: vi.fn() },
+  samsScheduleProjectionRepository: {
+    listMatchesForSportsclubs: vi.fn(),
+    get: vi.fn(),
+  },
   samsRankingProjectionRepository: { get: vi.fn() },
   samsClubLogoRepository: { get: vi.fn(), upsert: vi.fn() },
   samsTeamLogoRepository: { get: vi.fn(), upsert: vi.fn() },
   appTabelleRepository: { listByDataset: vi.fn(), replaceDataset: vi.fn() },
-  appTermineRepository: { listByDataset: vi.fn(), query: vi.fn(), replaceDataset: vi.fn() },
+  appTermineRepository: {
+    listByDataset: vi.fn(),
+    query: vi.fn(),
+    replaceDataset: vi.fn(),
+  },
 }));
 vi.mock("@webapp/server/queries", () => ({
   getAllSamsClubs: vi.fn(),
@@ -45,7 +55,9 @@ import {
 } from "@/lib/sams/repositories";
 import { getAllSamsClubs, getAllSamsTeams } from "@webapp/server/queries";
 
-const mockList = vi.mocked(samsScheduleProjectionRepository.listMatchesForSportsclubs);
+const mockList = vi.mocked(
+  samsScheduleProjectionRepository.listMatchesForSportsclubs,
+);
 const mockRankingGet = vi.mocked(samsRankingProjectionRepository.get);
 const mockClubLogoGet = vi.mocked(samsClubLogoRepository.get);
 const mockTeamLogoGet = vi.mocked(samsTeamLogoRepository.get);
@@ -234,17 +246,30 @@ describe("application read models", () => {
     const result = await handleGetCurrentTabelle();
     // Cap uses unexpanded league team count (2 → floor(2 * 2.3) = 4 → clamped to min 6).
     expect(result.lastResultCap).toBe(6);
-    expect(result.ownedTeamUuids).toEqual(["team-a", "team-a-cup", "team-b", "team-b-cup"]);
+    expect(result.ownedTeamUuids).toEqual([
+      "team-a",
+      "team-a-cup",
+      "team-b",
+      "team-b-cup",
+    ]);
   });
 
   it("uses Termine read model for default match queries", async () => {
     mockAppTermineQuery.mockResolvedValue([
-      sampleAppTermine({ matchUuid: "f1", matchSortKey: "F#2026-12-01#f1", hasResult: false }),
+      sampleAppTermine({
+        matchUuid: "f1",
+        matchSortKey: "F#2026-12-01#f1",
+        hasResult: false,
+      }),
     ]);
-    expect((await handlePeekSamsMatchesCache({ range: "future" }))?.matches).toHaveLength(1);
-    expect((await handleGetSamsMatches({ range: "future" })).matches.map((m) => m.uuid)).toEqual([
-      "f1",
-    ]);
+    expect(
+      (await handlePeekSamsMatchesCache({ range: "future" }))?.matches,
+    ).toHaveLength(1);
+    expect(
+      (await handleGetSamsMatches({ range: "future" })).matches.map(
+        (m) => m.uuid,
+      ),
+    ).toEqual(["f1"]);
     expect(mockList).not.toHaveBeenCalled();
   });
 
@@ -255,13 +280,20 @@ describe("application read models", () => {
       team2: { uuid: "opp", name: "Opp", sportsclubUuid: "uuid-b" },
     });
     mockTeams.mockResolvedValue({
-      items: [{ ...team, uuid: "team-a", aliases: [{ uuid: "team-a-cup", seasonUuid: "season" }] }],
+      items: [
+        {
+          ...team,
+          uuid: "team-a",
+          aliases: [{ uuid: "team-a-cup", seasonUuid: "season" }],
+        },
+      ],
       lastEvaluatedKey: undefined,
     });
     mockAppTermineQuery.mockImplementation(async (options) => {
       // Repository applies teamUuids filtering (parent + seasonal aliases).
       const teamUuids = new Set(options?.teamUuids ?? []);
-      if (teamUuids.has("team-a") || teamUuids.has("team-a-cup")) return [matchA];
+      if (teamUuids.has("team-a") || teamUuids.has("team-a-cup"))
+        return [matchA];
       return [
         matchA,
         sampleAppTermine({
@@ -276,7 +308,9 @@ describe("application read models", () => {
     const result = await handleGetSamsMatches({ team: "team-a" });
     expect(result.matches.map((match) => match.uuid)).toEqual(["a1"]);
     expect(mockAppTermineQuery).toHaveBeenCalledWith(
-      expect.objectContaining({ teamUuids: expect.arrayContaining(["team-a", "team-a-cup"]) }),
+      expect.objectContaining({
+        teamUuids: expect.arrayContaining(["team-a", "team-a-cup"]),
+      }),
     );
     expect(mockList).not.toHaveBeenCalled();
   });
@@ -346,7 +380,10 @@ describe("application read models", () => {
 
   it("uses canonical schedule path when an explicit sportsclub filter is set", async () => {
     mockList.mockResolvedValue([sampleMatch({ uuid: "club-only" })]);
-    const result = await handleGetSamsMatches({ sportsclub: "uuid-a", range: "future" });
+    const result = await handleGetSamsMatches({
+      sportsclub: "uuid-a",
+      range: "future",
+    });
     expect(result.matches.map((match) => match.uuid)).toEqual(["club-only"]);
     expect(mockList).toHaveBeenCalled();
   });
@@ -369,7 +406,9 @@ describe("handleServeClubLogo", () => {
 
     const response = await handleServeClubLogo("club-1");
     expect(response.status).toBe(200);
-    expect(response.headers.get("Content-Type")).toBe("image/svg+xml;charset=utf-8");
+    expect(response.headers.get("Content-Type")).toBe(
+      "image/svg+xml;charset=utf-8",
+    );
     expect(await response.text()).toBe(svg);
   });
 
@@ -394,7 +433,9 @@ describe("handleServeClubLogo", () => {
     const response = await handleServeClubLogo("club-1");
     expect(response.status).toBe(200);
     expect(response.headers.get("Content-Type")).toBe("image/png");
-    expect(Buffer.from(await response.arrayBuffer()).toString()).toBe("png-bytes");
+    expect(Buffer.from(await response.arrayBuffer()).toString()).toBe(
+      "png-bytes",
+    );
   });
 
   it("returns 404 when the logo index has no entry", async () => {
@@ -421,7 +462,9 @@ describe("handleServeTeamLogo", () => {
 
     const response = await handleServeTeamLogo("team-1");
     expect(response.status).toBe(200);
-    expect(response.headers.get("Content-Type")).toBe("image/svg+xml;charset=utf-8");
+    expect(response.headers.get("Content-Type")).toBe(
+      "image/svg+xml;charset=utf-8",
+    );
     expect(await response.text()).toBe(svg);
   });
 
@@ -469,7 +512,9 @@ const yesterdayIso = berlinCalendarYesterday();
 
 describe("buildLiveMatchesFromRaw", () => {
   it("returns empty without states", () => {
-    expect(buildLiveMatchesFromRaw({ matchDays: [], matchStates: {} })).toHaveLength(0);
+    expect(
+      buildLiveMatchesFromRaw({ matchDays: [], matchStates: {} }),
+    ).toHaveLength(0);
   });
 
   it("deduplicates by match id when the same match appears in multiple days", () => {
@@ -517,11 +562,18 @@ describe("handleGetSamsTicker", () => {
   });
 
   it("sends Accept and Origin headers to the upstream ticker URL", async () => {
-    const fetchMock = vi.fn(async (_input: string | URL, _init?: RequestInit): Promise<Response> =>
-      Response.json({
-        matchDays: [{ matches: [{ id: "m1", date: todayIso, team1: "t1", team2: "t2" }] }],
-        matchStates: { m1: { started: true, finished: false, matchSets: [] } },
-      }),
+    const fetchMock = vi.fn(
+      async (_input: string | URL, _init?: RequestInit): Promise<Response> =>
+        Response.json({
+          matchDays: [
+            {
+              matches: [{ id: "m1", date: todayIso, team1: "t1", team2: "t2" }],
+            },
+          ],
+          matchStates: {
+            m1: { started: true, finished: false, matchSets: [] },
+          },
+        }),
     );
     vi.stubGlobal("fetch", fetchMock);
 
@@ -529,7 +581,9 @@ describe("handleGetSamsTicker", () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [requestUrl, requestInit] = fetchMock.mock.calls[0] ?? [];
-    expect(String(requestUrl)).toBe("https://backend.sams-ticker.de/live/indoor/tickers/baden");
+    expect(String(requestUrl)).toBe(
+      "https://backend.sams-ticker.de/live/indoor/tickers/baden",
+    );
     expect(requestInit?.headers).toEqual({
       Accept: "application/json",
       Origin: "https://baden.sams-ticker.de",
@@ -537,45 +591,46 @@ describe("handleGetSamsTicker", () => {
   });
 
   it("returns filtered live matches from a successful upstream response", async () => {
-    const fetchMock = vi.fn(async (_input: string | URL, _init?: RequestInit): Promise<Response> =>
-      Response.json({
-        matchDays: [
-          {
-            matches: [
-              {
-                id: "live-today",
-                date: todayIso,
-                team1: "uuid-1",
-                team2: "uuid-2",
-                teamDescription1: "VC Müllheim",
-                teamDescription2: "Other Club",
-              },
-              {
-                id: "not-started",
-                date: todayIso,
-                team1: "uuid-3",
-                team2: "uuid-4",
-              },
-              {
-                id: "yesterday-match",
-                date: yesterdayIso,
-                team1: "uuid-5",
-                team2: "uuid-6",
-              },
-            ],
+    const fetchMock = vi.fn(
+      async (_input: string | URL, _init?: RequestInit): Promise<Response> =>
+        Response.json({
+          matchDays: [
+            {
+              matches: [
+                {
+                  id: "live-today",
+                  date: todayIso,
+                  team1: "uuid-1",
+                  team2: "uuid-2",
+                  teamDescription1: "VC Müllheim",
+                  teamDescription2: "Other Club",
+                },
+                {
+                  id: "not-started",
+                  date: todayIso,
+                  team1: "uuid-3",
+                  team2: "uuid-4",
+                },
+                {
+                  id: "yesterday-match",
+                  date: yesterdayIso,
+                  team1: "uuid-5",
+                  team2: "uuid-6",
+                },
+              ],
+            },
+          ],
+          matchStates: {
+            "live-today": {
+              started: true,
+              finished: false,
+              setPoints: { team1: 1, team2: 0 },
+              matchSets: [],
+            },
+            "not-started": { started: false, finished: false, matchSets: [] },
+            "yesterday-match": { started: true, finished: true, matchSets: [] },
           },
-        ],
-        matchStates: {
-          "live-today": {
-            started: true,
-            finished: false,
-            setPoints: { team1: 1, team2: 0 },
-            matchSets: [],
-          },
-          "not-started": { started: false, finished: false, matchSets: [] },
-          "yesterday-match": { started: true, finished: true, matchSets: [] },
-        },
-      }),
+        }),
     );
     vi.stubGlobal("fetch", fetchMock);
 
@@ -602,6 +657,8 @@ describe("handleGetSamsTicker", () => {
     );
     vi.stubGlobal("fetch", fetchMock);
 
-    await expect(handleGetSamsTicker()).rejects.toThrow("SAMS ticker returned 403");
+    await expect(handleGetSamsTicker()).rejects.toThrow(
+      "SAMS ticker returned 403",
+    );
   });
 });

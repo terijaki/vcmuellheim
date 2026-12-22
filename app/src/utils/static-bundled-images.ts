@@ -22,7 +22,10 @@ export type StaticBundledImageFormats = {
 const asset = (id: StaticBundledImageId, ext: "webp" | "jpg" | "png"): string =>
   `/assets/${id}.${ext}`;
 
-export const STATIC_BUNDLED_IMAGES: Record<StaticBundledImageId, StaticBundledImageFormats> = {
+export const STATIC_BUNDLED_IMAGES: Record<
+  StaticBundledImageId,
+  StaticBundledImageFormats
+> = {
   "backgrounds/intro1": {
     webp: asset("backgrounds/intro1", "webp"),
     fallback: asset("backgrounds/intro1", "jpg"),
@@ -64,13 +67,18 @@ export const HOME_INTRO_BACKGROUND_IMAGE_IDS = [
   "backgrounds/intro4",
 ] as const satisfies readonly StaticBundledImageId[];
 
-export type HomeIntroBackgroundImageId = (typeof HOME_INTRO_BACKGROUND_IMAGE_IDS)[number];
+export type HomeIntroBackgroundImageId =
+  (typeof HOME_INTRO_BACKGROUND_IMAGE_IDS)[number];
 
-export function getStaticBundledImage(id: StaticBundledImageId): StaticBundledImageFormats {
+export function getStaticBundledImage(
+  id: StaticBundledImageId,
+): StaticBundledImageFormats {
   return STATIC_BUNDLED_IMAGES[id];
 }
 
-function fallbackMimeTypeForBundledAsset(fallbackPath: string): "image/jpeg" | "image/png" {
+function fallbackMimeTypeForBundledAsset(
+  fallbackPath: string,
+): "image/jpeg" | "image/png" {
   if (fallbackPath.endsWith(".png")) {
     return "image/png";
   }

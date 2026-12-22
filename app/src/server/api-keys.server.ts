@@ -66,7 +66,12 @@ function isCmsRole(role: string | undefined): role is "Admin" | "Moderator" {
 
 function hashSecret(secret: string): string {
   const salt = randomBytes(SCRYPT_SALT_BYTES);
-  const derived = scryptSync(secret, salt, SCRYPT_DERIVED_BYTES, SCRYPT_OPTIONS);
+  const derived = scryptSync(
+    secret,
+    salt,
+    SCRYPT_DERIVED_BYTES,
+    SCRYPT_OPTIONS,
+  );
   return `${SCRYPT_PREFIX}${salt.toString("base64url")}$${derived.toString("base64url")}`;
 }
 
@@ -96,7 +101,9 @@ function parseToken(token: string): { id: string; secret: string } | null {
 }
 
 function zUuid(value: string): boolean {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+    value,
+  );
 }
 
 export function apiKeyExpiresAt(createdAt: string): string {
@@ -121,7 +128,9 @@ function toPublicApiKey(key: ApiKey): PublicApiKey {
   });
 }
 
-async function getMemberCmsRole(memberId: string): Promise<"Admin" | "Moderator" | null> {
+async function getMemberCmsRole(
+  memberId: string,
+): Promise<"Admin" | "Moderator" | null> {
   const memberRecord = await memberRepository.getById(memberId);
   if (!memberRecord) return null;
   const member = memberSchema.safeParse(memberRecord);
@@ -136,7 +145,9 @@ export async function createApiKey(input: {
 }): Promise<{ apiKey: PublicApiKey; token: string }> {
   const parsed = createApiKeyInputSchema.parse(input);
   if (!(await getMemberCmsRole(parsed.memberId))) {
-    throw new Error("Nur Admins und Moderatoren können einen Schlüssel erhalten");
+    throw new Error(
+      "Nur Admins und Moderatoren können einen Schlüssel erhalten",
+    );
   }
 
   const id = crypto.randomUUID();
@@ -161,7 +172,11 @@ export async function createApiKey(input: {
 
 export async function listApiKeys(): Promise<PublicApiKey[]> {
   const records = await apiKeyRepository.listAll();
-  const keys = parseServerArray(apiKeySchema, records, "Failed to parse API keys");
+  const keys = parseServerArray(
+    apiKeySchema,
+    records,
+    "Failed to parse API keys",
+  );
   keys.sort((left, right) => right.createdAt.localeCompare(left.createdAt));
   return keys.map((key) => toPublicApiKey(key));
 }
@@ -219,15 +234,30 @@ export async function authenticateApiKey(
 
   const keyRecord = await apiKeyRepository.getById(parsedToken.id);
   if (!keyRecord) {
-    return authFailure(401, "unauthorized", "invalid_token", "API key is invalid");
+    return authFailure(
+      401,
+      "unauthorized",
+      "invalid_token",
+      "API key is invalid",
+    );
   }
 
   const record = apiKeySchema.safeParse(keyRecord);
   if (!record.success) {
-    return authFailure(401, "unauthorized", "invalid_token", "API key is invalid");
+    return authFailure(
+      401,
+      "unauthorized",
+      "invalid_token",
+      "API key is invalid",
+    );
   }
   if (!secretsMatch(record.data.secretHash, parsedToken.secret)) {
-    return authFailure(401, "unauthorized", "invalid_token", "API key is invalid");
+    return authFailure(
+      401,
+      "unauthorized",
+      "invalid_token",
+      "API key is invalid",
+    );
   }
 
   const nowIso = now.toISOString();

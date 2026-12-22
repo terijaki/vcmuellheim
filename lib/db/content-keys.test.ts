@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import {
   memberMainKeys,
   memberPrivateEmailKeys,
@@ -47,7 +47,10 @@ describe("native content DynamoDB keys", () => {
       pk: "member#private#user@example.com",
       sk: "member",
     });
-    expect(memberMainKeys("member-id")).toEqual({ pk: "member#member-id", sk: "member" });
+    expect(memberMainKeys("member-id")).toEqual({
+      pk: "member#member-id",
+      sk: "member",
+    });
   });
 
   it("volunteer signup collection and id lookup keys", () => {

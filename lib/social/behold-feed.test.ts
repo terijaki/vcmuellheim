@@ -1,6 +1,10 @@
-import { DynamoDBDocumentClient, GetCommand, PutCommand } from "@aws-sdk/lib-dynamodb";
+import {
+  DynamoDBDocumentClient,
+  GetCommand,
+  PutCommand,
+} from "@aws-sdk/lib-dynamodb";
 import { mockClient } from "aws-sdk-client-mock";
-import { beforeAll, beforeEach, describe, expect, it } from "vite-plus/test";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { BeholdPost } from "@/lambda/social/types";
 import { BEHOLD_FEED_PK, BEHOLD_FEED_SK } from "./behold-feed";
 
@@ -13,10 +17,26 @@ const samplePost: BeholdPost = {
   mediaType: "IMAGE",
   mediaUrl: "https://cdn.example.com/photo.jpg",
   sizes: {
-    small: { mediaUrl: "https://cdn.example.com/s.jpg", height: 100, width: 100 },
-    medium: { mediaUrl: "https://cdn.example.com/m.jpg", height: 400, width: 400 },
-    large: { mediaUrl: "https://cdn.example.com/l.jpg", height: 800, width: 800 },
-    full: { mediaUrl: "https://cdn.example.com/f.jpg", height: 1200, width: 1200 },
+    small: {
+      mediaUrl: "https://cdn.example.com/s.jpg",
+      height: 100,
+      width: 100,
+    },
+    medium: {
+      mediaUrl: "https://cdn.example.com/m.jpg",
+      height: 400,
+      width: 400,
+    },
+    large: {
+      mediaUrl: "https://cdn.example.com/l.jpg",
+      height: 800,
+      width: 800,
+    },
+    full: {
+      mediaUrl: "https://cdn.example.com/f.jpg",
+      height: 1200,
+      width: 1200,
+    },
   },
   caption: "Matchday",
   prunedCaption: "Matchday",

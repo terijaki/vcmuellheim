@@ -100,7 +100,10 @@ export function EventFormModal({
       onClose();
       notification.success("Helfereinsatz wurde erstellt");
     },
-    onError: () => notification.error({ message: "Helfereinsatz konnte nicht erstellt werden" }),
+    onError: () =>
+      notification.error({
+        message: "Helfereinsatz konnte nicht erstellt werden",
+      }),
   });
 
   const updateMutation = useMutation({
@@ -114,7 +117,9 @@ export function EventFormModal({
       notification.success("Helfereinsatz wurde aktualisiert");
     },
     onError: () =>
-      notification.error({ message: "Helfereinsatz konnte nicht aktualisiert werden" }),
+      notification.error({
+        message: "Helfereinsatz konnte nicht aktualisiert werden",
+      }),
   });
 
   const [shifts, setShifts] = useState<ShiftFormValue[]>(() => {
@@ -125,7 +130,8 @@ export function EventFormModal({
 
   const { data: signupsForForm } = useQuery({
     queryKey: ["volunteerSignups", editingEvent?.id, "forShiftManager"],
-    queryFn: () => listVolunteerSignupsFn({ data: { eventId: editingEvent!.id } }),
+    queryFn: () =>
+      listVolunteerSignupsFn({ data: { eventId: editingEvent!.id } }),
     enabled: !!editingEvent,
   });
 
@@ -141,7 +147,9 @@ export function EventFormModal({
   }, [signupsForForm]);
 
   useEffect(() => {
-    editor?.commands.setContent(editingEvent?.description ?? initialData?.description ?? "");
+    editor?.commands.setContent(
+      editingEvent?.description ?? initialData?.description ?? "",
+    );
   }, [editingEvent, initialData, editor]);
 
   const form = useForm({
@@ -150,10 +158,18 @@ export function EventFormModal({
       description: editingEvent?.description ?? initialData?.description ?? "",
       location: editingEvent?.location ?? initialData?.location ?? "",
       locationUrl: editingEvent?.locationUrl ?? initialData?.locationUrl ?? "",
-      organizerName: editingEvent?.organizerName ?? initialData?.organizerName ?? "",
-      organizerEmail: editingEvent?.organizerEmail ?? initialData?.organizerEmail ?? "",
-      askForTShirtSize: editingEvent?.askForTShirtSize ?? initialData?.askForTShirtSize ?? false,
-      askForAssociation: editingEvent?.askForAssociation ?? initialData?.askForAssociation ?? false,
+      organizerName:
+        editingEvent?.organizerName ?? initialData?.organizerName ?? "",
+      organizerEmail:
+        editingEvent?.organizerEmail ?? initialData?.organizerEmail ?? "",
+      askForTShirtSize:
+        editingEvent?.askForTShirtSize ??
+        initialData?.askForTShirtSize ??
+        false,
+      askForAssociation:
+        editingEvent?.askForAssociation ??
+        initialData?.askForAssociation ??
+        false,
     },
     onSubmit: async ({ value }) => {
       const serializedShifts = serializeShifts(shifts);

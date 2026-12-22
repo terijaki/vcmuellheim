@@ -6,7 +6,10 @@ import dayjs from "dayjs";
 import { z } from "zod";
 import { eventRepository } from "@/lib/db/repositories/content-entities-repository";
 import { eventSchema } from "@/lib/db/schemas";
-import { readUpcomingEvents, rebuildUpcomingEvents } from "@/lib/read-models/public-snapshots";
+import {
+  readUpcomingEvents,
+  rebuildUpcomingEvents,
+} from "@/lib/read-models/public-snapshots";
 import { withTimestamps } from "../dynamo";
 import { parseServerArray, parseServerData } from "../schema-parse";
 import { resolveNullableUpdates } from "./patch-helpers";
@@ -33,17 +36,26 @@ type EventUpdateInput = z.infer<typeof eventUpdateDataSchema>;
 export async function handleGetUpcomingEvents(data?: { limit?: number }) {
   const snapshot = await readUpcomingEvents();
   const limit = data?.limit ?? 20;
-  return { items: (snapshot?.items ?? []).slice(0, limit), lastEvaluatedKey: undefined };
+  return {
+    items: (snapshot?.items ?? []).slice(0, limit),
+    lastEvaluatedKey: undefined,
+  };
 }
 
 export async function handleGetEventById(id: string) {
   const event = await eventRepository.getById(id);
-  return event ? parseServerData(eventSchema, event, "Failed to parse event data") : null;
+  return event
+    ? parseServerData(eventSchema, event, "Failed to parse event data")
+    : null;
 }
 
 export async function handleListAllEvents() {
   const events = await eventRepository.listAll();
-  const items = parseServerArray(eventSchema, events, "Failed to parse event list");
+  const items = parseServerArray(
+    eventSchema,
+    events,
+    "Failed to parse event list",
+  );
   return { items, lastEvaluatedKey: undefined };
 }
 

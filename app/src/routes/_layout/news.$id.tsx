@@ -25,7 +25,9 @@ export const Route = createFileRoute("/_layout/news/$id")({
     let imageUrls: string[] = [];
     if (article.imageS3Keys && article.imageS3Keys.length > 0) {
       try {
-        imageUrls = await getFileUrlsFn({ data: { s3Keys: article.imageS3Keys } });
+        imageUrls = await getFileUrlsFn({
+          data: { s3Keys: article.imageS3Keys },
+        });
       } catch {
         imageUrls = [];
       }
@@ -68,8 +70,14 @@ export const Route = createFileRoute("/_layout/news/$id")({
       publishedTime: article.createdAt,
       modifiedTime: article.updatedAt,
       scripts: [
-        { type: "application/ld+json", children: jsonLdScriptPayload(newsArticle) },
-        { type: "application/ld+json", children: jsonLdScriptPayload(breadcrumbs) },
+        {
+          type: "application/ld+json",
+          children: jsonLdScriptPayload(newsArticle),
+        },
+        {
+          type: "application/ld+json",
+          children: jsonLdScriptPayload(breadcrumbs),
+        },
       ],
     });
   },

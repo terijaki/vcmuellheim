@@ -1,6 +1,6 @@
 import { SESv2Client } from "@aws-sdk/client-sesv2";
 import { mockClient } from "aws-sdk-client-mock";
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as Sentry from "@sentry/tanstackstart-react";
 import {
   sendBulkVolunteerEmail,
@@ -85,13 +85,16 @@ vi.mock("./volunteer-email.server", () => ({
   sendVolunteerReceiptEmail: vi.fn().mockResolvedValue(undefined),
   sendVolunteerOrganizerNotificationEmail: vi.fn().mockResolvedValue(undefined),
   sendVolunteerCancellationEmail: vi.fn().mockResolvedValue(undefined),
-  sendVolunteerOrganizerCancellationNotificationEmail: vi.fn().mockResolvedValue(undefined),
+  sendVolunteerOrganizerCancellationNotificationEmail: vi
+    .fn()
+    .mockResolvedValue(undefined),
   sendBulkVolunteerEmail: vi.fn().mockResolvedValue(undefined),
 }));
 
 vi.mock("@sentry/tanstackstart-react", () => ({
   captureException: vi.fn(),
-  wrapMiddlewaresWithSentry: (middlewares: Record<string, unknown>) => Object.values(middlewares),
+  wrapMiddlewaresWithSentry: (middlewares: Record<string, unknown>) =>
+    Object.values(middlewares),
   sentryGlobalRequestMiddleware: { options: {} },
   sentryGlobalFunctionMiddleware: { options: {} },
 }));
@@ -145,7 +148,18 @@ function makeSignup(
       status: "pending" | "confirmed" | "canceled";
       assignedRoleId?: string;
       association?: string;
-      tShirtSize?: "128" | "140" | "152" | "164" | "XS" | "S" | "M" | "L" | "XL" | "XXL" | "3XL";
+      tShirtSize?:
+        | "128"
+        | "140"
+        | "152"
+        | "164"
+        | "XS"
+        | "S"
+        | "M"
+        | "L"
+        | "XL"
+        | "XXL"
+        | "3XL";
     }
   > = {},
 ) {
@@ -170,7 +184,9 @@ describe("createVolunteerSignup", () => {
     mockEventGet.mockResolvedValue(mockEvent);
     mockSignupQuery.mockResolvedValue([]);
     mockSignupCreate.mockResolvedValue(makeSignup());
-    mockSignupPatch.mockImplementation((_id, updates) => makeSignup(updates as never));
+    mockSignupPatch.mockImplementation((_id, updates) =>
+      makeSignup(updates as never),
+    );
     mockTokenCreate.mockResolvedValue({});
   });
 
@@ -193,7 +209,9 @@ describe("createVolunteerSignup", () => {
     expect(mockSignupCreate).not.toHaveBeenCalled();
     // Confirmation email still sent
     expect(vi.mocked(sendVolunteerConfirmationEmail)).toHaveBeenCalledTimes(1);
-    expect(vi.mocked(sendVolunteerConfirmedDuplicateEmail)).not.toHaveBeenCalled();
+    expect(
+      vi.mocked(sendVolunteerConfirmedDuplicateEmail),
+    ).not.toHaveBeenCalled();
   });
 
   it("does not create token or overwrite signup for confirmed duplicates", async () => {
@@ -205,7 +223,9 @@ describe("createVolunteerSignup", () => {
     expect(mockSignupCreate).not.toHaveBeenCalled();
     expect(mockSignupPatch).not.toHaveBeenCalled();
     expect(vi.mocked(sendVolunteerConfirmationEmail)).not.toHaveBeenCalled();
-    expect(vi.mocked(sendVolunteerConfirmedDuplicateEmail)).toHaveBeenCalledTimes(1);
+    expect(
+      vi.mocked(sendVolunteerConfirmedDuplicateEmail),
+    ).toHaveBeenCalledTimes(1);
   });
 
   it("rejects signup for a past shift", async () => {
@@ -215,7 +235,9 @@ describe("createVolunteerSignup", () => {
     };
     mockEventGet.mockResolvedValue(pastEvent);
 
-    await expect(createVolunteerSignup(signupData)).rejects.toThrow("already started");
+    await expect(createVolunteerSignup(signupData)).rejects.toThrow(
+      "already started",
+    );
     expect(mockSignupCreate).not.toHaveBeenCalled();
     expect(mockTokenCreate).not.toHaveBeenCalled();
   });
@@ -229,7 +251,13 @@ describe("createVolunteerSignup", () => {
           // shift starts in 1 week; signupData.dateOfBirth = "1990-01-15" so user is ~35 — fine
           // Use a 40-year minAge to trigger rejection
           roles: [
-            { id: roleId1, label: "Theke", minCapacity: 1, maxCapacity: 3, minAge: 40 },
+            {
+              id: roleId1,
+              label: "Theke",
+              minCapacity: 1,
+              maxCapacity: 3,
+              minAge: 40,
+            },
             { id: roleId2, label: "Einlass", minCapacity: 1, maxCapacity: 2 },
           ],
         },
@@ -238,7 +266,9 @@ describe("createVolunteerSignup", () => {
     mockEventGet.mockResolvedValue(restrictedEvent);
 
     // signupData selects roleId1 as first preference — fails minAge 40 for a ~35-year-old
-    await expect(createVolunteerSignup(signupData)).rejects.toThrow("Mindestalter");
+    await expect(createVolunteerSignup(signupData)).rejects.toThrow(
+      "Mindestalter",
+    );
     expect(mockSignupCreate).not.toHaveBeenCalled();
     expect(mockTokenCreate).not.toHaveBeenCalled();
   });
@@ -250,7 +280,13 @@ describe("createVolunteerSignup", () => {
         {
           ...mockEvent.shifts[0],
           roles: [
-            { id: roleId1, label: "Theke", minCapacity: 1, maxCapacity: 3, minAge: 18 },
+            {
+              id: roleId1,
+              label: "Theke",
+              minCapacity: 1,
+              maxCapacity: 3,
+              minAge: 18,
+            },
             { id: roleId2, label: "Einlass", minCapacity: 1, maxCapacity: 2 },
           ],
         },
@@ -268,7 +304,9 @@ describe("createVolunteerSignup", () => {
   it("allows signup for a role with no minAge regardless of age", async () => {
     // roleId2 has no minAge — only roleId2 is selected
     const singleRoleData = { ...signupData, preferredRoleIds: [roleId2] };
-    mockSignupCreate.mockResolvedValue(makeSignup({ preferredRoleIds: [roleId2] }));
+    mockSignupCreate.mockResolvedValue(
+      makeSignup({ preferredRoleIds: [roleId2] }),
+    );
 
     await createVolunteerSignup(singleRoleData);
     expect(mockSignupCreate).toHaveBeenCalledTimes(1);
@@ -291,7 +329,9 @@ describe("createVolunteerSignup", () => {
 
   it("rejects signup for a minor without emergency contact", async () => {
     const minorSignupData = { ...signupData, dateOfBirth: "2010-01-15" };
-    await expect(createVolunteerSignup(minorSignupData)).rejects.toThrow("Notfall-Kontaktnummer");
+    await expect(createVolunteerSignup(minorSignupData)).rejects.toThrow(
+      "Notfall-Kontaktnummer",
+    );
     expect(mockSignupCreate).not.toHaveBeenCalled();
     expect(mockTokenCreate).not.toHaveBeenCalled();
   });
@@ -312,7 +352,9 @@ describe("createVolunteerSignup", () => {
   it("rejects signup without t-shirt size when the event asks for it", async () => {
     mockEventGet.mockResolvedValue({ ...mockEvent, askForTShirtSize: true });
 
-    await expect(createVolunteerSignup(signupData)).rejects.toThrow("T-Shirt-Größe");
+    await expect(createVolunteerSignup(signupData)).rejects.toThrow(
+      "T-Shirt-Größe",
+    );
     expect(mockSignupCreate).not.toHaveBeenCalled();
     expect(mockTokenCreate).not.toHaveBeenCalled();
   });
@@ -328,9 +370,9 @@ describe("createVolunteerSignup", () => {
   });
 
   it("rejects t-shirt size when the event does not ask for it", async () => {
-    await expect(createVolunteerSignup({ ...signupData, tShirtSize: "M" })).rejects.toThrow(
-      "keine T-Shirt-Größe",
-    );
+    await expect(
+      createVolunteerSignup({ ...signupData, tShirtSize: "M" }),
+    ).rejects.toThrow("keine T-Shirt-Größe");
     expect(mockSignupCreate).not.toHaveBeenCalled();
     expect(mockTokenCreate).not.toHaveBeenCalled();
   });
@@ -338,7 +380,9 @@ describe("createVolunteerSignup", () => {
   it("rejects signup without association when the event asks for it", async () => {
     mockEventGet.mockResolvedValue({ ...mockEvent, askForAssociation: true });
 
-    await expect(createVolunteerSignup(signupData)).rejects.toThrow("Vereinszugehörigkeit");
+    await expect(createVolunteerSignup(signupData)).rejects.toThrow(
+      "Vereinszugehörigkeit",
+    );
     expect(mockSignupCreate).not.toHaveBeenCalled();
     expect(mockTokenCreate).not.toHaveBeenCalled();
   });
@@ -354,9 +398,9 @@ describe("createVolunteerSignup", () => {
   });
 
   it("rejects association when the event does not ask for it", async () => {
-    await expect(createVolunteerSignup({ ...signupData, association: "Mitglied" })).rejects.toThrow(
-      "keine Vereinszugehörigkeit",
-    );
+    await expect(
+      createVolunteerSignup({ ...signupData, association: "Mitglied" }),
+    ).rejects.toThrow("keine Vereinszugehörigkeit");
     expect(mockSignupCreate).not.toHaveBeenCalled();
     expect(mockTokenCreate).not.toHaveBeenCalled();
   });
@@ -419,7 +463,9 @@ describe("verifyVolunteerToken", () => {
     expect(result.success).toBe(true);
     // One patch confirms pending signup, second patch performs auto-assignment.
     expect(mockSignupPatch).toHaveBeenCalledTimes(2);
-    expect(vi.mocked(sendVolunteerOrganizerNotificationEmail)).toHaveBeenCalledWith(
+    expect(
+      vi.mocked(sendVolunteerOrganizerNotificationEmail),
+    ).toHaveBeenCalledWith(
       expect.objectContaining({
         event: mockEvent,
         signup: expect.objectContaining({
@@ -502,8 +548,9 @@ describe("verifyVolunteerToken", () => {
     expect(result.success).toBe(true);
     // Only the confirmation patch should run when no role has capacity.
     expect(mockSignupPatch).toHaveBeenCalledTimes(1);
-    const organizerNotifyCall = vi.mocked(sendVolunteerOrganizerNotificationEmail).mock
-      .calls[0]?.[0];
+    const organizerNotifyCall = vi.mocked(
+      sendVolunteerOrganizerNotificationEmail,
+    ).mock.calls[0]?.[0];
     expect(organizerNotifyCall).toMatchObject({
       event: mockEvent,
       signup: {
@@ -516,7 +563,9 @@ describe("verifyVolunteerToken", () => {
   it("does not fail confirmation when organizer notification send fails", async () => {
     const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     const testError = new Error("SES organizer notify failed");
-    vi.mocked(sendVolunteerOrganizerNotificationEmail).mockRejectedValueOnce(testError);
+    vi.mocked(sendVolunteerOrganizerNotificationEmail).mockRejectedValueOnce(
+      testError,
+    );
 
     const result = await verifyVolunteerToken({ tokenId });
 
@@ -576,7 +625,9 @@ describe("verifyVolunteerToken", () => {
     expect(result).toEqual({ success: true, shiftId });
     expect(mockTokenDelete).toHaveBeenCalledTimes(1);
     expect(vi.mocked(sendVolunteerReceiptEmail)).not.toHaveBeenCalled();
-    expect(vi.mocked(sendVolunteerOrganizerNotificationEmail)).not.toHaveBeenCalled();
+    expect(
+      vi.mocked(sendVolunteerOrganizerNotificationEmail),
+    ).not.toHaveBeenCalled();
   });
 
   it("does not revive canceled signups when an old token is clicked", async () => {
@@ -628,7 +679,10 @@ describe("getPublicVolunteerEvent", () => {
   });
 
   it("returns signupCounts with confirmed signups counted by role", async () => {
-    const confirmedSignup = makeSignup({ status: "confirmed", assignedRoleId: roleId1 });
+    const confirmedSignup = makeSignup({
+      status: "confirmed",
+      assignedRoleId: roleId1,
+    });
     mockSignupQuery.mockResolvedValue([confirmedSignup]);
 
     const result = await getPublicVolunteerEvent({ id: eventId });
@@ -646,7 +700,10 @@ describe("getPublicVolunteerEvent", () => {
   });
 
   it("returns confirmed helpers with displayName in FirstName L. format", async () => {
-    const confirmedSignup = makeSignup({ status: "confirmed", assignedRoleId: roleId1 });
+    const confirmedSignup = makeSignup({
+      status: "confirmed",
+      assignedRoleId: roleId1,
+    });
     mockSignupQuery.mockResolvedValue([confirmedSignup]);
 
     const result = await getPublicVolunteerEvent({ id: eventId });
@@ -683,7 +740,9 @@ describe("confirmVolunteerSignup (admin force-confirm)", () => {
     mockSignupGet
       .mockResolvedValueOnce(makeSignup({ id: signupId }))
       .mockResolvedValue(makeSignup({ id: signupId, status: "confirmed" }));
-    mockSignupPatch.mockImplementation((_, updates) => makeSignup(updates as never));
+    mockSignupPatch.mockImplementation((_, updates) =>
+      makeSignup(updates as never),
+    );
   });
 
   it("sets status to confirmed", async () => {
@@ -694,7 +753,9 @@ describe("confirmVolunteerSignup (admin force-confirm)", () => {
 
   it("throws when signup not found", async () => {
     mockSignupGet.mockResolvedValue(null);
-    await expect(confirmVolunteerSignup({ id: signupId })).rejects.toThrow("not found");
+    await expect(confirmVolunteerSignup({ id: signupId })).rejects.toThrow(
+      "not found",
+    );
   });
 });
 
@@ -710,7 +771,9 @@ describe("signup cancellation", () => {
     mockSignupGet
       .mockResolvedValueOnce(makeSignup({ id: signupId, status: "confirmed" }))
       .mockResolvedValue(makeSignup({ id: signupId, status: "canceled" }));
-    mockSignupPatch.mockImplementation((_, updates) => makeSignup(updates as never));
+    mockSignupPatch.mockImplementation((_, updates) =>
+      makeSignup(updates as never),
+    );
 
     const result = await cancelVolunteerSignupByVolunteer({
       id: signupId,
@@ -720,7 +783,9 @@ describe("signup cancellation", () => {
     expect(result).toEqual({ success: true, code: "ok" });
     expect(mockSignupPatch).toHaveBeenCalledTimes(1);
     expect(vi.mocked(sendVolunteerCancellationEmail)).toHaveBeenCalledTimes(1);
-    expect(vi.mocked(sendVolunteerOrganizerCancellationNotificationEmail)).toHaveBeenCalledWith(
+    expect(
+      vi.mocked(sendVolunteerOrganizerCancellationNotificationEmail),
+    ).toHaveBeenCalledWith(
       expect.objectContaining({
         canceledBy: "volunteer",
       }),
@@ -733,21 +798,27 @@ describe("signup cancellation", () => {
       status: "confirmed",
       assignedRoleId: roleId1,
     });
-    mockSignupGet.mockResolvedValueOnce(signupWithAssignedRole).mockResolvedValue({
-      data: {
-        ...signupWithAssignedRole,
-        status: "canceled",
-        assignedRoleId: undefined,
-      },
-    });
-    mockSignupPatch.mockImplementation((_, updates) => makeSignup(updates as never));
+    mockSignupGet
+      .mockResolvedValueOnce(signupWithAssignedRole)
+      .mockResolvedValue({
+        data: {
+          ...signupWithAssignedRole,
+          status: "canceled",
+          assignedRoleId: undefined,
+        },
+      });
+    mockSignupPatch.mockImplementation((_, updates) =>
+      makeSignup(updates as never),
+    );
 
     await cancelVolunteerSignupByVolunteer({
       id: signupId,
       email: signupData.email,
     });
 
-    expect(vi.mocked(sendVolunteerOrganizerCancellationNotificationEmail)).toHaveBeenCalledWith(
+    expect(
+      vi.mocked(sendVolunteerOrganizerCancellationNotificationEmail),
+    ).toHaveBeenCalledWith(
       expect.objectContaining({
         canceledBy: "volunteer",
         signup: expect.objectContaining({ assignedRoleId: roleId1 }),
@@ -756,7 +827,9 @@ describe("signup cancellation", () => {
   });
 
   it("returns generic invalid result for email mismatch", async () => {
-    mockSignupGet.mockResolvedValue(makeSignup({ id: signupId, status: "confirmed" }));
+    mockSignupGet.mockResolvedValue(
+      makeSignup({ id: signupId, status: "confirmed" }),
+    );
 
     const result = await cancelVolunteerSignupByVolunteer({
       id: signupId,
@@ -768,7 +841,9 @@ describe("signup cancellation", () => {
   });
 
   it("returns already_canceled for repeated cancellation", async () => {
-    mockSignupGet.mockResolvedValue(makeSignup({ id: signupId, status: "canceled" }));
+    mockSignupGet.mockResolvedValue(
+      makeSignup({ id: signupId, status: "canceled" }),
+    );
 
     const result = await cancelVolunteerSignupByVolunteer({
       id: signupId,
@@ -785,7 +860,9 @@ describe("signup cancellation", () => {
       shifts: [{ ...mockEvent.shifts[0], startDate: pastDate }],
     };
     mockEventGet.mockResolvedValue(startedEvent);
-    mockSignupGet.mockResolvedValue(makeSignup({ id: signupId, status: "confirmed" }));
+    mockSignupGet.mockResolvedValue(
+      makeSignup({ id: signupId, status: "confirmed" }),
+    );
 
     const result = await cancelVolunteerSignupByVolunteer({
       id: signupId,
@@ -800,13 +877,17 @@ describe("signup cancellation", () => {
     mockSignupGet
       .mockResolvedValueOnce(makeSignup({ id: signupId, status: "pending" }))
       .mockResolvedValue(makeSignup({ id: signupId, status: "canceled" }));
-    mockSignupPatch.mockImplementation((_, updates) => makeSignup(updates as never));
+    mockSignupPatch.mockImplementation((_, updates) =>
+      makeSignup(updates as never),
+    );
 
     const result = await cancelVolunteerSignupByAdmin({ id: signupId });
 
     expect(result.status).toBe("canceled");
     expect(mockSignupPatch).toHaveBeenCalledTimes(1);
-    expect(vi.mocked(sendVolunteerOrganizerCancellationNotificationEmail)).toHaveBeenCalledWith(
+    expect(
+      vi.mocked(sendVolunteerOrganizerCancellationNotificationEmail),
+    ).toHaveBeenCalledWith(
       expect.objectContaining({
         canceledBy: "admin",
       }),
@@ -828,13 +909,21 @@ describe("sendBulkVolunteerEventEmail", () => {
         id: shift2Id,
         label: "Abbau",
         startDate: futureDate,
-        roles: [{ id: roleId3, label: "Aufräumen", minCapacity: 1, maxCapacity: 5 }],
+        roles: [
+          { id: roleId3, label: "Aufräumen", minCapacity: 1, maxCapacity: 5 },
+        ],
       },
     ],
   };
 
-  function makeConfirmedSignup(overrides: Partial<ReturnType<typeof makeSignup>> = {}) {
-    return makeSignup({ status: "confirmed", assignedRoleId: roleId1, ...overrides });
+  function makeConfirmedSignup(
+    overrides: Partial<ReturnType<typeof makeSignup>> = {},
+  ) {
+    return makeSignup({
+      status: "confirmed",
+      assignedRoleId: roleId1,
+      ...overrides,
+    });
   }
 
   beforeEach(() => {
@@ -1089,16 +1178,29 @@ describe("handleUpdateVolunteerEvent", () => {
 
   it("clears assignedRoleId when a deleted role still has an active signup (admin UI path)", async () => {
     mockEventGet.mockResolvedValue(mockEvent);
-    const signup = makeSignup({ shiftId, status: "confirmed", assignedRoleId: roleId1 });
+    const signup = makeSignup({
+      shiftId,
+      status: "confirmed",
+      assignedRoleId: roleId1,
+    });
     mockSignupQuery.mockResolvedValue([signup]);
     mockSignupPatch.mockResolvedValue({ ...signup, assignedRoleId: undefined });
-    mockEventPatch.mockResolvedValue({ ...mockEvent, shifts: shiftsWithoutRole1 });
+    mockEventPatch.mockResolvedValue({
+      ...mockEvent,
+      shifts: shiftsWithoutRole1,
+    });
 
-    await handleUpdateVolunteerEvent(eventId, { shifts: shiftsWithoutRole1 }, clearPolicy);
+    await handleUpdateVolunteerEvent(
+      eventId,
+      { shifts: shiftsWithoutRole1 },
+      clearPolicy,
+    );
 
-    expect(mockSignupPatch).toHaveBeenCalledWith(signup.id, { updatedAt: expect.any(String) }, [
-      "assignedRoleId",
-    ]);
+    expect(mockSignupPatch).toHaveBeenCalledWith(
+      signup.id,
+      { updatedAt: expect.any(String) },
+      ["assignedRoleId"],
+    );
     expect(mockEventPatch).toHaveBeenCalled();
   });
 
@@ -1109,7 +1211,11 @@ describe("handleUpdateVolunteerEvent", () => {
     ]);
 
     await expect(
-      handleUpdateVolunteerEvent(eventId, { shifts: shiftsWithoutRole1 }, rejectPolicy),
+      handleUpdateVolunteerEvent(
+        eventId,
+        { shifts: shiftsWithoutRole1 },
+        rejectPolicy,
+      ),
     ).rejects.toBeInstanceOf(VolunteerEventUpdateConflictError);
 
     expect(mockEventPatch).not.toHaveBeenCalled();
@@ -1117,7 +1223,9 @@ describe("handleUpdateVolunteerEvent", () => {
 
   it("rejects removing a whole shift with active signups (reject policy)", async () => {
     mockEventGet.mockResolvedValue(mockEvent);
-    mockSignupQuery.mockResolvedValue([makeSignup({ shiftId, status: "confirmed" })]);
+    mockSignupQuery.mockResolvedValue([
+      makeSignup({ shiftId, status: "confirmed" }),
+    ]);
 
     await expect(
       handleUpdateVolunteerEvent(eventId, { shifts: [] }, rejectPolicy),
@@ -1138,13 +1246,19 @@ describe("handleUpdateVolunteerEvent", () => {
     ]);
 
     await expect(
-      handleUpdateVolunteerEvent(eventId, { shifts: shiftsWithoutRole1 }, rejectPolicy),
+      handleUpdateVolunteerEvent(
+        eventId,
+        { shifts: shiftsWithoutRole1 },
+        rejectPolicy,
+      ),
     ).rejects.toBeInstanceOf(VolunteerEventUpdateConflictError);
   });
 
   it("blocks pending signups from shift removal (reject policy)", async () => {
     mockEventGet.mockResolvedValue(mockEvent);
-    mockSignupQuery.mockResolvedValue([makeSignup({ shiftId, status: "pending" })]);
+    mockSignupQuery.mockResolvedValue([
+      makeSignup({ shiftId, status: "pending" }),
+    ]);
 
     await expect(
       handleUpdateVolunteerEvent(eventId, { shifts: [] }, rejectPolicy),
@@ -1153,7 +1267,9 @@ describe("handleUpdateVolunteerEvent", () => {
 
   it("allows removing shifts when only canceled signups reference them (reject policy)", async () => {
     mockEventGet.mockResolvedValue(mockEvent);
-    mockSignupQuery.mockResolvedValue([makeSignup({ shiftId, status: "canceled" })]);
+    mockSignupQuery.mockResolvedValue([
+      makeSignup({ shiftId, status: "canceled" }),
+    ]);
     mockEventPatch.mockResolvedValue({ ...mockEvent, shifts: [] });
 
     await handleUpdateVolunteerEvent(eventId, { shifts: [] }, rejectPolicy);
