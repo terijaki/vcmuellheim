@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, extname, join, relative } from "node:path";
 
 const SCANNED_EXTENSIONS = new Set([
@@ -36,6 +36,13 @@ const SKIP_DIRECTORIES = new Set([
   "test-results",
 ]);
 
+const BUN_VERSION_RE = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
+const SETUP_BUN_USES_RE = /^\s*-\s*uses:\s*oven-sh\/setup-bun(?:@\S+)?\s*$/;
+const HARDCODED_SETUP_BUN_VERSION_RE =
+  /^\s*bun-version\s*:\s*["']?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)["']?\s*$/i;
+const BUN_VERSION_FILE_RE =
+  /^\s*bun-version-file\s*:\s*["']?\.bun-version["']?\s*$/i;
+
 type TextFile = {
   path: string;
   text: string;
@@ -47,6 +54,12 @@ type HardcodedBunVersion = {
   version: string;
 };
 
+type SetupBunStep = {
+  path: string;
+  usesLine: number;
+  hasVersionFile: boolean;
+};
+
 function pinPatterns(): RegExp[] {
   return [
     /(?<![A-Za-z0-9_.-])bun@(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)/g,
@@ -56,9 +69,19 @@ function pinPatterns(): RegExp[] {
     /bun-types@(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)/g,
     /"@types\/bun"\s*:\s*"((?:[\^~]|>=?)?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)"/g,
     /@types\/bun@(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)/g,
-    /bun-version\s*[:=]\s*["']?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)/gi,
+    /(?<![\w-])bun-version\s*[:=]\s*["']?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)/gi,
     /\bBUN_VERSION\b\s*[:=]\s*["']?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)/g,
   ];
+}
+
+export function readBunVersionFile(bunVersionText: string): string {
+  const version = bunVersionText.trim();
+  if (!BUN_VERSION_RE.test(version)) {
+    throw new Error(
+      ".bun-version must contain an exact Bun pin (<major>.<minor>.<patch>). Canonical file: .bun-version",
+    );
+  }
+  return version;
 }
 
 export function readCanonicalBunVersion(packageJsonText: string): string {
@@ -185,9 +208,198 @@ function formatBunVersionDrift(
   return lines.join("\n");
 }
 
+function listWorkflowFiles(repoRoot: string): TextFile[] {
+  const workflowsDir = join(repoRoot, ".github", "workflows");
+  if (!existsSync(workflowsDir)) {
+    return [];
+  }
+
+  const files: TextFile[] = [];
+  for (const entry of readdirSync(workflowsDir, { withFileTypes: true })) {
+    if (!entry.isFile()) {
+      continue;
+    }
+    const extension = extname(entry.name);
+    if (extension !== ".yml" && extension !== ".yaml") {
+      continue;
+    }
+    const fullPath = join(workflowsDir, entry.name);
+    files.push({
+      path: relative(repoRoot, fullPath),
+      text: readFileSync(fullPath, "utf8"),
+    });
+  }
+  return files;
+}
+
+function parseSetupBunSteps(file: TextFile): SetupBunStep[] {
+  const lines = file.text.split(/\r?\n/);
+  const steps: SetupBunStep[] = [];
+
+  for (let index = 0; index < lines.length; index++) {
+    const line = lines[index] ?? "";
+    if (!SETUP_BUN_USES_RE.test(line)) {
+      continue;
+    }
+
+    const usesIndent = line.match(/^\s*/)?.[0]?.length ?? 0;
+    let hasVersionFile = false;
+
+    for (let cursor = index + 1; cursor < lines.length; cursor++) {
+      const next = lines[cursor] ?? "";
+      if (next.trim() === "" || next.trimStart().startsWith("#")) {
+        continue;
+      }
+      const nextIndent = next.match(/^\s*/)?.[0]?.length ?? 0;
+      if (nextIndent <= usesIndent && next.trimStart().startsWith("- ")) {
+        break;
+      }
+
+      if (BUN_VERSION_FILE_RE.test(next)) {
+        hasVersionFile = true;
+      }
+    }
+
+    steps.push({
+      path: file.path,
+      usesLine: index + 1,
+      hasVersionFile,
+    });
+  }
+
+  return steps;
+}
+
+function assertSetupBunUsesVersionFile(repoRoot: string): void {
+  const problems: string[] = [];
+
+  for (const file of listWorkflowFiles(repoRoot)) {
+    for (const step of parseSetupBunSteps(file)) {
+      if (!step.hasVersionFile) {
+        problems.push(
+          `${step.path}:${step.usesLine} oven-sh/setup-bun must set bun-version-file: .bun-version`,
+        );
+      }
+    }
+
+    const lines = file.text.split(/\r?\n/);
+    for (let index = 0; index < lines.length; index++) {
+      const line = lines[index] ?? "";
+      const hardcoded = HARDCODED_SETUP_BUN_VERSION_RE.exec(line);
+      if (hardcoded?.[1] === undefined) {
+        continue;
+      }
+      problems.push(
+        `${file.path}:${index + 1} hardcoded bun-version: ${hardcoded[1]} is not allowed; use bun-version-file: .bun-version`,
+      );
+    }
+  }
+
+  if (problems.length > 0) {
+    throw new Error(
+      [
+        "GitHub Actions oven-sh/setup-bun steps must use bun-version-file: .bun-version (no hardcoded bun-version).",
+        ...problems,
+      ].join("\n"),
+    );
+  }
+}
+
+function environmentJsonPins(
+  file: TextFile,
+  canonicalVersion: string,
+): HardcodedBunVersion[] {
+  return pinsInFile(file).filter((pin) => pin.version !== canonicalVersion);
+}
+
+function assertEnvironmentJsonBunVersion(
+  repoRoot: string,
+  canonicalVersion: string,
+): void {
+  const environmentPath = join(repoRoot, ".cursor", "environment.json");
+  if (!existsSync(environmentPath)) {
+    return;
+  }
+
+  const file: TextFile = {
+    path: relative(repoRoot, environmentPath),
+    text: readFileSync(environmentPath, "utf8"),
+  };
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(file.text);
+  } catch {
+    throw new Error(
+      `${file.path} is not valid JSON, so its Bun version cannot be checked`,
+    );
+  }
+
+  const problems: string[] = [];
+  if (parsed !== null && typeof parsed === "object" && !Array.isArray(parsed)) {
+    const record = parsed as Record<string, unknown>;
+    for (const key of ["bun", "bunVersion", "bun_version"] as const) {
+      const value = record[key];
+      if (typeof value !== "string") {
+        continue;
+      }
+      const match = /^(?:bun@)?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/.exec(
+        value.trim(),
+      );
+      const version = match?.[1];
+      if (version !== undefined && version !== canonicalVersion) {
+        problems.push(
+          `${file.path} field "${key}" pins ${version} (expected ${canonicalVersion})`,
+        );
+      }
+    }
+  }
+
+  for (const pin of environmentJsonPins(file, canonicalVersion)) {
+    problems.push(`${pin.path}:${pin.line} pins ${pin.version}`);
+  }
+
+  if (problems.length > 0) {
+    throw new Error(
+      [
+        `.cursor/environment.json Bun version must match .bun-version (${canonicalVersion})`,
+        ...problems,
+      ].join("\n"),
+    );
+  }
+}
+
+function assertBunVersionFileMatchesPackageManager(
+  repoRoot: string,
+  packageManagerVersion: string,
+): string {
+  const bunVersionPath = join(repoRoot, ".bun-version");
+  if (!existsSync(bunVersionPath)) {
+    throw new Error(
+      ".bun-version is required and must match package.json packageManager. Canonical file: .bun-version",
+    );
+  }
+
+  const bunVersion = readBunVersionFile(readFileSync(bunVersionPath, "utf8"));
+  if (bunVersion !== packageManagerVersion) {
+    throw new Error(
+      `.bun-version (${bunVersion}) must match package.json packageManager (bun@${packageManagerVersion})`,
+    );
+  }
+  return bunVersion;
+}
+
 export function assertCanonicalBunVersion(repoRoot: string): void {
   const packageJsonText = readFileSync(join(repoRoot, "package.json"), "utf8");
-  const canonicalVersion = readCanonicalBunVersion(packageJsonText);
+  const packageManagerVersion = readCanonicalBunVersion(packageJsonText);
+  const canonicalVersion = assertBunVersionFileMatchesPackageManager(
+    repoRoot,
+    packageManagerVersion,
+  );
+
+  assertSetupBunUsesVersionFile(repoRoot);
+  assertEnvironmentJsonBunVersion(repoRoot, canonicalVersion);
+
   const pins = listTextFiles(repoRoot)
     .flatMap((file) => pinsInFile(file))
     .filter((pin) => pin.version !== canonicalVersion)
