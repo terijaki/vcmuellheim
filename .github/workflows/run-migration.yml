@@ -1,0 +1,93 @@
+name: Run DynamoDB migration
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: dry-run or apply
+        required: true
+        default: dry-run
+        type: choice
+        options:
+          - dry-run
+          - apply
+      environment:
+        description: Target CDK environment (prod or feature/shared-dev)
+        required: true
+        default: dev
+        type: choice
+        options:
+          - dev
+          - prod
+      branch:
+        description: Git branch for feature-stack naming (ignored for prod; use main or leave blank for shared-dev)
+        required: false
+        default: ""
+        type: string
+      migration_id:
+        description: Migration id (YYYY-MM-DD-slug)
+        required: true
+        type: string
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  run:
+    name: Run migration
+    runs-on: ubuntu-latest
+    env:
+      CDK_ENVIRONMENT: ${{ inputs.environment }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.5.0"
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ inputs.environment == 'prod' && secrets.AWS_ROLE_ARN_PROD || secrets.AWS_ROLE_ARN_DEV }}
+          aws-region: eu-central-1
+
+      - name: Load environment variables
+        uses: dmno-dev/varlock-action@v1.0.1
+
+      - name: Resolve branch overwrite
+        id: branch
+        env:
+          INPUT_BRANCH: ${{ inputs.branch }}
+          INPUT_ENVIRONMENT: ${{ inputs.environment }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          if [ "$INPUT_ENVIRONMENT" = "prod" ]; then
+            echo "branch=main" >> "$GITHUB_OUTPUT"
+          elif [ -n "$INPUT_BRANCH" ]; then
+            echo "branch=$INPUT_BRANCH" >> "$GITHUB_OUTPUT"
+          else
+            echo "branch=$REF_NAME" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run migration
+        env:
+          CDK_BRANCH_OVERWRITE: ${{ steps.branch.outputs.branch }}
+          MIGRATION_ARTIFACTS_DIR: migration-artifacts
+        run: |
+          bun run db:migrate \
+            --mode "${{ inputs.mode }}" \
+            --id "${{ inputs.migration_id }}" \
+            --environment "${{ inputs.environment }}"
+
+      - name: Upload migration artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: migration-artifacts-manual-${{ github.run_id }}
+          path: migration-artifacts/
+          if-no-files-found: ignore

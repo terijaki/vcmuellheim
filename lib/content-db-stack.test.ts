@@ -6,7 +6,7 @@ import { createTestApp } from "./test-helpers";
 
 describe("ContentDbStack", () => {
   describe("Development environment", () => {
-    it("should create a single content table", () => {
+    it("should create the content table and migrations ledger", () => {
       const app = createTestApp();
       const stack = new ContentDbStack(app, "TestStack", {
         env: {
@@ -21,7 +21,11 @@ describe("ContentDbStack", () => {
 
       const template = Template.fromStack(stack);
 
-      template.resourceCountIs("AWS::DynamoDB::Table", 1);
+      template.resourceCountIs("AWS::DynamoDB::Table", 2);
+      template.hasResourceProperties("AWS::DynamoDB::Table", {
+        TableName: "vcm-migrations-dev",
+        KeySchema: [{ AttributeName: "migrationId", KeyType: "HASH" }],
+      });
     });
 
     it("should set DESTROY removal policy for dev", () => {
@@ -40,7 +44,7 @@ describe("ContentDbStack", () => {
       });
     });
 
-    it("should include branch suffix in table name", () => {
+    it("should include branch suffix in table names", () => {
       const app = createTestApp();
       const stack = new ContentDbStack(app, "TestStack", {
         stackProps: {
@@ -53,6 +57,9 @@ describe("ContentDbStack", () => {
 
       template.hasResourceProperties("AWS::DynamoDB::Table", {
         TableName: "vcm-content-dev-feature-xyz",
+      });
+      template.hasResourceProperties("AWS::DynamoDB::Table", {
+        TableName: "vcm-migrations-dev-feature-xyz",
       });
     });
   });
@@ -71,6 +78,9 @@ describe("ContentDbStack", () => {
 
       template.hasResourceProperties("AWS::DynamoDB::Table", {
         TableName: "vcm-content-prod",
+      });
+      template.hasResourceProperties("AWS::DynamoDB::Table", {
+        TableName: "vcm-migrations-prod",
       });
     });
   });
@@ -146,6 +156,27 @@ describe("ContentDbStack", () => {
   });
 
   describe("GSI configuration", () => {
+    function contentTableIndexes(
+      template: Template,
+      tableName: string,
+    ): string[] {
+      const resources = template.findResources("AWS::DynamoDB::Table");
+      const table = Object.values(resources).find((resource) => {
+        const properties = resource.Properties as
+          { TableName?: string } | undefined;
+        return properties?.TableName === tableName;
+      }) as
+        | {
+            Properties?: {
+              GlobalSecondaryIndexes?: Array<{ IndexName?: string }>;
+            };
+          }
+        | undefined;
+      return (table?.Properties?.GlobalSecondaryIndexes ?? []).map(
+        (index) => index.IndexName ?? "",
+      );
+    }
+
     it("creates content tables with GSI1 only", () => {
       const app = createTestApp();
       const stack = new ContentDbStack(app, "TestStack", {
@@ -153,14 +184,10 @@ describe("ContentDbStack", () => {
       });
 
       const template = Template.fromStack(stack);
-      const resources = template.findResources("AWS::DynamoDB::Table");
-      const table = Object.values(resources)[0] as {
-        Properties?: { GlobalSecondaryIndexes?: Array<{ IndexName?: string }> };
-      };
-      const indexes = table.Properties?.GlobalSecondaryIndexes ?? [];
-      expect(indexes.map((index) => index.IndexName)).toEqual([
+      expect(contentTableIndexes(template, "vcm-content-dev")).toEqual([
         ContentTableIndexes.gsi1,
       ]);
+      expect(contentTableIndexes(template, "vcm-migrations-dev")).toEqual([]);
     });
 
     it("matches prod content indexes after GSI2–GSI6 removal", () => {
@@ -170,14 +197,10 @@ describe("ContentDbStack", () => {
       });
 
       const template = Template.fromStack(stack);
-      const resources = template.findResources("AWS::DynamoDB::Table");
-      const table = Object.values(resources)[0] as {
-        Properties?: { GlobalSecondaryIndexes?: Array<{ IndexName?: string }> };
-      };
-      const indexes = table.Properties?.GlobalSecondaryIndexes ?? [];
-      expect(indexes.map((index) => index.IndexName)).toEqual([
+      expect(contentTableIndexes(template, "vcm-content-prod")).toEqual([
         ContentTableIndexes.gsi1,
       ]);
+      expect(contentTableIndexes(template, "vcm-migrations-prod")).toEqual([]);
     });
 
     it("should have correct key schema for GSI1 (type+date)", () => {

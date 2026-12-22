@@ -6,7 +6,8 @@ This file provides instructions specific to the `lib/` directory, which contains
 
 - `lib/*-stack.ts` — AWS CDK stack definitions (one file per stack):
   - `lib/webapp-stack.ts` — Unified TanStack Start webapp (Nitro Lambda, CloudFront, S3)
-  - `lib/content-db-stack.ts` — DynamoDB tables for content (news, events, teams, members, sponsors, bus, locations, users, auth)
+  - `lib/content-db-stack.ts` — DynamoDB tables for content (news, events, teams, members, sponsors, bus, locations, users, auth) plus the migrations ledger table
+- `migrations/` — DynamoDB migration modules and runner (`bun run db:migrate`)
 - `lib/sams-stack.ts` — SAMS provider consumer (SQS + processor Lambda + DynamoDB projections)
   - `lib/social-media-stack.ts` — Behold Instagram feed sync (Lambda + social DynamoDB table)
   - `lib/media-stack.ts` — S3 bucket + CloudFront distribution for media assets; Bun image processor Lambda

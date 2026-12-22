@@ -39,6 +39,13 @@ Subfolder-level `AGENTS.md` files contain additional context for specific areas 
 - **Avoid adding new dependencies** without strong justification — prefer reusing packages listed in `package.json` catalog.
 - **Environment variables:** use Varlock (https://varlock.dev/llms.txt.) for secure management of secrets and environment variables. Avoid hardcoding sensitive values or using `.env` files.
 
+## DynamoDB data migrations
+
+- Prefer **read-path compatibility** and **expand-and-contract** schema changes so production rarely needs a one-off data migration.
+- When a backfill or data migration is genuinely required, add `migrations/<YYYY-MM-DD>-<slug>.ts` with `defineMigration({ id, phase, risk, description, reason?, dryRun, apply })` instead of ad-hoc `[DO NOT MERGE]` scripts.
+- Register **expand** / backfill steps as `risk: "low"` (`pre-deploy` or `post-deploy` as appropriate) so deploy workflows auto-run them with ledger locking on the dedicated `migrations` DynamoDB table.
+- Register **destructive** or contract steps as `risk: "high"` with a non-empty `reason` (risk + rollback). They never auto-apply; run **Run DynamoDB migration** (`workflow_dispatch`) dry-run → owner approval → apply. PRs that touch `migrations/**` (including high-risk migration modules) receive the `critical-path` label.
+
 ## What NOT to change / be cautious about
 
 - Don't change project-wide Bun, Vite, or CDK bootstrapping without coordinating — these affect CI and deployments.
@@ -122,3 +129,4 @@ Critical-path paths in this repository (keep identical to `.cursor/rules/pr-merg
 - `.github/workflows/**` — deploy/destroy workflows using OIDC role ARNs and Varlock
 - `utils/seed-access*` — feature-branch seed bearer token auth
 - `scripts/db-seed*.ts` — seed scripts that can grant Admin / write content DB
+- `migrations/**` — DynamoDB migration modules, runner, and ledger helpers

@@ -10,4 +10,5 @@ process.env.JSII_DEPRECATED ??= "quiet";
 process.env.CONTENT_TABLE_NAME ??= "test-content-table";
 process.env.SAMS_TABLE_NAME ??= "test-sams-table";
 process.env.SOCIAL_TABLE_NAME ??= "test-social-table";
+process.env.MIGRATIONS_TABLE_NAME ??= "test-migrations-table";
 process.env.APP_BASE_URL ??= "https://test.vcmuellheim.de";

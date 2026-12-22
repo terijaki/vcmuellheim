@@ -94,6 +94,21 @@ export function computeContentTableName(
   return `vcm-content-${environment}${branchSuffix}`;
 }
 
+/** Environment variable name for the migrations ledger table */
+export const MIGRATIONS_TABLE_ENV_VAR = "MIGRATIONS_TABLE_NAME" as const;
+
+/**
+ * Compute the canonical migrations ledger table name for a given environment and branch.
+ * Single source of truth used by ContentDbStack and the migration runner.
+ */
+export function computeMigrationsTableName(
+  environment: string,
+  branch: string,
+): string {
+  const branchSuffix = computeResourceBranchSuffix(environment, branch);
+  return `vcm-migrations-${environment}${branchSuffix}`;
+}
+
 /** Environment variable name for the single SAMS data table */
 export const SAMS_TABLE_ENV_VAR = "SAMS_TABLE_NAME" as const;
 /** Get the SAMS data table name from the environment, throwing if not configured */
