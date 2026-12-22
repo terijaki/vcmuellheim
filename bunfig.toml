@@ -24,5 +24,5 @@ ignorePatterns = [
 # Keep Playwright E2E specs out of default `bun test` / unit CI.
 preload = ["./test-preload.ts"]
 pathIgnorePatterns = ["e2e/**"]
-# Match Vitest 5 default: clear mock call history before each test.
+# Reset mock call history between tests (matches Vitest default)
 clearMocks = true
