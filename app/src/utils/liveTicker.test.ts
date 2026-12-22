@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import type { LiveMatch } from "@/lambda/sams/types";
 import { getOwnedSamsTeamUuids } from "@/utils/sams";
 import {
@@ -11,7 +11,10 @@ const OUR_UUID = "team-ours";
 const OUR_CUP_ALIAS_UUID = "team-ours-cup-alias";
 const THEIR_UUID = "team-theirs";
 const ourTeamUuids = getOwnedSamsTeamUuids([
-  { uuid: OUR_UUID, aliases: [{ uuid: OUR_CUP_ALIAS_UUID, seasonUuid: "season-a" }] },
+  {
+    uuid: OUR_UUID,
+    aliases: [{ uuid: OUR_CUP_ALIAS_UUID, seasonUuid: "season-a" }],
+  },
 ]);
 
 function displayMatches(liveMatches: LiveMatch[]) {
@@ -54,7 +57,12 @@ describe("toLiveTickerDisplayMatches", () => {
 
   it("formats setPointsText correctly", () => {
     const match = makeMatch({
-      state: { started: true, finished: false, setPoints: { team1: 2, team2: 1 }, matchSets: [] },
+      state: {
+        started: true,
+        finished: false,
+        setPoints: { team1: 2, team2: 1 },
+        matchSets: [],
+      },
     });
     const [result] = displayMatches([match]);
     expect(result?.setPointsText).toBe("2:1");
@@ -62,7 +70,12 @@ describe("toLiveTickerDisplayMatches", () => {
 
   it("exposes individual set point counts", () => {
     const match = makeMatch({
-      state: { started: true, finished: false, setPoints: { team1: 3, team2: 2 }, matchSets: [] },
+      state: {
+        started: true,
+        finished: false,
+        setPoints: { team1: 3, team2: 2 },
+        matchSets: [],
+      },
     });
     const [result] = displayMatches([match]);
     expect(result?.team1SetPoints).toBe(3);
@@ -71,7 +84,12 @@ describe("toLiveTickerDisplayMatches", () => {
 
   it("sets isFinished from match state", () => {
     const match = makeMatch({
-      state: { started: true, finished: true, setPoints: { team1: 3, team2: 1 }, matchSets: [] },
+      state: {
+        started: true,
+        finished: true,
+        setPoints: { team1: 3, team2: 1 },
+        matchSets: [],
+      },
     });
     const [result] = displayMatches([match]);
     expect(result?.isFinished).toBe(true);
@@ -79,7 +97,12 @@ describe("toLiveTickerDisplayMatches", () => {
 
   it("weAreWinning is true when team1 is ours and we lead on sets", () => {
     const match = makeMatch({
-      state: { started: true, finished: false, setPoints: { team1: 2, team2: 1 }, matchSets: [] },
+      state: {
+        started: true,
+        finished: false,
+        setPoints: { team1: 2, team2: 1 },
+        matchSets: [],
+      },
     });
     const [result] = displayMatches([match]);
     expect(result?.weAreWinning).toBe(true);
@@ -89,7 +112,12 @@ describe("toLiveTickerDisplayMatches", () => {
     const match = makeMatch({
       team1Uuid: THEIR_UUID,
       team2Uuid: OUR_UUID,
-      state: { started: true, finished: false, setPoints: { team1: 2, team2: 1 }, matchSets: [] },
+      state: {
+        started: true,
+        finished: false,
+        setPoints: { team1: 2, team2: 1 },
+        matchSets: [],
+      },
     });
     const [result] = displayMatches([match]);
     expect(result?.weAreWinning).toBe(false);
@@ -143,21 +171,32 @@ describe("toLiveTickerDisplayMatches", () => {
 
   it("sets activeSetNumber to null when matchSets is empty", () => {
     const match = makeMatch({
-      state: { started: true, finished: false, setPoints: { team1: 0, team2: 0 }, matchSets: [] },
+      state: {
+        started: true,
+        finished: false,
+        setPoints: { team1: 0, team2: 0 },
+        matchSets: [],
+      },
     });
     const [result] = displayMatches([match]);
     expect(result?.activeSetNumber).toBeNull();
   });
 
   it("uses team name directly from match", () => {
-    const match = makeMatch({ team1Name: "VC Müllheim 1", team2Name: "Gegner 2" });
+    const match = makeMatch({
+      team1Name: "VC Müllheim 1",
+      team2Name: "Gegner 2",
+    });
     const [result] = displayMatches([match]);
     expect(result?.team1Name).toBe("VC Müllheim 1");
     expect(result?.team2Name).toBe("Gegner 2");
   });
 
   it("passes through team UUIDs for logo proxy lookup", () => {
-    const match = makeMatch({ team1Name: "VC Müllheim 1", team2Name: "Mighty Ducks 2" });
+    const match = makeMatch({
+      team1Name: "VC Müllheim 1",
+      team2Name: "Mighty Ducks 2",
+    });
     const [result] = displayMatches([match]);
     expect(result?.team1Uuid).toBe(OUR_UUID);
     expect(result?.team2Uuid).toBe(THEIR_UUID);

@@ -13,7 +13,10 @@ async function serveClubLogo(request: Request): Promise<Response> {
   if (!clubUuid) {
     return new Response("Missing clubUuid", {
       status: 400,
-      headers: { "Content-Type": "text/plain", "Cache-Control": "public, max-age=60" },
+      headers: {
+        "Content-Type": "text/plain",
+        "Cache-Control": "public, max-age=60",
+      },
     });
   }
   return handleServeClubLogo(clubUuid);
@@ -25,7 +28,10 @@ export const Route = createFileRoute("/api/sams/logos")({
       GET: ({ request }) => serveClubLogo(request),
       HEAD: async ({ request }) => {
         const response = await serveClubLogo(request);
-        return new Response(null, { status: response.status, headers: response.headers });
+        return new Response(null, {
+          status: response.status,
+          headers: response.headers,
+        });
       },
     },
   },

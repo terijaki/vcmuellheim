@@ -24,7 +24,9 @@ export function normalizeTickerMatchDate(
   }
 
   const parsed =
-    typeof matchDate === "number" ? dayjs(matchDate).tz(BERLIN_TZ) : dayjs.tz(matchDate, BERLIN_TZ);
+    typeof matchDate === "number"
+      ? dayjs(matchDate).tz(BERLIN_TZ)
+      : dayjs.tz(matchDate, BERLIN_TZ);
   if (!parsed.isValid()) {
     return undefined;
   }

@@ -12,7 +12,10 @@ import { z } from "zod";
  * Branch suffix for resource names. Prod omits branch; dev includes `-{branch}` when set.
  * Single source of truth for table names, queue names, and alarm suffixes.
  */
-export function computeResourceBranchSuffix(environment: string, branch: string): string {
+export function computeResourceBranchSuffix(
+  environment: string,
+  branch: string,
+): string {
   if (environment === "prod") return "";
   return branch ? `-${branch}` : "";
 }
@@ -35,18 +38,29 @@ export function getSocialTableName(): string {
  * Compute the canonical social table name for a given environment and branch.
  * Single source of truth used by SocialMediaStack and WebAppStack.
  */
-export function computeSocialTableName(environment: string, branch: string): string {
+export function computeSocialTableName(
+  environment: string,
+  branch: string,
+): string {
   const branchSuffix = computeResourceBranchSuffix(environment, branch);
   return `vcm-social-${environment}${branchSuffix}`;
 }
 
 /** Build a regional SQS queue URL from a stable queue name (avoids CFN cross-stack exports). */
-export function computeSqsQueueUrl(account: string, region: string, queueName: string): string {
+export function computeSqsQueueUrl(
+  account: string,
+  region: string,
+  queueName: string,
+): string {
   return `https://sqs.${region}.amazonaws.com/${account}/${queueName}`;
 }
 
 /** Build a regional SQS queue ARN from a stable queue name. */
-export function computeSqsQueueArn(account: string, region: string, queueName: string): string {
+export function computeSqsQueueArn(
+  account: string,
+  region: string,
+  queueName: string,
+): string {
   return `arn:aws:sqs:${region}:${account}:${queueName}`;
 }
 
@@ -72,7 +86,10 @@ export function getContentTableName(): string {
  * Single source of truth used by ContentDbStack, WebAppStack, MailStack, and SocialMediaStack
  * — keeping them in sync without a CloudFormation cross-stack reference.
  */
-export function computeContentTableName(environment: string, branch: string): string {
+export function computeContentTableName(
+  environment: string,
+  branch: string,
+): string {
   const branchSuffix = computeResourceBranchSuffix(environment, branch);
   return `vcm-content-${environment}${branchSuffix}`;
 }
@@ -94,7 +111,10 @@ export function getSamsTableName(): string {
  * Single source of truth used by SamsStack, WebAppStack, and the local dev
  * vite plugin — keeping them in sync without a CloudFormation cross-stack reference.
  */
-export function computeSamsDataTableName(environment: string, branch: string): string {
+export function computeSamsDataTableName(
+  environment: string,
+  branch: string,
+): string {
   const branchSuffix = computeResourceBranchSuffix(environment, branch);
   return `sams-data-${environment}${branchSuffix}`;
 }

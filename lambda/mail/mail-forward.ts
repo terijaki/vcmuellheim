@@ -28,7 +28,10 @@ import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { parseLambdaEnv } from "../utils/env";
 import { createLambdaResources } from "../utils/resources";
 import { Sentry, wrapLambdaHandler } from "../utils/sentry";
-import { MailForwardLambdaEnvironmentSchema, S3ObjectCreatedEventSchema } from "./types";
+import {
+  MailForwardLambdaEnvironmentSchema,
+  S3ObjectCreatedEventSchema,
+} from "./types";
 
 const { logger } = createLambdaResources("mail-forward");
 
@@ -136,7 +139,9 @@ async function resolveGroupAlias(localPart: string): Promise<string[] | null> {
 function stripBranchSuffix(localPart: string): string {
   if (!BRANCH_NAME) return localPart;
   const suffix = `+${BRANCH_NAME}`;
-  return localPart.endsWith(suffix) ? localPart.slice(0, -suffix.length) : localPart;
+  return localPart.endsWith(suffix)
+    ? localPart.slice(0, -suffix.length)
+    : localPart;
 }
 
 /**
@@ -184,7 +189,10 @@ function extractToAddresses(rawMime: string): string[] {
   return extractAddressesFromHeaderValue(toLine);
 }
 
-function extractRecipientAddressesFromHeader(rawMime: string, headerName: string): string[] {
+function extractRecipientAddressesFromHeader(
+  rawMime: string,
+  headerName: string,
+): string[] {
   const line = extractHeaderValue(rawMime, headerName);
   if (!line) return [];
   return extractAddressesFromHeaderValue(line);
@@ -201,13 +209,21 @@ function parseOriginalSender(originalFrom: string): ParsedOriginalSender {
     /(^|\s|"|'|\()([^\s<>]+@[^\s<>]+)(?=$|\s|"|'|\))/,
   );
   const originalEmail = sanitizeEmailAddress(
-    (angleAddressMatch?.[1] || bareAddressMatch?.[2] || UNKNOWN_SENDER_PLACEHOLDER_EMAIL).trim(),
+    (
+      angleAddressMatch?.[1] ||
+      bareAddressMatch?.[2] ||
+      UNKNOWN_SENDER_PLACEHOLDER_EMAIL
+    ).trim(),
   );
 
   let originalName = "";
   if (angleAddressMatch) {
-    const beforeAddress = normalizedOriginalFrom.slice(0, angleAddressMatch.index).trim();
-    originalName = sanitizeHeaderDisplayText(beforeAddress.replace(/^"|"$/g, "").trim());
+    const beforeAddress = normalizedOriginalFrom
+      .slice(0, angleAddressMatch.index)
+      .trim();
+    originalName = sanitizeHeaderDisplayText(
+      beforeAddress.replace(/^"|"$/g, "").trim(),
+    );
   }
   if (!originalName) {
     originalName = originalEmail.split("@")[0] || "unknown";
@@ -219,7 +235,13 @@ function parseOriginalSender(originalFrom: string): ParsedOriginalSender {
   };
 }
 
-const INVISIBLE_EMAIL_CHARACTERS = ["\u00a0", "\u200b", "\u200c", "\u200d", "\ufeff"] as const;
+const INVISIBLE_EMAIL_CHARACTERS = [
+  "\u00a0",
+  "\u200b",
+  "\u200c",
+  "\u200d",
+  "\ufeff",
+] as const;
 const RFC2047_ENCODED_WORD_PATTERN = /=\?[^?]+\?[BQbq]\?[^?]*\?=/;
 const RFC2047_MAX_ENCODED_WORD_LENGTH = 75;
 const RFC2047_ENCODED_WORD_PREFIX = "=?UTF-8?Q?";
@@ -250,7 +272,8 @@ function sanitizeHeaderDisplayText(value: string): string {
 
 function sanitizeEmailAddress(email: string): string {
   const withoutControlChars = stripControlCharacters(email);
-  const withoutInvisibleChars = stripInvisibleEmailCharacters(withoutControlChars);
+  const withoutInvisibleChars =
+    stripInvisibleEmailCharacters(withoutControlChars);
   // SES rejects addresses with internal whitespace (not just leading/trailing).
   return withoutInvisibleChars.replace(/[ \t]/g, "").trim();
 }
@@ -327,7 +350,10 @@ function encodeRfc2047Utf8(text: string): string {
   let current = "";
   for (const segment of qpSegments) {
     const candidate = current + segment;
-    if (wrapRfc2047EncodedWord(candidate).length <= RFC2047_MAX_ENCODED_WORD_LENGTH) {
+    if (
+      wrapRfc2047EncodedWord(candidate).length <=
+      RFC2047_MAX_ENCODED_WORD_LENGTH
+    ) {
       current = candidate;
       continue;
     }
@@ -370,7 +396,9 @@ function formatFromHeaderValue(
 ): string {
   const sanitizedEmail = sanitizeEmailAddress(envelopeEmail);
   const formattedDisplayName = formatDisplayNameForHeader(displayName);
-  const compareEmail = sourceEmail ? sanitizeEmailAddress(sourceEmail) : sanitizedEmail;
+  const compareEmail = sourceEmail
+    ? sanitizeEmailAddress(sourceEmail)
+    : sanitizedEmail;
   const bareDisplayName = formattedDisplayName.replace(/^"|"$/g, "");
 
   if (!formattedDisplayName || bareDisplayName === compareEmail.split("@")[0]) {
@@ -481,7 +509,9 @@ async function notifySenderAboutOversizedEmail(params: {
   );
 }
 
-function splitMimeIntoHeadersAndBody(rawMime: string): { headers: string; body: string } | null {
+function splitMimeIntoHeadersAndBody(
+  rawMime: string,
+): { headers: string; body: string } | null {
   const hasCrlfSeparator = rawMime.includes("\r\n\r\n");
   const separator = hasCrlfSeparator ? "\r\n\r\n" : "\n\n";
   const separatorIndex = rawMime.indexOf(separator);
@@ -549,7 +579,10 @@ function replaceHeaderLineAndStripContinuations(
   return rewrittenHeaders.join("\r\n");
 }
 
-function buildForwardFromHeaderValue(originalFrom: string, newFrom: string): string {
+function buildForwardFromHeaderValue(
+  originalFrom: string,
+  newFrom: string,
+): string {
   const sender = parseOriginalSender(originalFrom);
   return formatFromHeaderValue(sender.name, newFrom, sender.email);
 }
@@ -589,7 +622,11 @@ function applyForwardingHeaderRewrites(
 ): string {
   const replyTo = buildReplyToHeaderValue(originalFrom);
 
-  const rewritten = replaceHeaderLineAndStripContinuations(headers, "From", rewrittenFrom);
+  const rewritten = replaceHeaderLineAndStripContinuations(
+    headers,
+    "From",
+    rewrittenFrom,
+  );
 
   return `${rewritten}\r\nReply-To: ${replyTo}`;
 }
@@ -600,7 +637,11 @@ function applyForwardingHeaderRewrites(
  * - Add Reply-To with the original From
  * - Preserve To/Cc so recipients see club aliases (Reply All includes co-recipients)
  */
-function rewriteMimeHeaders(rawMime: string, originalFrom: string, newFrom: string): string {
+function rewriteMimeHeaders(
+  rawMime: string,
+  originalFrom: string,
+  newFrom: string,
+): string {
   const sections = splitMimeIntoHeadersAndBody(rawMime);
   if (!sections) return rawMime;
 
@@ -659,8 +700,12 @@ function extractSesEnvelopeRecipient(rawMime: string): string | null {
       continue;
     }
 
-    const forMatch = flattened.match(/\bfor\s+(?:<([^<>]+@[^<>]+)>|([^\s,;<>]+@[^\s,;<>]+))/i);
-    const address = sanitizeEmailAddress((forMatch?.[1] || forMatch?.[2] || "").toLowerCase());
+    const forMatch = flattened.match(
+      /\bfor\s+(?:<([^<>]+@[^<>]+)>|([^\s,;<>]+@[^\s,;<>]+))/i,
+    );
+    const address = sanitizeEmailAddress(
+      (forMatch?.[1] || forMatch?.[2] || "").toLowerCase(),
+    );
     if (address && BASIC_EMAIL_REGEX.test(address)) {
       return address;
     }
@@ -681,24 +726,36 @@ function resolveMatchingClubRecipientAddresses(rawMime: string): string[] {
   const headerToAddresses = extractToAddresses(rawMime);
   const headerCcAddresses = extractRecipientAddressesFromHeader(rawMime, "cc");
   const headerRecipientSet = new Set(
-    [...headerToAddresses, ...headerCcAddresses].map((addr) => addr.toLowerCase()),
+    [...headerToAddresses, ...headerCcAddresses].map((addr) =>
+      addr.toLowerCase(),
+    ),
   );
 
-  const xOriginalToAddresses = extractRecipientAddressesFromHeader(rawMime, "x-original-to");
+  const xOriginalToAddresses = extractRecipientAddressesFromHeader(
+    rawMime,
+    "x-original-to",
+  );
   const validatedXOriginalTo = xOriginalToAddresses.filter((addr) =>
     headerRecipientSet.has(addr.toLowerCase()),
   );
   if (validatedXOriginalTo.length > 0) {
-    return dedupeAddresses(validatedXOriginalTo.filter((addr) => isAddressOnRecipientDomain(addr)));
+    return dedupeAddresses(
+      validatedXOriginalTo.filter((addr) => isAddressOnRecipientDomain(addr)),
+    );
   }
 
   const sesEnvelopeRecipient = extractSesEnvelopeRecipient(rawMime);
-  if (sesEnvelopeRecipient && isAddressOnRecipientDomain(sesEnvelopeRecipient)) {
+  if (
+    sesEnvelopeRecipient &&
+    isAddressOnRecipientDomain(sesEnvelopeRecipient)
+  ) {
     return [sesEnvelopeRecipient];
   }
 
   return dedupeAddresses(
-    [...headerToAddresses, ...headerCcAddresses].filter((addr) => isAddressOnRecipientDomain(addr)),
+    [...headerToAddresses, ...headerCcAddresses].filter((addr) =>
+      isAddressOnRecipientDomain(addr),
+    ),
   );
 }
 
@@ -711,7 +768,9 @@ function extractFromAddress(rawMime: string): string {
   return fromLine || "unknown@example.com";
 }
 
-async function sendForwardedEmail(input: SendForwardedEmailInput): Promise<ForwardSendResult> {
+async function sendForwardedEmail(
+  input: SendForwardedEmailInput,
+): Promise<ForwardSendResult> {
   const { rawMime, originalFrom, newFrom, target, s3Key, errorContext } = input;
   const sanitizedTarget = sanitizeEmailAddress(target);
   const sanitizedFrom = sanitizeEmailAddress(newFrom);
@@ -741,7 +800,10 @@ async function sendForwardedEmail(input: SendForwardedEmailInput): Promise<Forwa
     return { success: true };
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    const rewrittenFrom = buildForwardFromHeaderValue(originalFrom, sanitizedFrom);
+    const rewrittenFrom = buildForwardFromHeaderValue(
+      originalFrom,
+      sanitizedFrom,
+    );
     const replyTo = buildReplyToHeaderValue(originalFrom);
     const sentryExtra = {
       target: sanitizedTarget,
@@ -750,7 +812,9 @@ async function sendForwardedEmail(input: SendForwardedEmailInput): Promise<Forwa
       originalFrom,
       rewrittenFrom,
       replyTo,
-      ...(errorContext.kind === "individual" ? { toAddress: errorContext.toAddress } : {}),
+      ...(errorContext.kind === "individual"
+        ? { toAddress: errorContext.toAddress }
+        : {}),
     };
 
     if (errorContext.kind === "group") {
@@ -786,7 +850,9 @@ async function sendForwardedEmail(input: SendForwardedEmailInput): Promise<Forwa
 const lambdaHandler = async (event: unknown) => {
   const parsed = S3ObjectCreatedEventSchema.safeParse(event);
   if (!parsed.success) {
-    logger.warn("Event does not match S3ObjectCreated shape — skipping", { error: parsed.error });
+    logger.warn("Event does not match S3ObjectCreated shape — skipping", {
+      error: parsed.error,
+    });
     return { statusCode: 200, body: "skipped: unexpected event shape" };
   }
 
@@ -795,9 +861,15 @@ const lambdaHandler = async (event: unknown) => {
   const bucketName = bucket.name;
 
   logger.info("Processing inbound email", { bucket: bucketName, key: s3Key });
-  Sentry.addBreadcrumb({ category: "mail", message: "Processing inbound email", data: { s3Key } });
+  Sentry.addBreadcrumb({
+    category: "mail",
+    message: "Processing inbound email",
+    data: { s3Key },
+  });
 
-  const s3Response = await s3.send(new GetObjectCommand({ Bucket: bucketName, Key: s3Key }));
+  const s3Response = await s3.send(
+    new GetObjectCommand({ Bucket: bucketName, Key: s3Key }),
+  );
   if (!s3Response.Body) {
     throw new Error(`S3 object body empty: ${s3Key}`);
   }
@@ -812,13 +884,16 @@ const lambdaHandler = async (event: unknown) => {
     const originalSubject = extractHeaderValue(headerPrefix, "subject");
     const sender = parseOriginalSender(originalFrom);
 
-    logger.warn("Inbound mail exceeds SES v2 forwarding size limit (S3 metadata)", {
-      s3Key,
-      messageSizeBytes: rawMimeContentLength,
-      senderEmail: sender.email,
-      maxForwardSizeBytes: SESV2_FORWARD_SIZE_LIMIT_BYTES,
-      metricMarker: "MailForwardOversizeDrop",
-    });
+    logger.warn(
+      "Inbound mail exceeds SES v2 forwarding size limit (S3 metadata)",
+      {
+        s3Key,
+        messageSizeBytes: rawMimeContentLength,
+        senderEmail: sender.email,
+        maxForwardSizeBytes: SESV2_FORWARD_SIZE_LIMIT_BYTES,
+        metricMarker: "MailForwardOversizeDrop",
+      },
+    );
 
     try {
       await notifySenderAboutOversizedEmail({
@@ -907,9 +982,12 @@ const lambdaHandler = async (event: unknown) => {
   const matchingAddresses = resolveMatchingClubRecipientAddresses(rawMime);
 
   if (matchingAddresses.length === 0) {
-    logger.warn("No matching recipient addresses for recipient domain — dropping", {
-      s3Key,
-    });
+    logger.warn(
+      "No matching recipient addresses for recipient domain — dropping",
+      {
+        s3Key,
+      },
+    );
     return { statusCode: 200, body: "dropped: no matching recipient address" };
   }
 
@@ -971,7 +1049,9 @@ const lambdaHandler = async (event: unknown) => {
     const member = memberResult;
 
     if (!member || !member.privateEmail) {
-      logger.info("Unknown alias or no private email — skipping", { toAddress });
+      logger.info("Unknown alias or no private email — skipping", {
+        toAddress,
+      });
       continue;
     }
 
@@ -987,7 +1067,10 @@ const lambdaHandler = async (event: unknown) => {
       continue;
     }
 
-    logger.info("Forwarding individual alias", { toAddress, targetMember: member.id });
+    logger.info("Forwarding individual alias", {
+      toAddress,
+      targetMember: member.id,
+    });
     const result = await sendForwardedEmail({
       rawMime,
       originalFrom,
@@ -1014,7 +1097,10 @@ const lambdaHandler = async (event: unknown) => {
 
   return {
     statusCode: 200,
-    body: totalSent > 0 ? `forwarded: ${totalSent}` : "dropped: no routable recipients",
+    body:
+      totalSent > 0
+        ? `forwarded: ${totalSent}`
+        : "dropped: no routable recipients",
   };
 };
 

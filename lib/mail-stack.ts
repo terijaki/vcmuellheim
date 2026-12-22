@@ -90,9 +90,11 @@ export class MailStack extends cdk.Stack {
       resource: "table",
       resourceName: props.contentTableName,
     });
-    dynamodb.Table.fromTableArn(this, "ContentTableRef", contentTableArn).grantReadData(
-      mailForward,
-    );
+    dynamodb.Table.fromTableArn(
+      this,
+      "ContentTableRef",
+      contentTableArn,
+    ).grantReadData(mailForward);
     mailForward.addToRolePolicy(
       new iam.PolicyStatement({
         actions: ["dynamodb:Query"],
@@ -137,13 +139,15 @@ export class MailStack extends cdk.Stack {
     if (isProd) {
       const dlqAlarm = new cloudwatch.Alarm(this, "MailForwardDlqAlarm", {
         alarmName: `mail-forward-dlq-${environment}${branchSuffix}`,
-        alarmDescription: "Mail forwarding Lambda has failed processing — check DLQ",
+        alarmDescription:
+          "Mail forwarding Lambda has failed processing — check DLQ",
         metric: dlq.metricApproximateNumberOfMessagesVisible({
           period: cdk.Duration.minutes(5),
         }),
         threshold: 1,
         evaluationPeriods: 1,
-        comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
+        comparisonOperator:
+          cloudwatch.ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
         treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
       });
 
@@ -151,7 +155,9 @@ export class MailStack extends cdk.Stack {
         const alarmTopic = new sns.Topic(this, "MailForwardAlarmTopic", {
           topicName: `mail-forward-alarm-${environment}${branchSuffix}`,
         });
-        alarmTopic.addSubscription(new snsSubscriptions.EmailSubscription(props.alertEmail));
+        alarmTopic.addSubscription(
+          new snsSubscriptions.EmailSubscription(props.alertEmail),
+        );
         dlqAlarm.addAlarmAction(new actions.SnsAction(alarmTopic));
       }
     }

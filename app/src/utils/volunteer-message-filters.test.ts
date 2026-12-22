@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import type { VolunteerEvent } from "@/lib/db/types";
 import {
   getVolunteerMessageRoleFilterOptions,
@@ -45,7 +45,11 @@ describe("volunteer message role filter helpers", () => {
   });
 
   it("resolves grouped task selections to all matching role ids across the selected shifts", () => {
-    const resolved = resolveVolunteerMessageRoleFilterValues(["task a"], event, []);
+    const resolved = resolveVolunteerMessageRoleFilterValues(
+      ["task a"],
+      event,
+      [],
+    );
 
     expect(resolved).toEqual(["role-a-1", "role-a-2"]);
   });

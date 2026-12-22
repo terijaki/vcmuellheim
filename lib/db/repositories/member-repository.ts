@@ -31,8 +31,14 @@ export class MemberRepository {
   }
 
   async getById(id: string): Promise<Member | null> {
-    const item = await getItem(this.documentClient, this.table(), memberMainKeys(id));
-    return item ? parseDomain(memberSchema, item, "Failed to parse member") : null;
+    const item = await getItem(
+      this.documentClient,
+      this.table(),
+      memberMainKeys(id),
+    );
+    return item
+      ? parseDomain(memberSchema, item, "Failed to parse member")
+      : null;
   }
 
   async getByPrivateEmail(privateEmail: string): Promise<Member | null> {
@@ -60,7 +66,9 @@ export class MemberRepository {
       gsi1pk: "member",
       scanIndexForward: false,
     });
-    return page.items.map((item) => parseDomain(memberSchema, item, "Failed to parse member"));
+    return page.items.map((item) =>
+      parseDomain(memberSchema, item, "Failed to parse member"),
+    );
   }
 
   async listTrainers(): Promise<Member[]> {
@@ -73,19 +81,32 @@ export class MemberRepository {
     return members.filter((m) => m.isBoardMember === true);
   }
 
-  private async syncEmailIndexes(before: Member | null, after: Member): Promise<void> {
+  private async syncEmailIndexes(
+    before: Member | null,
+    after: Member,
+  ): Promise<void> {
     const table = this.table();
     if (
       before?.privateEmail &&
-      trimMemberEmail(before.privateEmail) !== trimMemberEmail(after.privateEmail ?? "")
+      trimMemberEmail(before.privateEmail) !==
+        trimMemberEmail(after.privateEmail ?? "")
     ) {
-      await deleteItem(this.documentClient, table, memberPrivateEmailKeys(before.privateEmail));
+      await deleteItem(
+        this.documentClient,
+        table,
+        memberPrivateEmailKeys(before.privateEmail),
+      );
     }
     if (
       before?.proxyEmail &&
-      trimMemberEmail(before.proxyEmail) !== trimMemberEmail(after.proxyEmail ?? "")
+      trimMemberEmail(before.proxyEmail) !==
+        trimMemberEmail(after.proxyEmail ?? "")
     ) {
-      await deleteItem(this.documentClient, table, memberProxyEmailKeys(before.proxyEmail));
+      await deleteItem(
+        this.documentClient,
+        table,
+        memberProxyEmailKeys(before.proxyEmail),
+      );
     }
     const privateIndex = memberEmailIndexFromDomain(after, "private");
     if (privateIndex) await putItem(this.documentClient, table, privateIndex);
@@ -95,7 +116,11 @@ export class MemberRepository {
 
   async create(member: Member): Promise<Member> {
     const parsed = memberSchema.parse(member);
-    await putItem(this.documentClient, this.table(), memberItemFromDomain(parsed));
+    await putItem(
+      this.documentClient,
+      this.table(),
+      memberItemFromDomain(parsed),
+    );
     await this.syncEmailIndexes(null, parsed);
     return parsed;
   }
@@ -104,7 +129,11 @@ export class MemberRepository {
     const existing = await this.getById(id);
     if (!existing) return null;
     const merged = memberSchema.parse({ ...existing, ...updates, id });
-    await putItem(this.documentClient, this.table(), memberItemFromDomain(merged));
+    await putItem(
+      this.documentClient,
+      this.table(),
+      memberItemFromDomain(merged),
+    );
     await this.syncEmailIndexes(existing, merged);
     return merged;
   }
@@ -115,14 +144,24 @@ export class MemberRepository {
     const table = this.table();
     await deleteItem(this.documentClient, table, memberMainKeys(id));
     if (existing.privateEmail) {
-      await deleteItem(this.documentClient, table, memberPrivateEmailKeys(existing.privateEmail));
+      await deleteItem(
+        this.documentClient,
+        table,
+        memberPrivateEmailKeys(existing.privateEmail),
+      );
     }
     if (existing.proxyEmail) {
-      await deleteItem(this.documentClient, table, memberProxyEmailKeys(existing.proxyEmail));
+      await deleteItem(
+        this.documentClient,
+        table,
+        memberProxyEmailKeys(existing.proxyEmail),
+      );
     }
   }
 
-  async queryByProxyEmailPrefix(canonicalProxyEmail: string): Promise<Member[]> {
+  async queryByProxyEmailPrefix(
+    canonicalProxyEmail: string,
+  ): Promise<Member[]> {
     const prefix = trimMemberEmail(canonicalProxyEmail);
     const page = await queryTablePk(this.documentClient, this.table(), {
       pk: `member#proxy#${prefix}`,

@@ -5,13 +5,20 @@
 import { z } from "zod";
 import { sponsorRepository } from "@/lib/db/repositories/content-entities-repository";
 import { sponsorSchema } from "@/lib/db/schemas";
-import { readSponsors, rebuildSponsors } from "@/lib/read-models/public-snapshots";
+import {
+  readSponsors,
+  rebuildSponsors,
+} from "@/lib/read-models/public-snapshots";
 import { handleGetFileUrls } from "./upload.server";
 import { withTimestamps } from "../dynamo";
 import { parseServerArray, parseServerData } from "../schema-parse";
 import { resolveNullableUpdates } from "./patch-helpers";
 
-const sponsorInputSchema = sponsorSchema.omit({ id: true, createdAt: true, updatedAt: true });
+const sponsorInputSchema = sponsorSchema.omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
 
 const sponsorUpdateDataSchema = sponsorSchema
   .omit({ id: true, createdAt: true, updatedAt: true })
@@ -30,7 +37,9 @@ export async function handleListPublicSponsors() {
   const snapshot = await readSponsors();
   if (!snapshot) return { items: [] };
   const source = snapshot;
-  const keys = source.items.flatMap((sponsor) => (sponsor.logoS3Key ? [sponsor.logoS3Key] : []));
+  const keys = source.items.flatMap((sponsor) =>
+    sponsor.logoS3Key ? [sponsor.logoS3Key] : [],
+  );
   const urls = keys.length > 0 ? await handleGetFileUrls(keys) : [];
   let index = 0;
   const items = source.items.map((sponsor) => {
@@ -44,7 +53,11 @@ export async function handleListPublicSponsors() {
 
 export async function handleListSponsors() {
   const sponsors = await sponsorRepository.listAll();
-  const items = parseServerArray(sponsorSchema, sponsors, "Failed to parse sponsor list");
+  const items = parseServerArray(
+    sponsorSchema,
+    sponsors,
+    "Failed to parse sponsor list",
+  );
   return { items, lastEvaluatedKey: undefined };
 }
 
@@ -60,7 +73,10 @@ export async function handleCreateSponsor(data: SponsorInput) {
   return sponsor;
 }
 
-export async function handleUpdateSponsor(id: string, updates: SponsorUpdateInput) {
+export async function handleUpdateSponsor(
+  id: string,
+  updates: SponsorUpdateInput,
+) {
   const existing = await sponsorRepository.getById(id);
   if (!existing) throw new Error("Sponsor not found");
 
@@ -85,7 +101,11 @@ export async function handleUpdateSponsor(id: string, updates: SponsorUpdateInpu
   const sponsor = await sponsorRepository.update(id, merged);
   if (!sponsor) throw new Error("Sponsor not found");
   await rebuildSponsors();
-  return parseServerData(sponsorSchema, sponsor, "Failed to parse sponsor data");
+  return parseServerData(
+    sponsorSchema,
+    sponsor,
+    "Failed to parse sponsor data",
+  );
 }
 
 export async function handleDeleteSponsor(id: string) {

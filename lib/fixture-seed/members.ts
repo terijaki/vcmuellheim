@@ -72,7 +72,9 @@ export async function seedMembersData(ctx: SeedContext): Promise<void> {
     ...m,
   }));
 
-  const validatedMembers = membersWithBaseMeta.map((mem) => memberSchema.parse(mem));
+  const validatedMembers = membersWithBaseMeta.map((mem) =>
+    memberSchema.parse(mem),
+  );
 
   console.log("  Uploading member avatars...");
   let avatarAssetIndex = 0;
@@ -89,7 +91,10 @@ export async function seedMembersData(ctx: SeedContext): Promise<void> {
         await uploadSeedAssetToS3(ctx, asset, finalKey);
         member.avatarS3Key = finalKey;
       } catch (error) {
-        console.warn(`  ⚠️  Failed to upload avatar for member ${member.name}:`, error);
+        console.warn(
+          `  ⚠️  Failed to upload avatar for member ${member.name}:`,
+          error,
+        );
       }
     }
   }

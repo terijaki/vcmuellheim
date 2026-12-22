@@ -13,11 +13,15 @@ import {
   handleUpdateLocation,
 } from "./locations.server";
 
-export const listLocationsFn = createServerFn().handler(async () => handleListLocations());
+export const listLocationsFn = createServerFn().handler(async () =>
+  handleListLocations(),
+);
 
 export const createLocationFn = createServerFn({ method: "POST" })
   .middleware([requireAuthMiddleware])
-  .validator(locationSchema.omit({ id: true, createdAt: true, updatedAt: true }))
+  .validator(
+    locationSchema.omit({ id: true, createdAt: true, updatedAt: true }),
+  )
   .handler(async ({ data }) => handleCreateLocation(data));
 
 export const updateLocationFn = createServerFn({ method: "POST" })
@@ -25,10 +29,14 @@ export const updateLocationFn = createServerFn({ method: "POST" })
   .validator(
     z.object({
       id: z.uuid(),
-      data: locationSchema.omit({ id: true, createdAt: true, updatedAt: true }).partial(),
+      data: locationSchema
+        .omit({ id: true, createdAt: true, updatedAt: true })
+        .partial(),
     }),
   )
-  .handler(async ({ data: { id, data: updates } }) => handleUpdateLocation(id, updates));
+  .handler(async ({ data: { id, data: updates } }) =>
+    handleUpdateLocation(id, updates),
+  );
 
 export const deleteLocationFn = createServerFn({ method: "POST" })
   .middleware([requireAuthMiddleware])

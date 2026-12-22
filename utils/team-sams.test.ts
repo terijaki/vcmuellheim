@@ -10,6 +10,8 @@ describe("team SAMS schedule visibility", () => {
   });
 
   it("keeps the match section for teams with a SAMS id", () => {
-    expect(shouldRenderTeamMatchSection({ sbvvTeamId: "sams-team-1" })).toBe(true);
+    expect(shouldRenderTeamMatchSection({ sbvvTeamId: "sams-team-1" })).toBe(
+      true,
+    );
   });
 });

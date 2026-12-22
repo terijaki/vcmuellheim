@@ -1,5 +1,5 @@
 import { Match, Template } from "aws-cdk-lib/assertions";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import { MailStack } from "./mail-stack";
 import { createTestApp } from "./test-helpers";
 
@@ -8,12 +8,15 @@ const testEnv = {
   region: "eu-central-1",
 };
 
-function getPolicyStatements(template: Template): Array<Record<string, unknown>> {
+function getPolicyStatements(
+  template: Template,
+): Array<Record<string, unknown>> {
   const policies = template.findResources("AWS::IAM::Policy");
 
   return Object.values(policies).flatMap((policy) => {
-    const statement = (policy as { Properties?: { PolicyDocument?: { Statement?: unknown } } })
-      .Properties?.PolicyDocument?.Statement;
+    const statement = (
+      policy as { Properties?: { PolicyDocument?: { Statement?: unknown } } }
+    ).Properties?.PolicyDocument?.Statement;
 
     if (!statement) {
       return [];
@@ -33,13 +36,17 @@ function getPolicyStatements(template: Template): Array<Record<string, unknown>>
   });
 }
 
-function findSesForwardStatement(template: Template): Record<string, unknown> | undefined {
+function findSesForwardStatement(
+  template: Template,
+): Record<string, unknown> | undefined {
   const statements = getPolicyStatements(template);
 
   return statements.find((statement) => {
     const action = statement.Action;
     const actions = Array.isArray(action) ? action : [action];
-    return actions.includes("ses:SendEmail") && actions.includes("ses:SendRawEmail");
+    return (
+      actions.includes("ses:SendEmail") && actions.includes("ses:SendRawEmail")
+    );
   });
 }
 
@@ -83,7 +90,9 @@ describe("MailStack", () => {
     const sesForwardStatement = findSesForwardStatement(template);
 
     expect(sesForwardStatement).toBeDefined();
-    expect(JSON.stringify(sesForwardStatement?.Resource)).toContain("identity/new.vcmuellheim.de");
+    expect(JSON.stringify(sesForwardStatement?.Resource)).toContain(
+      "identity/new.vcmuellheim.de",
+    );
   });
 
   it("targets the prod SES identity in production", () => {

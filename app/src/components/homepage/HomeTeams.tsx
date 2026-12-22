@@ -1,4 +1,12 @@
-import { Box, Center, Container, Group, Skeleton, Stack, Text } from "@mantine/core";
+import {
+  Box,
+  Center,
+  Container,
+  Group,
+  Skeleton,
+  Stack,
+  Text,
+} from "@mantine/core";
 import { numberToGermanWord } from "@webapp/utils/numberToGermanWord";
 import { useMembers, useTeams } from "../../hooks/dataQueries";
 import SectionHeading from "../layout/SectionHeading";
@@ -15,7 +23,9 @@ export default function HomeTeams({
   /** Europe/Berlin calendar day — shared by SSR HTML and client hydration. */
   pictureSeed?: string;
 } = {}) {
-  const { data, isLoading } = useTeams(initialTeams ? { initialData: initialTeams } : undefined);
+  const { data, isLoading } = useTeams(
+    initialTeams ? { initialData: initialTeams } : undefined,
+  );
   const teams = data?.items;
 
   const numberOfTeams = teams?.length || 0;
@@ -58,7 +68,11 @@ export default function HomeTeams({
             )}
           </Stack>
           {hasTeamResults && (
-            <HomeTeamGrid teams={teams} initialMembers={initialMembers} pictureSeed={pictureSeed} />
+            <HomeTeamGrid
+              teams={teams}
+              initialMembers={initialMembers}
+              pictureSeed={pictureSeed}
+            />
           )}
         </Stack>
       </Container>

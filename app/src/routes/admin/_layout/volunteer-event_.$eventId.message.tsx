@@ -54,7 +54,9 @@ import {
 
 dayjs.locale("de");
 
-export const Route = createFileRoute("/admin/_layout/volunteer-event_/$eventId/message")({
+export const Route = createFileRoute(
+  "/admin/_layout/volunteer-event_/$eventId/message",
+)({
   loader: async ({ params }) => {
     const [event, signupsData] = await Promise.all([
       getVolunteerEventFn({ data: { id: params.eventId } }),
@@ -105,7 +107,8 @@ function getFilteredRecipients(
 }
 
 function VolunteerMessagePage() {
-  const { event: initialEvent, signups: initialSignups } = Route.useLoaderData();
+  const { event: initialEvent, signups: initialSignups } =
+    Route.useLoaderData();
   const { eventId } = Route.useParams();
   const notification = useNotification();
 
@@ -141,10 +144,12 @@ function VolunteerMessagePage() {
     extensions: [StarterKit, LinkExtension],
     content: "",
     immediatelyRender: false,
-    onUpdate: ({ editor: e }) => setEditorHasContent(e.getText().trim().length > 0),
+    onUpdate: ({ editor: e }) =>
+      setEditorHasContent(e.getText().trim().length > 0),
   });
 
-  const [confirmOpened, { open: openConfirm, close: closeConfirm }] = useDisclosure(false);
+  const [confirmOpened, { open: openConfirm, close: closeConfirm }] =
+    useDisclosure(false);
   const [sendResult, setSendResult] = useState<{
     sent: number;
     failed: { email: string; error: string }[];
@@ -152,10 +157,15 @@ function VolunteerMessagePage() {
 
   const sendMutation = useMutation({
     mutationFn: () => {
-      const { subject, shiftIds, roleIds, minDateOfBirth, maxDateOfBirth } = form.state.values;
+      const { subject, shiftIds, roleIds, minDateOfBirth, maxDateOfBirth } =
+        form.state.values;
       const relevantShifts =
-        shiftIds.length > 0 ? event.shifts.filter((s) => shiftIds.includes(s.id)) : event.shifts;
-      const allRoleIds = new Set(relevantShifts.flatMap((s) => s.roles.map((r) => r.id)));
+        shiftIds.length > 0
+          ? event.shifts.filter((s) => shiftIds.includes(s.id))
+          : event.shifts;
+      const allRoleIds = new Set(
+        relevantShifts.flatMap((s) => s.roles.map((r) => r.id)),
+      );
       const filteredRoleIds = resolveVolunteerMessageRoleFilterValues(
         roleIds,
         event,
@@ -190,19 +200,22 @@ function VolunteerMessagePage() {
     },
     onError: () => {
       closeConfirm();
-      notification.error({ message: "Nachrichten konnten nicht gesendet werden" });
+      notification.error({
+        message: "Nachrichten konnten nicht gesendet werden",
+      });
     },
   });
 
   return (
     <form.Subscribe selector={(state) => state.values}>
       {({ shiftIds, roleIds, subject, minDateOfBirth, maxDateOfBirth }) => {
-        const availableRoles = getVolunteerMessageRoleFilterOptions(event, shiftIds).map(
-          (option) => ({
-            value: option.value,
-            label: option.label,
-          }),
-        );
+        const availableRoles = getVolunteerMessageRoleFilterOptions(
+          event,
+          shiftIds,
+        ).map((option) => ({
+          value: option.value,
+          label: option.label,
+        }));
         const validRoleValues = new Set(availableRoles.map((r) => r.value));
         const resolvedRoleIds = resolveVolunteerMessageRoleFilterValues(
           roleIds.filter((id) => validRoleValues.has(id)),
@@ -231,7 +244,11 @@ function VolunteerMessagePage() {
                   : `Bist du bereit die E-Mail zu versenden? Sie wird an ${recipients.length} Empfänger gesendet`}
               </Text>
               <Group justify="flex-end" mt="md">
-                <Button variant="subtle" onClick={closeConfirm} disabled={sendMutation.isPending}>
+                <Button
+                  variant="subtle"
+                  onClick={closeConfirm}
+                  disabled={sendMutation.isPending}
+                >
                   Abbrechen
                 </Button>
                 <Button
@@ -266,10 +283,17 @@ function VolunteerMessagePage() {
                   <Alert color="red" title="Teilweise fehlgeschlagen">
                     <Stack gap="xs">
                       <Text size="sm">
-                        {sendResult.sent} gesendet, {sendResult.failed.length} fehlgeschlagen:
+                        {sendResult.sent} gesendet, {sendResult.failed.length}{" "}
+                        fehlgeschlagen:
                       </Text>
                       {sendResult.failed.map(
-                        ({ email, error }: { email: string; error: string }) => (
+                        ({
+                          email,
+                          error,
+                        }: {
+                          email: string;
+                          error: string;
+                        }) => (
                           <Text key={email} size="xs" c="red">
                             {email}: {error}
                           </Text>
@@ -291,20 +315,26 @@ function VolunteerMessagePage() {
                             <MultiSelect
                               label="Schichten"
                               placeholder="Alle Schichten"
-                              data={event.shifts.map((s) => ({ value: s.id, label: s.label }))}
+                              data={event.shifts.map((s) => ({
+                                value: s.id,
+                                label: s.label,
+                              }))}
                               value={field.state.value}
                               onChange={(val) => {
                                 field.handleChange(val);
                                 const newValidRoleValues = new Set(
-                                  getVolunteerMessageRoleFilterOptions(event, val).map(
-                                    (option) => option.value,
-                                  ),
+                                  getVolunteerMessageRoleFilterOptions(
+                                    event,
+                                    val,
+                                  ).map((option) => option.value),
                                 );
                                 form.setFieldValue(
                                   "roleIds",
                                   form
                                     .getFieldValue("roleIds")
-                                    .filter((value) => newValidRoleValues.has(value)),
+                                    .filter((value) =>
+                                      newValidRoleValues.has(value),
+                                    ),
                                 );
                               }}
                               clearable
@@ -335,7 +365,11 @@ function VolunteerMessagePage() {
                                 placeholder="z.B. min 18 Jahre"
                                 value={field.state.value}
                                 onChange={(val) =>
-                                  field.handleChange(val ? dayjs(val).format("YYYY-MM-DD") : null)
+                                  field.handleChange(
+                                    val
+                                      ? dayjs(val).format("YYYY-MM-DD")
+                                      : null,
+                                  )
                                 }
                                 locale="de"
                                 valueFormat="DD.MM.YYYY"
@@ -353,7 +387,11 @@ function VolunteerMessagePage() {
                                 placeholder="z.B. nur U16"
                                 value={field.state.value as DateValue}
                                 onChange={(val) =>
-                                  field.handleChange(val ? dayjs(val).format("YYYY-MM-DD") : null)
+                                  field.handleChange(
+                                    val
+                                      ? dayjs(val).format("YYYY-MM-DD")
+                                      : null,
+                                  )
                                 }
                                 locale="de"
                                 valueFormat="DD.MM.YYYY"
@@ -376,7 +414,10 @@ function VolunteerMessagePage() {
                       <Text fw={500} size="sm">
                         Empfänger
                       </Text>
-                      <Badge variant="light" color={recipients.length > 0 ? "blue" : "gray"}>
+                      <Badge
+                        variant="light"
+                        color={recipients.length > 0 ? "blue" : "gray"}
+                      >
                         {recipients.length} Empfänger
                       </Badge>
                     </Group>

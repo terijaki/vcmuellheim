@@ -21,7 +21,10 @@ function shuffleDeterministic(images: string[]): string[] {
 export default function ImageGallery({ images }: { images?: string[] }) {
   const [isHovered, setIsHovered] = useState<string | null>(null);
 
-  const shuffledGallery = useMemo(() => (images ? shuffleDeterministic(images) : []), [images]);
+  const shuffledGallery = useMemo(
+    () => (images ? shuffleDeterministic(images) : []),
+    [images],
+  );
 
   if (!images || images.length === 0) return null;
 

@@ -1,5 +1,5 @@
 import dayjs from "dayjs";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import { buildSamsMatchesHookOptions } from "@webapp/utils/sams-ssr";
 
 describe("buildSamsMatchesHookOptions", () => {
@@ -9,7 +9,10 @@ describe("buildSamsMatchesHookOptions", () => {
       timestamp: "2026-07-21T08:00:00.000Z",
     };
 
-    const options = buildSamsMatchesHookOptions({ range: "future", limit: 5 }, cached);
+    const options = buildSamsMatchesHookOptions(
+      { range: "future", limit: 5 },
+      cached,
+    );
 
     expect(options).toEqual({
       range: "future",

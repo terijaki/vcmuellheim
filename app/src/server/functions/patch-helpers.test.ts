@@ -1,9 +1,11 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import { resolveNullableUpdates } from "./patch-helpers";
 
 describe("resolveNullableUpdates", () => {
   it("puts a string value into setFields", () => {
-    const { setFields, removeKeys } = resolveNullableUpdates({ league: "Landesliga" });
+    const { setFields, removeKeys } = resolveNullableUpdates({
+      league: "Landesliga",
+    });
     expect(setFields).toEqual({ league: "Landesliga" });
     expect(removeKeys).toHaveLength(0);
   });
@@ -15,7 +17,9 @@ describe("resolveNullableUpdates", () => {
   });
 
   it("omits an undefined value from both setFields and removeKeys", () => {
-    const { setFields, removeKeys } = resolveNullableUpdates({ league: undefined });
+    const { setFields, removeKeys } = resolveNullableUpdates({
+      league: undefined,
+    });
     expect(setFields).toEqual({});
     expect(removeKeys).toHaveLength(0);
   });
@@ -31,7 +35,9 @@ describe("resolveNullableUpdates", () => {
   });
 
   it("handles a number value (e.g. ttl)", () => {
-    const { setFields, removeKeys } = resolveNullableUpdates({ ttl: 1751234567 });
+    const { setFields, removeKeys } = resolveNullableUpdates({
+      ttl: 1751234567,
+    });
     expect(setFields).toEqual({ ttl: 1751234567 });
     expect(removeKeys).toHaveLength(0);
   });

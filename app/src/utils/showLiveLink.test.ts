@@ -1,30 +1,44 @@
 import dayjs from "dayjs";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import { clubHasMatchesToday, shouldShowLiveLink } from "./showLiveLink";
 
 const today = dayjs("2026-10-10T18:00:00");
 
 describe("clubHasMatchesToday", () => {
   it("returns true for a scheduled match today in the future range", () => {
-    expect(clubHasMatchesToday([{ date: "2026-10-10" }], [{ date: "2026-10-09" }], today)).toBe(
-      true,
-    );
+    expect(
+      clubHasMatchesToday(
+        [{ date: "2026-10-10" }],
+        [{ date: "2026-10-09" }],
+        today,
+      ),
+    ).toBe(true);
   });
 
   it("returns true for a finished match today only present in the past range", () => {
-    expect(clubHasMatchesToday([{ date: "2026-10-11" }], [{ date: "2026-10-10" }], today)).toBe(
-      true,
-    );
+    expect(
+      clubHasMatchesToday(
+        [{ date: "2026-10-11" }],
+        [{ date: "2026-10-10" }],
+        today,
+      ),
+    ).toBe(true);
   });
 
   it("returns false when no matches are dated today", () => {
-    expect(clubHasMatchesToday([{ date: "2026-10-11" }], [{ date: "2026-10-09" }], today)).toBe(
-      false,
-    );
+    expect(
+      clubHasMatchesToday(
+        [{ date: "2026-10-11" }],
+        [{ date: "2026-10-09" }],
+        today,
+      ),
+    ).toBe(false);
   });
 
   it("ignores matches without a valid date", () => {
-    expect(clubHasMatchesToday([{ date: "not-a-date" }], [], today)).toBe(false);
+    expect(clubHasMatchesToday([{ date: "not-a-date" }], [], today)).toBe(
+      false,
+    );
   });
 });
 

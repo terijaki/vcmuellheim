@@ -42,7 +42,11 @@ export class SamsClubsRepository {
   }
 
   async getById(sportsclubUuid: string): Promise<SamsClubInput | null> {
-    const item = await getItem(this.documentClient, this.table(), samsClubMainKeys(sportsclubUuid));
+    const item = await getItem(
+      this.documentClient,
+      this.table(),
+      samsClubMainKeys(sportsclubUuid),
+    );
     return item
       ? parseWithSchema(
           samsClubSchema,
@@ -56,10 +60,14 @@ export class SamsClubsRepository {
     const matches = await this.queryByNameSlugPrefix(nameSlug);
     const exactMatches = matches.filter((club) => club.nameSlug === nameSlug);
     if (exactMatches.length === 0) return null;
-    return exactMatches.sort((left, right) => right.updatedAt.localeCompare(left.updatedAt))[0];
+    return exactMatches.sort((left, right) =>
+      right.updatedAt.localeCompare(left.updatedAt),
+    )[0];
   }
 
-  async queryByNameSlugPrefix(nameSlugPrefix: string): Promise<SamsClubInput[]> {
+  async queryByNameSlugPrefix(
+    nameSlugPrefix: string,
+  ): Promise<SamsClubInput[]> {
     const page = await queryGsi1(this.documentClient, this.table(), {
       gsi1pk: "samsClub",
       beginsWithGsi1sk: nameSlugPrefix,
@@ -84,7 +92,11 @@ export class SamsClubsRepository {
       },
       "Failed to parse SAMS club upsert input",
     );
-    await putItem(this.documentClient, this.table(), samsClubItemFromDomain(item));
+    await putItem(
+      this.documentClient,
+      this.table(),
+      samsClubItemFromDomain(item),
+    );
     return item;
   }
 
@@ -93,7 +105,11 @@ export class SamsClubsRepository {
   }
 
   async delete(sportsclubUuid: string): Promise<void> {
-    await deleteItem(this.documentClient, this.table(), samsClubMainKeys(sportsclubUuid));
+    await deleteItem(
+      this.documentClient,
+      this.table(),
+      samsClubMainKeys(sportsclubUuid),
+    );
   }
 }
 

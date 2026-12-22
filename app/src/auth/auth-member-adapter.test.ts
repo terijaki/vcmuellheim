@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { betterAuth } from "better-auth";
 import type { memberAuthAdapter as MemberAuthAdapter } from "./auth-member-adapter";
 
@@ -31,10 +31,12 @@ function wireMemberRepo(members: FakeMember[]) {
     const member = members.find((m) => m.id === id);
     return member ? { ...member, type: "member" as const } : null;
   });
-  memberRepoMocks.getByPrivateEmail.mockImplementation(async (email: string) => {
-    const member = members.find((m) => m.privateEmail === email);
-    return member ? { ...member, type: "member" as const } : null;
-  });
+  memberRepoMocks.getByPrivateEmail.mockImplementation(
+    async (email: string) => {
+      const member = members.find((m) => m.privateEmail === email);
+      return member ? { ...member, type: "member" as const } : null;
+    },
+  );
   memberRepoMocks.getByProxyEmail.mockImplementation(async (email: string) => {
     const member = members.find((m) => m.proxyEmail === email);
     return member ? { ...member, type: "member" as const } : null;
@@ -184,7 +186,10 @@ describe("findOne — user model", () => {
   });
 
   it("returns null when looking up by id for a member without a role", async () => {
-    const result = await findOne({ model: "user", where: [{ field: "id", value: "m-norole" }] });
+    const result = await findOne({
+      model: "user",
+      where: [{ field: "id", value: "m-norole" }],
+    });
 
     expect(result).toBeNull();
   });
@@ -219,7 +224,10 @@ describe("findOne — non-user models return null", () => {
   });
 
   it("returns null for session model", async () => {
-    const result = await findOne({ model: "session", where: [{ field: "token", value: "tok" }] });
+    const result = await findOne({
+      model: "session",
+      where: [{ field: "token", value: "tok" }],
+    });
     expect(result).toBeNull();
   });
 
@@ -246,7 +254,8 @@ describe("better-auth findUserByEmail via member adapter", () => {
   });
 
   async function findUserByEmail(email: string) {
-    const { memberAuthAdapter: database } = await import("./auth-member-adapter");
+    const { memberAuthAdapter: database } =
+      await import("./auth-member-adapter");
     const auth = betterAuth({
       database,
       secret: "0123456789abcdef0123456789abcdef",

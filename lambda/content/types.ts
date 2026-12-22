@@ -17,10 +17,14 @@ export const S3CleanupLambdaEnvironmentSchema = z.object({
   MEDIA_BUCKET_NAME: requiredEnvString,
 });
 
-export type S3CleanupLambdaEnvironment = z.infer<typeof S3CleanupLambdaEnvironmentSchema>;
+export type S3CleanupLambdaEnvironment = z.infer<
+  typeof S3CleanupLambdaEnvironmentSchema
+>;
 
 export const ContentAuthEnvironmentSchema = z.object({
   BETTER_AUTH_SECRET: requiredEnvString,
 });
 
-export type ContentAuthEnvironment = z.infer<typeof ContentAuthEnvironmentSchema>;
+export type ContentAuthEnvironment = z.infer<
+  typeof ContentAuthEnvironmentSchema
+>;

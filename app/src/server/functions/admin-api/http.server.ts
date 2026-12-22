@@ -40,7 +40,9 @@ export function errorResponse(
 export function invalidBodyResponse(error: z.ZodError): Response {
   const details = zodValidationDetails(error);
   return new Response(
-    JSON.stringify(buildApiErrorBody("invalid", zodValidationMessage(error), { details })),
+    JSON.stringify(
+      buildApiErrorBody("invalid", zodValidationMessage(error), { details }),
+    ),
     { status: 400, headers: JSON_HEADERS },
   );
 }
@@ -54,9 +56,15 @@ export async function requireApiKeyScope(
   scope: ApiKeyScope,
   options?: { requireAdmin?: boolean },
 ): Promise<Response | null> {
-  const access = await authenticateApiKey(request.headers.get("authorization"), scope, options);
+  const access = await authenticateApiKey(
+    request.headers.get("authorization"),
+    scope,
+    options,
+  );
   if (!access.ok) {
-    return errorResponse(access.status, access.code, access.message, { reason: access.reason });
+    return errorResponse(access.status, access.code, access.message, {
+      reason: access.reason,
+    });
   }
   return null;
 }

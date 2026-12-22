@@ -49,13 +49,18 @@ describe("image-processor Sentry", () => {
 
     const { handler } = await import("./image-processor");
 
-    const result = await handler({ bucket: "media-bucket", key: "members/photo.jpg" });
+    const result = await handler({
+      bucket: "media-bucket",
+      key: "members/photo.jpg",
+    });
 
     expect(result.success).toBe(false);
     expect(captureException).toHaveBeenCalledOnce();
     expect(captureException).toHaveBeenCalledWith(
       expect.objectContaining({ message: "S3 unavailable" }),
-      expect.objectContaining({ extra: { bucket: "media-bucket", key: "members/photo.jpg" } }),
+      expect.objectContaining({
+        extra: { bucket: "media-bucket", key: "members/photo.jpg" },
+      }),
     );
   });
 });

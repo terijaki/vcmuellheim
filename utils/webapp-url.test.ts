@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import { buildWebappDomain, buildWebappUrl } from "./webapp-url";
 
 describe("buildWebappDomain", () => {
@@ -15,7 +15,9 @@ describe("buildWebappDomain", () => {
   });
 
   it("returns branch-prefixed domain for dev feature branch", () => {
-    expect(buildWebappDomain("dev", "email-proxy")).toBe("dev-email-proxy.new.vcmuellheim.de");
+    expect(buildWebappDomain("dev", "email-proxy")).toBe(
+      "dev-email-proxy.new.vcmuellheim.de",
+    );
   });
 });
 

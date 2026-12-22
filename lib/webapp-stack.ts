@@ -72,7 +72,9 @@ export class WebAppStack extends cdk.Stack {
     const isCdkDestroy = process.env.CDK_DESTROY === "true";
     // prod: vcmuellheim.de  dev: dev.new.vcmuellheim.de  feature: dev-<branch>.new.vcmuellheim.de
     const webappDomain = buildWebappDomain(environment, branch);
-    const webappDomainAliases = isProd ? [webappDomain, `www.${webappDomain}`] : [webappDomain];
+    const webappDomainAliases = isProd
+      ? [webappDomain, `www.${webappDomain}`]
+      : [webappDomain];
     const webappUrl = buildWebappUrl(environment, branch);
 
     if (!isCdkDestroy && !process.env.BETTER_AUTH_SECRET) {
@@ -81,7 +83,7 @@ export class WebAppStack extends cdk.Stack {
 
     // Build the webapp once upfront so .output/server and .output/public exist
     if (!isCdkDestroy) {
-      execFileSync("vp", ["build"], {
+      execFileSync("bun", ["run", "build"], {
         cwd: process.cwd(),
         stdio: "inherit",
       });
@@ -119,7 +121,9 @@ export class WebAppStack extends cdk.Stack {
       MEDIA_BUCKET_NAME: props.mediaBucketName,
       SAMS_TABLE_NAME: samsTableName,
       ...(branch ? { BRANCH_NAME: branch } : {}),
-      ...(props.mediaCloudFrontUrl ? { MEDIA_CLOUDFRONT_URL: props.mediaCloudFrontUrl } : {}),
+      ...(props.mediaCloudFrontUrl
+        ? { MEDIA_CLOUDFRONT_URL: props.mediaCloudFrontUrl }
+        : {}),
       ...(props.imageProcessorFunctionName
         ? { IMAGE_PROCESSOR_FUNCTION_NAME: props.imageProcessorFunctionName }
         : {}),
@@ -131,7 +135,9 @@ export class WebAppStack extends cdk.Stack {
       bucketName: `${Club.slug}-webapp-assets-${environment}${branchSuffix}`,
       encryption: s3.BucketEncryption.S3_MANAGED,
       blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
-      removalPolicy: isProd ? cdk.RemovalPolicy.RETAIN : cdk.RemovalPolicy.DESTROY,
+      removalPolicy: isProd
+        ? cdk.RemovalPolicy.RETAIN
+        : cdk.RemovalPolicy.DESTROY,
       autoDeleteObjects: !isProd,
     });
 
@@ -160,13 +166,17 @@ export class WebAppStack extends cdk.Stack {
     });
 
     // Grant Lambda access to content, social, and SAMS tables via computed ARNs (no CF cross-stack exports)
-    dynamodb.Table.fromTableArn(this, "ContentTableRef", contentTableArn).grantReadWriteData(
-      this.webappLambda,
-    );
+    dynamodb.Table.fromTableArn(
+      this,
+      "ContentTableRef",
+      contentTableArn,
+    ).grantReadWriteData(this.webappLambda);
     // Read for homepage Instagram; write for feature-branch fixture seed (`/api/dev/seed`).
-    dynamodb.Table.fromTableArn(this, "SocialTableRef", socialTableArn).grantReadWriteData(
-      this.webappLambda,
-    );
+    dynamodb.Table.fromTableArn(
+      this,
+      "SocialTableRef",
+      socialTableArn,
+    ).grantReadWriteData(this.webappLambda);
     this.webappLambda.addToRolePolicy(
       new cdk.aws_iam.PolicyStatement({
         effect: cdk.aws_iam.Effect.ALLOW,
@@ -174,9 +184,11 @@ export class WebAppStack extends cdk.Stack {
         resources: [`${contentTableArn}/index/*`],
       }),
     );
-    dynamodb.Table.fromTableArn(this, "SamsDataTableRef", samsTableArn).grantReadWriteData(
-      this.webappLambda,
-    );
+    dynamodb.Table.fromTableArn(
+      this,
+      "SamsDataTableRef",
+      samsTableArn,
+    ).grantReadWriteData(this.webappLambda);
     this.webappLambda.addToRolePolicy(
       new cdk.aws_iam.PolicyStatement({
         effect: cdk.aws_iam.Effect.ALLOW,
@@ -186,9 +198,11 @@ export class WebAppStack extends cdk.Stack {
     );
 
     // Grant S3 access for media uploads and reads
-    s3.Bucket.fromBucketName(this, "MediaBucketRef", props.mediaBucketName).grantReadWrite(
-      this.webappLambda,
-    );
+    s3.Bucket.fromBucketName(
+      this,
+      "MediaBucketRef",
+      props.mediaBucketName,
+    ).grantReadWrite(this.webappLambda);
 
     if (props.imageProcessorFunctionName) {
       lambda.Function.fromFunctionName(
@@ -283,7 +297,8 @@ export class WebAppStack extends cdk.Stack {
           minTtl: cdk.Duration.seconds(0),
           maxTtl: cdk.Duration.days(7),
           comment: "Cache /api/sams/logos per clubUuid query string",
-          queryStringBehavior: cloudfront.CacheQueryStringBehavior.allowList("clubUuid"),
+          queryStringBehavior:
+            cloudfront.CacheQueryStringBehavior.allowList("clubUuid"),
         })
       : cloudfront.CachePolicy.CACHING_DISABLED;
 
@@ -294,124 +309,151 @@ export class WebAppStack extends cdk.Stack {
           minTtl: cdk.Duration.seconds(0),
           maxTtl: cdk.Duration.days(7),
           comment: "Cache /api/sams/team-logos per teamUuid query string",
-          queryStringBehavior: cloudfront.CacheQueryStringBehavior.allowList("teamUuid"),
+          queryStringBehavior:
+            cloudfront.CacheQueryStringBehavior.allowList("teamUuid"),
         })
       : cloudfront.CachePolicy.CACHING_DISABLED;
 
     // ── CloudFront distribution ────────────────────────────────────────────
     const lambdaOrigin = new origins.FunctionUrlOrigin(fnUrl);
-    const s3Origin = origins.S3BucketOrigin.withOriginAccessControl(assetsBucket);
+    const s3Origin =
+      origins.S3BucketOrigin.withOriginAccessControl(assetsBucket);
 
-    this.distribution = new cloudfront.Distribution(this, "WebAppDistribution", {
-      defaultBehavior: {
-        origin: lambdaOrigin,
-        viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
-        allowedMethods: cloudfront.AllowedMethods.ALLOW_ALL,
-        cachePolicy: ssrCachePolicy,
-        originRequestPolicy: cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
-        responseHeadersPolicy: cloudfront.ResponseHeadersPolicy.SECURITY_HEADERS,
-        compress: true,
-        ...viewerRequestAssociation,
-      },
-      additionalBehaviors: {
-        // Nitro outputs static assets under /assets/ (Vite build)
-        "/assets/*": {
-          origin: s3Origin,
-          viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
-          allowedMethods: cloudfront.AllowedMethods.ALLOW_GET_HEAD_OPTIONS,
-          cachedMethods: cloudfront.CachedMethods.CACHE_GET_HEAD_OPTIONS,
-          cachePolicy: staticAssetsCachePolicy,
-          compress: true,
-          ...viewerRequestAssociation,
-        },
-        // Public root-level static files (favicon, robots.txt, etc.)
-        "/_build/*": {
-          origin: s3Origin,
-          viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
-          allowedMethods: cloudfront.AllowedMethods.ALLOW_GET_HEAD_OPTIONS,
-          cachedMethods: cloudfront.CachedMethods.CACHE_GET_HEAD_OPTIONS,
-          cachePolicy: staticAssetsCachePolicy,
-          compress: true,
-          ...viewerRequestAssociation,
-        },
-        // Fixture seed. Non-prod allows a longer origin read for image downloads.
-        // Prod allows every method on this path so POST cannot fall through to the Lambda,
-        // then the viewer-request function answers 404 without calling the origin.
-        // Programmatic CMS API. Caching is disabled because the cache key ignores Authorization.
-        "/api/admin/*": {
+    this.distribution = new cloudfront.Distribution(
+      this,
+      "WebAppDistribution",
+      {
+        defaultBehavior: {
           origin: lambdaOrigin,
-          viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+          viewerProtocolPolicy:
+            cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
           allowedMethods: cloudfront.AllowedMethods.ALLOW_ALL,
-          cachePolicy: cloudfront.CachePolicy.CACHING_DISABLED,
-          originRequestPolicy: cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
-          responseHeadersPolicy: cloudfront.ResponseHeadersPolicy.SECURITY_HEADERS,
-          ...viewerRequestAssociation,
-        },
-        "/api/dev/seed": {
-          origin: isProd
-            ? lambdaOrigin
-            : new origins.FunctionUrlOrigin(fnUrl, {
-                readTimeout: cdk.Duration.seconds(60),
-              }),
-          viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
-          allowedMethods: cloudfront.AllowedMethods.ALLOW_ALL,
-          cachePolicy: cloudfront.CachePolicy.CACHING_DISABLED,
-          originRequestPolicy: cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
-          responseHeadersPolicy: cloudfront.ResponseHeadersPolicy.SECURITY_HEADERS,
-          ...viewerRequestAssociation,
-        },
-        // Same-origin club logo proxy (provider URLs are not used as <img src>)
-        "/api/sams/logos": {
-          origin: lambdaOrigin,
-          viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
-          allowedMethods: cloudfront.AllowedMethods.ALLOW_GET_HEAD_OPTIONS,
-          cachedMethods: cloudfront.CachedMethods.CACHE_GET_HEAD_OPTIONS,
-          cachePolicy: clubLogosCachePolicy,
-          originRequestPolicy: cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
-          responseHeadersPolicy: cloudfront.ResponseHeadersPolicy.SECURITY_HEADERS,
+          cachePolicy: ssrCachePolicy,
+          originRequestPolicy:
+            cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
+          responseHeadersPolicy:
+            cloudfront.ResponseHeadersPolicy.SECURITY_HEADERS,
           compress: true,
           ...viewerRequestAssociation,
         },
-        "/api/sams/team-logos": {
-          origin: lambdaOrigin,
-          viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
-          allowedMethods: cloudfront.AllowedMethods.ALLOW_GET_HEAD_OPTIONS,
-          cachedMethods: cloudfront.CachedMethods.CACHE_GET_HEAD_OPTIONS,
-          cachePolicy: teamLogosCachePolicy,
-          originRequestPolicy: cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
-          responseHeadersPolicy: cloudfront.ResponseHeadersPolicy.SECURITY_HEADERS,
-          compress: true,
-          ...viewerRequestAssociation,
+        additionalBehaviors: {
+          // Nitro outputs static assets under /assets/ (Vite build)
+          "/assets/*": {
+            origin: s3Origin,
+            viewerProtocolPolicy:
+              cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+            allowedMethods: cloudfront.AllowedMethods.ALLOW_GET_HEAD_OPTIONS,
+            cachedMethods: cloudfront.CachedMethods.CACHE_GET_HEAD_OPTIONS,
+            cachePolicy: staticAssetsCachePolicy,
+            compress: true,
+            ...viewerRequestAssociation,
+          },
+          // Public root-level static files (favicon, robots.txt, etc.)
+          "/_build/*": {
+            origin: s3Origin,
+            viewerProtocolPolicy:
+              cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+            allowedMethods: cloudfront.AllowedMethods.ALLOW_GET_HEAD_OPTIONS,
+            cachedMethods: cloudfront.CachedMethods.CACHE_GET_HEAD_OPTIONS,
+            cachePolicy: staticAssetsCachePolicy,
+            compress: true,
+            ...viewerRequestAssociation,
+          },
+          // Fixture seed. Non-prod allows a longer origin read for image downloads.
+          // Prod allows every method on this path so POST cannot fall through to the Lambda,
+          // then the viewer-request function answers 404 without calling the origin.
+          // Programmatic CMS API. Caching is disabled because the cache key ignores Authorization.
+          "/api/admin/*": {
+            origin: lambdaOrigin,
+            viewerProtocolPolicy:
+              cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+            allowedMethods: cloudfront.AllowedMethods.ALLOW_ALL,
+            cachePolicy: cloudfront.CachePolicy.CACHING_DISABLED,
+            originRequestPolicy:
+              cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
+            responseHeadersPolicy:
+              cloudfront.ResponseHeadersPolicy.SECURITY_HEADERS,
+            ...viewerRequestAssociation,
+          },
+          "/api/dev/seed": {
+            origin: isProd
+              ? lambdaOrigin
+              : new origins.FunctionUrlOrigin(fnUrl, {
+                  readTimeout: cdk.Duration.seconds(60),
+                }),
+            viewerProtocolPolicy:
+              cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+            allowedMethods: cloudfront.AllowedMethods.ALLOW_ALL,
+            cachePolicy: cloudfront.CachePolicy.CACHING_DISABLED,
+            originRequestPolicy:
+              cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
+            responseHeadersPolicy:
+              cloudfront.ResponseHeadersPolicy.SECURITY_HEADERS,
+            ...viewerRequestAssociation,
+          },
+          // Same-origin club logo proxy (provider URLs are not used as <img src>)
+          "/api/sams/logos": {
+            origin: lambdaOrigin,
+            viewerProtocolPolicy:
+              cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+            allowedMethods: cloudfront.AllowedMethods.ALLOW_GET_HEAD_OPTIONS,
+            cachedMethods: cloudfront.CachedMethods.CACHE_GET_HEAD_OPTIONS,
+            cachePolicy: clubLogosCachePolicy,
+            originRequestPolicy:
+              cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
+            responseHeadersPolicy:
+              cloudfront.ResponseHeadersPolicy.SECURITY_HEADERS,
+            compress: true,
+            ...viewerRequestAssociation,
+          },
+          "/api/sams/team-logos": {
+            origin: lambdaOrigin,
+            viewerProtocolPolicy:
+              cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+            allowedMethods: cloudfront.AllowedMethods.ALLOW_GET_HEAD_OPTIONS,
+            cachedMethods: cloudfront.CachedMethods.CACHE_GET_HEAD_OPTIONS,
+            cachePolicy: teamLogosCachePolicy,
+            originRequestPolicy:
+              cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
+            responseHeadersPolicy:
+              cloudfront.ResponseHeadersPolicy.SECURITY_HEADERS,
+            compress: true,
+            ...viewerRequestAssociation,
+          },
+          // Downloadable documents (PDFs, spreadsheets, etc.)
+          "/docs/*": {
+            origin: s3Origin,
+            viewerProtocolPolicy:
+              cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+            allowedMethods: cloudfront.AllowedMethods.ALLOW_GET_HEAD_OPTIONS,
+            cachedMethods: cloudfront.CachedMethods.CACHE_GET_HEAD_OPTIONS,
+            cachePolicy: staticAssetsCachePolicy,
+            compress: true,
+            ...viewerRequestAssociation,
+          },
+          "/fixture-seed/*": {
+            origin: s3Origin,
+            viewerProtocolPolicy:
+              cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+            allowedMethods: cloudfront.AllowedMethods.ALLOW_GET_HEAD_OPTIONS,
+            cachedMethods: cloudfront.CachedMethods.CACHE_GET_HEAD_OPTIONS,
+            cachePolicy: staticAssetsCachePolicy,
+            compress: true,
+            ...viewerRequestAssociation,
+          },
         },
-        // Downloadable documents (PDFs, spreadsheets, etc.)
-        "/docs/*": {
-          origin: s3Origin,
-          viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
-          allowedMethods: cloudfront.AllowedMethods.ALLOW_GET_HEAD_OPTIONS,
-          cachedMethods: cloudfront.CachedMethods.CACHE_GET_HEAD_OPTIONS,
-          cachePolicy: staticAssetsCachePolicy,
-          compress: true,
-          ...viewerRequestAssociation,
-        },
-        "/fixture-seed/*": {
-          origin: s3Origin,
-          viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
-          allowedMethods: cloudfront.AllowedMethods.ALLOW_GET_HEAD_OPTIONS,
-          cachedMethods: cloudfront.CachedMethods.CACHE_GET_HEAD_OPTIONS,
-          cachePolicy: staticAssetsCachePolicy,
-          compress: true,
-          ...viewerRequestAssociation,
-        },
+        priceClass: cloudfront.PriceClass.PRICE_CLASS_100,
+        comment: isProd
+          ? "VCM WebApp (Prod)"
+          : `VCM WebApp (${environment}${branchSuffix})`,
+        ...(props.cloudFrontCertificate && props.hostedZone
+          ? {
+              domainNames: webappDomainAliases,
+              certificate: props.cloudFrontCertificate,
+            }
+          : {}),
       },
-      priceClass: cloudfront.PriceClass.PRICE_CLASS_100,
-      comment: isProd ? "VCM WebApp (Prod)" : `VCM WebApp (${environment}${branchSuffix})`,
-      ...(props.cloudFrontCertificate && props.hostedZone
-        ? {
-            domainNames: webappDomainAliases,
-            certificate: props.cloudFrontCertificate,
-          }
-        : {}),
-    });
+    );
 
     // ── Static asset deployment ────────────────────────────────────────────
     // Skip during destroy — the bucket itself is deleted by CloudFormation
@@ -420,7 +462,12 @@ export class WebAppStack extends cdk.Stack {
         sources: [s3deploy.Source.asset("app/.output/public")],
         destinationBucket: assetsBucket,
         distribution: this.distribution,
-        distributionPaths: ["/assets/*", "/_build/*", "/docs/*", "/fixture-seed/*"],
+        distributionPaths: [
+          "/assets/*",
+          "/_build/*",
+          "/docs/*",
+          "/fixture-seed/*",
+        ],
         prune: true,
         memoryLimit: 512,
       });

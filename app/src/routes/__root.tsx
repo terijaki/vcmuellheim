@@ -4,13 +4,23 @@ import "@mantine/dropzone/styles.css";
 import "@mantine/notifications/styles.css";
 import "@mantine/tiptap/styles.css";
 import "../globals.css";
-import { ColorSchemeScript, MantineProvider, mantineHtmlProps } from "@mantine/core";
+import {
+  ColorSchemeScript,
+  MantineProvider,
+  mantineHtmlProps,
+} from "@mantine/core";
 import { DatesProvider } from "@mantine/dates";
 import { Notifications } from "@mantine/notifications";
 import { Club } from "@project.config";
 import * as Sentry from "@sentry/tanstackstart-react";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { createRootRouteWithContext, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
+import {
+  createRootRouteWithContext,
+  HeadContent,
+  Outlet,
+  Scripts,
+  type ErrorComponentProps,
+} from "@tanstack/react-router";
 import dayjs from "dayjs";
 import "dayjs/locale/de";
 import { useEffect } from "react";
@@ -53,7 +63,11 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       { name: "twitter:image", content: DEFAULT_OG_IMAGE },
     ],
     links: [
-      { rel: "icon", href: "/assets/logos/logo-366273-250.png", type: "image/png" },
+      {
+        rel: "icon",
+        href: "/assets/logos/logo-366273-250.png",
+        type: "image/png",
+      },
       {
         rel: "icon",
         href: "/assets/logos/logo-363B40-250.png",
@@ -76,26 +90,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     ],
   }),
   component: RootDocument,
-  errorComponent: ({ error }) => {
-    useEffect(() => {
-      Sentry.captureException(error);
-    }, [error]);
-
-    return (
-      <html lang="de" {...mantineHtmlProps}>
-        <head>
-          <HeadContent />
-        </head>
-        <body>
-          <div style={{ padding: "2rem", fontFamily: "system-ui" }}>
-            <h1>Fehler</h1>
-            <p>{(error as Error).message}</p>
-          </div>
-          <Scripts />
-        </body>
-      </html>
-    );
-  },
+  errorComponent: RootErrorComponent,
   notFoundComponent: () => (
     <html lang="de" {...mantineHtmlProps}>
       <head>
@@ -111,6 +106,27 @@ export const Route = createRootRouteWithContext<RouterContext>()({
   ),
 });
 
+function RootErrorComponent({ error }: ErrorComponentProps) {
+  useEffect(() => {
+    Sentry.captureException(error);
+  }, [error]);
+
+  return (
+    <html lang="de" {...mantineHtmlProps}>
+      <head>
+        <HeadContent />
+      </head>
+      <body>
+        <div style={{ padding: "2rem", fontFamily: "system-ui" }}>
+          <h1>Fehler</h1>
+          <p>{error instanceof Error ? error.message : String(error)}</p>
+        </div>
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+
 function RootDocument() {
   const { queryClient } = Route.useRouteContext();
 
@@ -123,7 +139,13 @@ function RootDocument() {
       <body>
         <QueryClientProvider client={queryClient}>
           <MantineProvider theme={theme}>
-            <DatesProvider settings={{ locale: "de", firstDayOfWeek: 1, consistentWeeks: true }}>
+            <DatesProvider
+              settings={{
+                locale: "de",
+                firstDayOfWeek: 1,
+                consistentWeeks: true,
+              }}
+            >
               <Notifications />
               <Outlet />
             </DatesProvider>

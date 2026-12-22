@@ -25,7 +25,11 @@ export function withTimestamps<T extends Record<string, unknown>>(
   };
 }
 
-export function parseWithSchema<T>(schema: z.ZodType<T>, value: unknown, message: string): T {
+export function parseWithSchema<T>(
+  schema: z.ZodType<T>,
+  value: unknown,
+  message: string,
+): T {
   try {
     return schema.parse(value);
   } catch (error) {

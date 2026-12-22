@@ -5,7 +5,7 @@
  * Creates a minimal member when none exists. Dev / feature-branch only.
  *
  * Usage:
- *   vpr db:seed:user you@example.com
+ *   bun run db:seed:user you@example.com
  */
 
 import "varlock/auto-load";
@@ -26,7 +26,9 @@ function checkAwsSession(): void {
 
 const emailArg = process.argv.slice(2).find((arg) => !arg.startsWith("--"));
 if (!emailArg) {
-  console.error("❌ Email required. Usage: vpr db:seed:user you@example.com");
+  console.error(
+    "❌ Email required. Usage: bun run db:seed:user you@example.com",
+  );
   process.exit(1);
 }
 
@@ -48,7 +50,9 @@ try {
   } else if (result.status === "updated") {
     console.log(`✅ Granted Admin role to existing member ${result.email}`);
   } else {
-    console.log(`ℹ️  Member ${result.email} already has authRole: ${result.authRole}`);
+    console.log(
+      `ℹ️  Member ${result.email} already has authRole: ${result.authRole}`,
+    );
   }
   console.log("   Sign in at the CMS with email OTP (passwordless).");
 } catch (error) {

@@ -2,7 +2,16 @@
  * Runtime type guards for content entities.
  */
 
-import type { Bus, Event, Location, Media, Member, News, Sponsor, Team } from "./types";
+import type {
+  Bus,
+  Event,
+  Location,
+  Media,
+  Member,
+  News,
+  Sponsor,
+  Team,
+} from "./types";
 
 export function isNews(item: unknown): item is News {
   if (!item || typeof item !== "object") return false;
@@ -13,7 +22,9 @@ export function isNews(item: unknown): item is News {
     typeof obj.title === "string" &&
     typeof obj.slug === "string" &&
     typeof obj.content === "string" &&
-    (obj.status === "draft" || obj.status === "published" || obj.status === "archived") &&
+    (obj.status === "draft" ||
+      obj.status === "published" ||
+      obj.status === "archived") &&
     typeof obj.createdAt === "string" &&
     typeof obj.updatedAt === "string"
   );
@@ -40,7 +51,9 @@ export function isTeam(item: unknown): item is Team {
     obj.type === "team" &&
     typeof obj.name === "string" &&
     typeof obj.slug === "string" &&
-    (obj.gender === "male" || obj.gender === "female" || obj.gender === "mixed") &&
+    (obj.gender === "male" ||
+      obj.gender === "female" ||
+      obj.gender === "mixed") &&
     typeof obj.createdAt === "string" &&
     typeof obj.updatedAt === "string"
   );

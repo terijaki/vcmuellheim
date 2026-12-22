@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { mockListPublished, mockPut } = vi.hoisted(() => ({
   mockListPublished: vi.fn(),
@@ -51,8 +51,14 @@ describe("rebuildLatestNews GSI race", () => {
   });
 
   it("includes a just-published article even when the first GSI query omits it", async () => {
-    const older = article("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", "2026-03-01T00:00:00.000Z");
-    const mid = article("bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "2026-03-10T00:00:00.000Z");
+    const older = article(
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "2026-03-01T00:00:00.000Z",
+    );
+    const mid = article(
+      "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+      "2026-03-10T00:00:00.000Z",
+    );
     const justPublished = article(
       "d172d0f2-ef36-4bf5-99f6-924ebd64fd0f",
       "2026-03-16T12:00:00.000Z",
@@ -63,12 +69,19 @@ describe("rebuildLatestNews GSI race", () => {
     const { rebuildLatestNews } = await import("./public-snapshots");
     const payload = await rebuildLatestNews(justPublished);
 
-    expect(payload.items.map((item) => item.id)).toEqual([justPublished.id, mid.id, older.id]);
+    expect(payload.items.map((item) => item.id)).toEqual([
+      justPublished.id,
+      mid.id,
+      older.id,
+    ]);
     expect(mockPut).toHaveBeenCalledWith(
       "news",
       expect.objectContaining({
         items: expect.arrayContaining([
-          expect.objectContaining({ id: justPublished.id, title: justPublished.title }),
+          expect.objectContaining({
+            id: justPublished.id,
+            title: justPublished.title,
+          }),
         ]),
       }),
     );

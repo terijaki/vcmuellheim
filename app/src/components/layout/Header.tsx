@@ -90,7 +90,13 @@ export default function Header() {
           <UnstyledButton component={Link} to="/" onClick={close}>
             <Group gap="xs">
               <Logo size={24} />
-              <Title order={1} size="h2" fw={500} tt="uppercase" style={{ letterSpacing: "0.1em" }}>
+              <Title
+                order={1}
+                size="h2"
+                fw={500}
+                tt="uppercase"
+                style={{ letterSpacing: "0.1em" }}
+              >
                 {Club.shortName}
               </Title>
             </Group>
@@ -100,16 +106,28 @@ export default function Header() {
               <HeaderNavLink key={item.name} item={item} />
             ))}
           </Group>
-          <Burger opened={opened} onClick={toggle} hiddenFrom="sm" color="white" />
+          <Burger
+            opened={opened}
+            onClick={toggle}
+            hiddenFrom="sm"
+            color="white"
+          />
         </Group>
       </Container>
       <Collapse expanded={opened} hiddenFrom="sm" bg="onyx" p="md">
         <Group justify="space-between" align="flex-start" pt="lg">
           <Stack gap="xs">
             {navbarLinks.map((item) => (
-              <HeaderNavLink key={item.name} item={item} onClick={close} mobile />
+              <HeaderNavLink
+                key={item.name}
+                item={item}
+                onClick={close}
+                mobile
+              />
             ))}
-            {showLiveLink && <HeaderNavLink item={liveNavbarLink} onClick={close} mobile />}
+            {showLiveLink && (
+              <HeaderNavLink item={liveNavbarLink} onClick={close} mobile />
+            )}
           </Stack>
           <Stack gap="xs">
             {Socials().map((socialItem) => (

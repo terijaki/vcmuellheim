@@ -31,7 +31,9 @@ const createBusBodySchema = busBodySchema;
 
 const updateBusBodySchema = busBodySchema
   .partial()
-  .refine((value) => Object.keys(value).length > 0, { message: "At least one field is required" });
+  .refine((value) => Object.keys(value).length > 0, {
+    message: "At least one field is required",
+  });
 
 export async function listBusApi(request: Request): Promise<Response> {
   const denied = await requireApiKeyScope(request, "bus");
@@ -46,7 +48,10 @@ export async function listBusApi(request: Request): Promise<Response> {
   }
 }
 
-export async function getBusApi(request: Request, idParam: string): Promise<Response> {
+export async function getBusApi(
+  request: Request,
+  idParam: string,
+): Promise<Response> {
   const id = resourceId(idParam);
   if (!id) return errorResponse(404, "not_found", "Bus booking not found");
 
@@ -55,7 +60,8 @@ export async function getBusApi(request: Request, idParam: string): Promise<Resp
 
   try {
     const booking = await handleGetBusById(id);
-    if (!booking) return errorResponse(404, "not_found", "Bus booking not found");
+    if (!booking)
+      return errorResponse(404, "not_found", "Bus booking not found");
     return json(booking);
   } catch (error) {
     console.error(error);
@@ -82,7 +88,10 @@ export async function createBusApi(request: Request): Promise<Response> {
   }
 }
 
-export async function updateBusApi(request: Request, idParam: string): Promise<Response> {
+export async function updateBusApi(
+  request: Request,
+  idParam: string,
+): Promise<Response> {
   const id = resourceId(idParam);
   if (!id) return errorResponse(404, "not_found", "Bus booking not found");
 
@@ -97,7 +106,8 @@ export async function updateBusApi(request: Request, idParam: string): Promise<R
 
   try {
     const existing = await handleGetBusById(id);
-    if (!existing) return errorResponse(404, "not_found", "Bus booking not found");
+    if (!existing)
+      return errorResponse(404, "not_found", "Bus booking not found");
     const booking = await handleUpdateBus(id, parsed.data);
     return json(booking);
   } catch (error) {
@@ -109,7 +119,10 @@ export async function updateBusApi(request: Request, idParam: string): Promise<R
   }
 }
 
-export async function deleteBusApi(request: Request, idParam: string): Promise<Response> {
+export async function deleteBusApi(
+  request: Request,
+  idParam: string,
+): Promise<Response> {
   const id = resourceId(idParam);
   if (!id) return errorResponse(404, "not_found", "Bus booking not found");
 
@@ -118,7 +131,8 @@ export async function deleteBusApi(request: Request, idParam: string): Promise<R
 
   try {
     const existing = await handleGetBusById(id);
-    if (!existing) return errorResponse(404, "not_found", "Bus booking not found");
+    if (!existing)
+      return errorResponse(404, "not_found", "Bus booking not found");
     await handleDeleteBus(id);
     return json({ success: true as const });
   } catch (error) {

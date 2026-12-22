@@ -130,7 +130,10 @@ export function memberEmailIndexFromDomain(
 ) {
   const email = kind === "private" ? item.privateEmail : item.proxyEmail;
   if (!email) return null;
-  const keys = kind === "private" ? memberPrivateEmailKeys(email) : memberProxyEmailKeys(email);
+  const keys =
+    kind === "private"
+      ? memberPrivateEmailKeys(email)
+      : memberProxyEmailKeys(email);
   return {
     ...keys,
     memberId: item.id,
@@ -202,7 +205,9 @@ export function volunteerEventGsi1(createdAt: string) {
   return { gsi1pk: "volunteerEvent", gsi1sk: createdAt };
 }
 
-export function volunteerEventItemFromDomain(item: z.infer<typeof volunteerEventSchema>) {
+export function volunteerEventItemFromDomain(
+  item: z.infer<typeof volunteerEventSchema>,
+) {
   return {
     ...volunteerEventMainKeys(item.id),
     ...volunteerEventGsi1(item.createdAt),
@@ -210,7 +215,11 @@ export function volunteerEventItemFromDomain(item: z.infer<typeof volunteerEvent
   };
 }
 
-export function volunteerSignupCollectionKeys(eventId: string, shiftId: string, signupId: string) {
+export function volunteerSignupCollectionKeys(
+  eventId: string,
+  shiftId: string,
+  signupId: string,
+) {
   return {
     pk: `volunteerSignup#${eventId}`,
     sk: `${shiftId}#${signupId}`,
@@ -230,7 +239,9 @@ export function volunteerSignupCollectionItemFromDomain(
   };
 }
 
-export function volunteerSignupIdLookupFromDomain(item: z.infer<typeof volunteerSignupSchema>) {
+export function volunteerSignupIdLookupFromDomain(
+  item: z.infer<typeof volunteerSignupSchema>,
+) {
   return {
     ...volunteerSignupIdLookupKeys(item.id),
     id: item.id,
@@ -244,7 +255,9 @@ export function volunteerTokenMainKeys(id: string) {
   return mainKeys("volunteerToken", id);
 }
 
-export function volunteerTokenItemFromDomain(item: z.infer<typeof volunteerTokenSchema>) {
+export function volunteerTokenItemFromDomain(
+  item: z.infer<typeof volunteerTokenSchema>,
+) {
   return { ...volunteerTokenMainKeys(item.id), ...item };
 }
 
@@ -268,6 +281,8 @@ export function publicSnapshotKeys(section: PublicSnapshotSection) {
   return { pk: `publicSnapshot#${section}`, sk: "publicSnapshot" };
 }
 
-export function publicSnapshotItemFromDomain(item: z.infer<typeof publicSnapshotSchema>) {
+export function publicSnapshotItemFromDomain(
+  item: z.infer<typeof publicSnapshotSchema>,
+) {
   return { ...publicSnapshotKeys(item.section), ...item };
 }

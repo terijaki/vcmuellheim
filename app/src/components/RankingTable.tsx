@@ -40,7 +40,10 @@ export default function RankingTable(props: RankingTable) {
     isLoading,
     isError,
   } = useQuery(
-    samsRankingQuery(props.leagueUuid, { initialData: props.initialData, initialDataUpdatedAt }),
+    samsRankingQuery(props.leagueUuid, {
+      initialData: props.initialData,
+      initialDataUpdatedAt,
+    }),
   );
 
   if (isError && !ranking) {
@@ -54,7 +57,9 @@ export default function RankingTable(props: RankingTable) {
     );
   }
 
-  const ownedTeamUuidSet = props.ownedTeamUuids ? new Set(props.ownedTeamUuids) : undefined;
+  const ownedTeamUuidSet = props.ownedTeamUuids
+    ? new Set(props.ownedTeamUuids)
+    : undefined;
 
   if (isLoading || !ranking) {
     return (
@@ -76,7 +81,9 @@ export default function RankingTable(props: RankingTable) {
         <Loader size="xs" type="oval" opacity={isFetching ? 1 : 0} />
       </Group>
       <Group c="dimmed" justify="space-between">
-        {ranking.seasonName && <Text size="xs">Saison {ranking.seasonName}</Text>}
+        {ranking.seasonName && (
+          <Text size="xs">Saison {ranking.seasonName}</Text>
+        )}
         {ranking.timestamp && (
           <Text size="xs">
             <LastUpdate date={ranking.timestamp} />
@@ -121,14 +128,17 @@ export default function RankingTable(props: RankingTable) {
         </TableThead>
         <TableTbody>
           {ranking.teams?.map((team) => {
-            const cmsTeam = props.clubsTeams?.find((t) => t.sbvvTeamId === team.uuid);
-            const { variant: highlightVariant, teamLink } = resolveRankingRowHighlight({
-              teamUuid: team.uuid,
-              cmsTeam,
-              ownedTeamUuids: ownedTeamUuidSet,
-              linkToTeamPage: props.linkToTeamPage,
-              currentTeamId: props.currentTeamId,
-            });
+            const cmsTeam = props.clubsTeams?.find(
+              (t) => t.sbvvTeamId === team.uuid,
+            );
+            const { variant: highlightVariant, teamLink } =
+              resolveRankingRowHighlight({
+                teamUuid: team.uuid,
+                cmsTeam,
+                ownedTeamUuids: ownedTeamUuidSet,
+                linkToTeamPage: props.linkToTeamPage,
+                currentTeamId: props.currentTeamId,
+              });
             const invertLogoOnHighlight =
               highlightVariant === "cms" &&
               Boolean(cmsTeam) &&
@@ -164,7 +174,8 @@ function LastUpdate({ date }: { date: string }) {
 
   return (
     <>
-      Stand <time dateTime={date.toString()}>{dateDisplay}</time> {dateTimeDisplay} Uhr
+      Stand <time dateTime={date.toString()}>{dateDisplay}</time>{" "}
+      {dateTimeDisplay} Uhr
     </>
   );
 }

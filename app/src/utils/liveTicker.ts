@@ -23,7 +23,10 @@ export type LiveTickerDisplayMatch = {
   weAreWinning: boolean;
 };
 
-function getOurSide(match: LiveMatch, ourTeamUuids: Set<string>): TeamSide | null {
+function getOurSide(
+  match: LiveMatch,
+  ourTeamUuids: Set<string>,
+): TeamSide | null {
   if (ourTeamUuids.has(match.team1Uuid)) return "team1";
   if (ourTeamUuids.has(match.team2Uuid)) return "team2";
   return null;
@@ -35,7 +38,9 @@ export function getLiveTickerScoreDisplay(match: LiveTickerDisplayMatch): {
   secondaryText: string | null;
 } {
   const activeSet = match.activeSetNumber
-    ? match.setScores.find((setScore) => setScore.setNumber === match.activeSetNumber)
+    ? match.setScores.find(
+        (setScore) => setScore.setNumber === match.activeSetNumber,
+      )
     : undefined;
 
   // Ongoing: emphasize points in the current set; sets sit underneath.
@@ -97,7 +102,8 @@ export function toLiveTickerDisplayMatches(args: {
       setScores,
       activeSetNumber,
       isFinished: match.state.finished,
-      weAreWinning: match.state.setPoints[ourSide] > match.state.setPoints[otherSide],
+      weAreWinning:
+        match.state.setPoints[ourSide] > match.state.setPoints[otherSide],
     });
   }
 

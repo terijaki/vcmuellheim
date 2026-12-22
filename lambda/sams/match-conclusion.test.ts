@@ -1,5 +1,8 @@
-import { describe, expect, it } from "vite-plus/test";
-import { findNewlyConcludedMatches, type MatchForConclusion } from "./match-conclusion";
+import { describe, expect, it } from "vitest";
+import {
+  findNewlyConcludedMatches,
+  type MatchForConclusion,
+} from "./match-conclusion";
 
 const CLUB_A = "club-a";
 const CLUB_B = "club-b";
@@ -22,16 +25,20 @@ describe("findNewlyConcludedMatches", () => {
     const previous = [match({ uuid: "m1", hasResult: false })];
     const incoming = [match({ uuid: "m1", hasResult: true })];
 
-    expect(findNewlyConcludedMatches(previous, incoming, CONFIGURED).map((m) => m.uuid)).toEqual([
-      "m1",
-    ]);
+    expect(
+      findNewlyConcludedMatches(previous, incoming, CONFIGURED).map(
+        (m) => m.uuid,
+      ),
+    ).toEqual(["m1"]);
   });
 
   it("skips matches that already had a result", () => {
     const previous = [match({ uuid: "m1", hasResult: true })];
     const incoming = [match({ uuid: "m1", hasResult: true })];
 
-    expect(findNewlyConcludedMatches(previous, incoming, CONFIGURED)).toEqual([]);
+    expect(findNewlyConcludedMatches(previous, incoming, CONFIGURED)).toEqual(
+      [],
+    );
   });
 
   it("skips first-seen matches that already have a result (no backfill)", () => {
@@ -58,7 +65,9 @@ describe("findNewlyConcludedMatches", () => {
       }),
     ];
 
-    expect(findNewlyConcludedMatches(previous, incoming, CONFIGURED)).toEqual([]);
+    expect(findNewlyConcludedMatches(previous, incoming, CONFIGURED)).toEqual(
+      [],
+    );
   });
 
   it("deduplicates the same UUID when present on both club sides", () => {
@@ -85,9 +94,11 @@ describe("findNewlyConcludedMatches", () => {
       }),
     ];
 
-    expect(findNewlyConcludedMatches(previous, incoming, CONFIGURED).map((m) => m.uuid)).toEqual([
-      "m1",
-    ]);
+    expect(
+      findNewlyConcludedMatches(previous, incoming, CONFIGURED).map(
+        (m) => m.uuid,
+      ),
+    ).toEqual(["m1"]);
   });
 
   it("includes matches where only team2 is a configured club", () => {
@@ -108,6 +119,8 @@ describe("findNewlyConcludedMatches", () => {
       }),
     ];
 
-    expect(findNewlyConcludedMatches(previous, incoming, CONFIGURED)).toHaveLength(1);
+    expect(
+      findNewlyConcludedMatches(previous, incoming, CONFIGURED),
+    ).toHaveLength(1);
   });
 });

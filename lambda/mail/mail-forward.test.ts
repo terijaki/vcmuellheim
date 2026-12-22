@@ -9,7 +9,7 @@
  *   - MIME rewrite: From rewritten, Reply-To added, To/Cc club aliases preserved
  */
 
-import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { GetObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { SESv2Client, SendEmailCommand } from "@aws-sdk/client-sesv2";
 import { DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
@@ -28,7 +28,9 @@ const sesMock = mockClient(SESv2Client);
 const ddbMock = mockClient(DynamoDBDocumentClient);
 
 function getForwardCalls() {
-  return sesMock.commandCalls(SendEmailCommand).filter((call) => call.args[0].input.Content?.Raw);
+  return sesMock
+    .commandCalls(SendEmailCommand)
+    .filter((call) => call.args[0].input.Content?.Raw);
 }
 
 function getNotificationCalls() {
@@ -51,21 +53,36 @@ vi.mock("@/lib/db/repositories/member-repository", () => ({
   MemberRepository: class MockMemberRepository {
     getByProxyEmail = async (proxyEmail: string) => {
       const result = await mockByProxyEmailGo({ proxyEmail });
-      if (result && typeof result === "object" && "data" in result && Array.isArray(result.data)) {
+      if (
+        result &&
+        typeof result === "object" &&
+        "data" in result &&
+        Array.isArray(result.data)
+      ) {
         return result.data[0] ?? null;
       }
       return result ?? null;
     };
     listTrainers = async () => {
       const result = await mockByTypeWhereGo();
-      if (result && typeof result === "object" && "data" in result && Array.isArray(result.data)) {
+      if (
+        result &&
+        typeof result === "object" &&
+        "data" in result &&
+        Array.isArray(result.data)
+      ) {
         return result.data;
       }
       return Array.isArray(result) ? result : [];
     };
     listBoardMembers = async () => {
       const result = await mockByTypeWhereGo();
-      if (result && typeof result === "object" && "data" in result && Array.isArray(result.data)) {
+      if (
+        result &&
+        typeof result === "object" &&
+        "data" in result &&
+        Array.isArray(result.data)
+      ) {
         return result.data;
       }
       return Array.isArray(result) ? result : [];
@@ -88,9 +105,14 @@ vi.mock("../utils/sentry", () => ({
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
 const makeMime = (to: string, from = "sender@example.com") =>
-  [`From: ${from}`, `To: ${to}`, "Subject: Test", "MIME-Version: 1.0", "", "Hello world"].join(
-    "\n",
-  );
+  [
+    `From: ${from}`,
+    `To: ${to}`,
+    "Subject: Test",
+    "MIME-Version: 1.0",
+    "",
+    "Hello world",
+  ].join("\n");
 
 const makeEvent = (s3Key: string) => ({
   detail: {
@@ -134,7 +156,9 @@ describe("mail-forward Lambda", () => {
     // Default: S3 returns a test MIME email addressed to an individual alias
     s3Mock.on(GetObjectCommand).resolves({
       Body: {
-        transformToString: vi.fn().mockResolvedValue(makeMime("max.mustermann@vcmuellheim.de")),
+        transformToString: vi
+          .fn()
+          .mockResolvedValue(makeMime("max.mustermann@vcmuellheim.de")),
       } as never,
     });
 
@@ -146,7 +170,10 @@ describe("mail-forward Lambda", () => {
     mockByTypeWhereGo.mockResolvedValue({ data: [] });
 
     const mod = await import("./mail-forward");
-    handler = mod.handler as unknown as (event: unknown, context: unknown) => Promise<unknown>;
+    handler = mod.handler as unknown as (
+      event: unknown,
+      context: unknown,
+    ) => Promise<unknown>;
     vi.mocked(Sentry.captureException).mockClear();
   });
 
@@ -160,12 +187,21 @@ describe("mail-forward Lambda", () => {
       );
 
       expect(getForwardCalls()).toHaveLength(0);
-      expect(result).toMatchObject({ statusCode: 200, body: expect.stringContaining("dropped") });
+      expect(result).toMatchObject({
+        statusCode: 200,
+        body: expect.stringContaining("dropped"),
+      });
     });
 
     test("silently drops when member exists but has no privateEmail", async () => {
       mockByProxyEmailGo.mockResolvedValue({
-        data: [{ id: "m1", proxyEmail: "max.mustermann@vcmuellheim.de", privateEmail: undefined }],
+        data: [
+          {
+            id: "m1",
+            proxyEmail: "max.mustermann@vcmuellheim.de",
+            privateEmail: undefined,
+          },
+        ],
       });
 
       const result = await handler(
@@ -174,7 +210,10 @@ describe("mail-forward Lambda", () => {
       );
 
       expect(getForwardCalls()).toHaveLength(0);
-      expect(result).toMatchObject({ statusCode: 200, body: expect.stringContaining("dropped") });
+      expect(result).toMatchObject({
+        statusCode: 200,
+        body: expect.stringContaining("dropped"),
+      });
     });
   });
 
@@ -190,12 +229,19 @@ describe("mail-forward Lambda", () => {
         ],
       });
 
-      const result = await handler(makeEvent("emails/test-match.eml"), mockLambdaContext as never);
+      const result = await handler(
+        makeEvent("emails/test-match.eml"),
+        mockLambdaContext as never,
+      );
 
       const sesCalls = getForwardCalls();
       expect(sesCalls).toHaveLength(1);
-      expect(sesCalls[0].args[0].input.Destination?.ToAddresses).toEqual(["max@example.com"]);
-      expect(sesCalls[0].args[0].input.FromEmailAddress).toBe("postmaster@vcmuellheim.de");
+      expect(sesCalls[0].args[0].input.Destination?.ToAddresses).toEqual([
+        "max@example.com",
+      ]);
+      expect(sesCalls[0].args[0].input.FromEmailAddress).toBe(
+        "postmaster@vcmuellheim.de",
+      );
       expect(result).toMatchObject({ statusCode: 200, body: "forwarded: 1" });
     });
 
@@ -210,7 +256,10 @@ describe("mail-forward Lambda", () => {
         ],
       });
 
-      await handler(makeEvent("emails/rewrite-test.eml"), mockLambdaContext as never);
+      await handler(
+        makeEvent("emails/rewrite-test.eml"),
+        mockLambdaContext as never,
+      );
 
       const rawMime = Buffer.from(
         getForwardCalls()[0].args[0].input.Content!.Raw!.Data!,
@@ -246,7 +295,10 @@ describe("mail-forward Lambda", () => {
         } as never,
       });
 
-      await handler(makeEvent("emails/dkim-test.eml"), mockLambdaContext as never);
+      await handler(
+        makeEvent("emails/dkim-test.eml"),
+        mockLambdaContext as never,
+      );
 
       const rawMime = Buffer.from(
         getForwardCalls()[0].args[0].input.Content!.Raw!.Data!,
@@ -282,7 +334,10 @@ describe("mail-forward Lambda", () => {
         } as never,
       });
 
-      await handler(makeEvent("emails/return-path-test.eml"), mockLambdaContext as never);
+      await handler(
+        makeEvent("emails/return-path-test.eml"),
+        mockLambdaContext as never,
+      );
 
       const rawMime = Buffer.from(
         getForwardCalls()[0].args[0].input.Content!.Raw!.Data!,
@@ -299,7 +354,9 @@ describe("mail-forward Lambda", () => {
         Body: {
           transformToString: vi
             .fn()
-            .mockResolvedValue(makeMime("max.mustermann+feat-x@vcmuellheim.de")),
+            .mockResolvedValue(
+              makeMime("max.mustermann+feat-x@vcmuellheim.de"),
+            ),
         } as never,
       });
       // DDB entry stores the full suffixed alias as written by the admin in dev
@@ -320,7 +377,9 @@ describe("mail-forward Lambda", () => {
 
       const sesCalls = getForwardCalls();
       expect(sesCalls).toHaveLength(1);
-      expect(sesCalls[0].args[0].input.Destination?.ToAddresses).toEqual(["max@example.com"]);
+      expect(sesCalls[0].args[0].input.Destination?.ToAddresses).toEqual([
+        "max@example.com",
+      ]);
       expect(result).toMatchObject({ statusCode: 200, body: "forwarded: 1" });
     });
 
@@ -336,7 +395,9 @@ describe("mail-forward Lambda", () => {
         Body: {
           transformToString: vi
             .fn()
-            .mockResolvedValue(makeMime("max.mustermann+feat-x@new.vcmuellheim.de")),
+            .mockResolvedValue(
+              makeMime("max.mustermann+feat-x@new.vcmuellheim.de"),
+            ),
         } as never,
       });
       sesMock.on(SendEmailCommand).resolves({ MessageId: "test-message-id" });
@@ -351,15 +412,18 @@ describe("mail-forward Lambda", () => {
       });
 
       const { handler: devHandler } = await import("./mail-forward");
-      const result = await (devHandler as unknown as (e: unknown, c: unknown) => Promise<unknown>)(
-        makeEvent("emails/test-dev-domain.eml"),
-        mockLambdaContext as never,
-      );
+      const result = await (
+        devHandler as unknown as (e: unknown, c: unknown) => Promise<unknown>
+      )(makeEvent("emails/test-dev-domain.eml"), mockLambdaContext as never);
 
       const sesCalls = getForwardCalls();
       expect(sesCalls).toHaveLength(1);
-      expect(sesCalls[0].args[0].input.FromEmailAddress).toBe("postmaster@new.vcmuellheim.de");
-      expect(sesCalls[0].args[0].input.Destination?.ToAddresses).toEqual(["max@example.com"]);
+      expect(sesCalls[0].args[0].input.FromEmailAddress).toBe(
+        "postmaster@new.vcmuellheim.de",
+      );
+      expect(sesCalls[0].args[0].input.Destination?.ToAddresses).toEqual([
+        "max@example.com",
+      ]);
       expect(result).toMatchObject({ statusCode: 200, body: "forwarded: 1" });
     });
 
@@ -378,12 +442,18 @@ describe("mail-forward Lambda", () => {
           transformToString: vi
             .fn()
             .mockResolvedValue(
-              makeMime("max.mustermann@vcmuellheim.de", "original.sender@example.com"),
+              makeMime(
+                "max.mustermann@vcmuellheim.de",
+                "original.sender@example.com",
+              ),
             ),
         } as never,
       });
 
-      await handler(makeEvent("emails/reply-to-test.eml"), mockLambdaContext as never);
+      await handler(
+        makeEvent("emails/reply-to-test.eml"),
+        mockLambdaContext as never,
+      );
 
       const rawMime = Buffer.from(
         getForwardCalls()[0].args[0].input.Content!.Raw!.Data!,
@@ -415,12 +485,17 @@ describe("mail-forward Lambda", () => {
         } as never,
       });
 
-      await handler(makeEvent("emails/reply-to-comma-test.eml"), mockLambdaContext as never);
+      await handler(
+        makeEvent("emails/reply-to-comma-test.eml"),
+        mockLambdaContext as never,
+      );
 
       const rawMime = Buffer.from(
         getForwardCalls()[0].args[0].input.Content!.Raw!.Data!,
       ).toString();
-      expect(rawMime).toMatch(/^Reply-To: "Volleyball Team, Muellheim" <sender@example\.com>$/im);
+      expect(rawMime).toMatch(
+        /^Reply-To: "Volleyball Team, Muellheim" <sender@example\.com>$/im,
+      );
     });
 
     test("replaces existing Reply-To header with sanitized original sender", async () => {
@@ -450,7 +525,10 @@ describe("mail-forward Lambda", () => {
         } as never,
       });
 
-      await handler(makeEvent("emails/replace-reply-to-test.eml"), mockLambdaContext as never);
+      await handler(
+        makeEvent("emails/replace-reply-to-test.eml"),
+        mockLambdaContext as never,
+      );
 
       const rawMime = Buffer.from(
         getForwardCalls()[0].args[0].input.Content!.Raw!.Data!,
@@ -487,7 +565,10 @@ describe("mail-forward Lambda", () => {
         } as never,
       });
 
-      await handler(makeEvent("emails/strip-cc-bcc-test.eml"), mockLambdaContext as never);
+      await handler(
+        makeEvent("emails/strip-cc-bcc-test.eml"),
+        mockLambdaContext as never,
+      );
 
       const rawMime = Buffer.from(
         getForwardCalls()[0].args[0].input.Content!.Raw!.Data!,
@@ -507,11 +588,16 @@ describe("mail-forward Lambda", () => {
         ],
       });
 
-      await handler(makeEvent("emails/trim-target-test.eml"), mockLambdaContext as never);
+      await handler(
+        makeEvent("emails/trim-target-test.eml"),
+        mockLambdaContext as never,
+      );
 
       const sesCalls = getForwardCalls();
       expect(sesCalls).toHaveLength(1);
-      expect(sesCalls[0].args[0].input.Destination?.ToAddresses).toEqual(["max@example.com"]);
+      expect(sesCalls[0].args[0].input.Destination?.ToAddresses).toEqual([
+        "max@example.com",
+      ]);
     });
 
     test("strips internal whitespace from destination email address", async () => {
@@ -525,11 +611,16 @@ describe("mail-forward Lambda", () => {
         ],
       });
 
-      await handler(makeEvent("emails/internal-whitespace-target.eml"), mockLambdaContext as never);
+      await handler(
+        makeEvent("emails/internal-whitespace-target.eml"),
+        mockLambdaContext as never,
+      );
 
       const sesCalls = getForwardCalls();
       expect(sesCalls).toHaveLength(1);
-      expect(sesCalls[0].args[0].input.Destination?.ToAddresses).toEqual(["max@example.com"]);
+      expect(sesCalls[0].args[0].input.Destination?.ToAddresses).toEqual([
+        "max@example.com",
+      ]);
     });
 
     test("preserves original To header including folded continuations and co-recipients", async () => {
@@ -559,7 +650,10 @@ describe("mail-forward Lambda", () => {
         } as never,
       });
 
-      await handler(makeEvent("emails/folded-to-test.eml"), mockLambdaContext as never);
+      await handler(
+        makeEvent("emails/folded-to-test.eml"),
+        mockLambdaContext as never,
+      );
 
       const rawMime = Buffer.from(
         getForwardCalls()[0].args[0].input.Content!.Raw!.Data!,
@@ -574,7 +668,9 @@ describe("mail-forward Lambda", () => {
           transformToString: vi
             .fn()
             .mockResolvedValue(
-              makeMime("max.mustermann@vcmuellheim.de, erika.mustermann@vcmuellheim.de"),
+              makeMime(
+                "max.mustermann@vcmuellheim.de, erika.mustermann@vcmuellheim.de",
+              ),
             ),
         } as never,
       });
@@ -598,13 +694,18 @@ describe("mail-forward Lambda", () => {
           ],
         });
 
-      await handler(makeEvent("emails/multi-to-headers.eml"), mockLambdaContext as never);
+      await handler(
+        makeEvent("emails/multi-to-headers.eml"),
+        mockLambdaContext as never,
+      );
 
       const sesCalls = getForwardCalls();
       expect(sesCalls).toHaveLength(2);
 
       for (const call of sesCalls) {
-        const rawMime = Buffer.from(call.args[0].input.Content!.Raw!.Data!).toString();
+        const rawMime = Buffer.from(
+          call.args[0].input.Content!.Raw!.Data!,
+        ).toString();
         expect(rawMime).toMatch(
           /^To: max\.mustermann@vcmuellheim\.de, erika\.mustermann@vcmuellheim\.de$/im,
         );
@@ -641,12 +742,19 @@ describe("mail-forward Lambda", () => {
         ],
       });
 
-      const result = await handler(makeEvent("emails/cc-routing.eml"), mockLambdaContext as never);
+      const result = await handler(
+        makeEvent("emails/cc-routing.eml"),
+        mockLambdaContext as never,
+      );
 
       const sesCalls = getForwardCalls();
       expect(sesCalls).toHaveLength(1);
-      expect(sesCalls[0].args[0].input.Destination?.ToAddresses).toEqual(["erika@example.com"]);
-      const rawMime = Buffer.from(sesCalls[0].args[0].input.Content!.Raw!.Data!).toString();
+      expect(sesCalls[0].args[0].input.Destination?.ToAddresses).toEqual([
+        "erika@example.com",
+      ]);
+      const rawMime = Buffer.from(
+        sesCalls[0].args[0].input.Content!.Raw!.Data!,
+      ).toString();
       expect(rawMime).toMatch(/^To: external@example\.com$/im);
       expect(rawMime).toMatch(/^Cc: erika\.mustermann@vcmuellheim\.de$/im);
       expect(result).toMatchObject({ statusCode: 200, body: "forwarded: 1" });
@@ -670,7 +778,10 @@ describe("mail-forward Lambda", () => {
         } as never,
       });
       mockByProxyEmailGo.mockImplementation((input: { proxyEmail: string }) => {
-        const members: Record<string, { id: string; proxyEmail: string; privateEmail: string }> = {
+        const members: Record<
+          string,
+          { id: string; proxyEmail: string; privateEmail: string }
+        > = {
           "max.mustermann@vcmuellheim.de": {
             id: "m1",
             proxyEmail: "max.mustermann@vcmuellheim.de",
@@ -693,11 +804,15 @@ describe("mail-forward Lambda", () => {
 
       const sesCalls = getForwardCalls();
       expect(sesCalls).toHaveLength(2);
-      const destinations = sesCalls.map((c) => c.args[0].input.Destination!.ToAddresses![0]);
+      const destinations = sesCalls.map(
+        (c) => c.args[0].input.Destination!.ToAddresses![0],
+      );
       expect(destinations).toContain("max@example.com");
       expect(destinations).toContain("erika@example.com");
       for (const call of sesCalls) {
-        const rawMime = Buffer.from(call.args[0].input.Content!.Raw!.Data!).toString();
+        const rawMime = Buffer.from(
+          call.args[0].input.Content!.Raw!.Data!,
+        ).toString();
         expect(rawMime).toMatch(/^To: max\.mustermann@vcmuellheim\.de$/im);
         expect(rawMime).toMatch(/^Cc: erika\.mustermann@vcmuellheim\.de$/im);
         expect(rawMime).not.toMatch(/max@example\.com/im);
@@ -723,7 +838,10 @@ describe("mail-forward Lambda", () => {
       );
 
       expect(getForwardCalls()).toHaveLength(0);
-      expect(result).toMatchObject({ statusCode: 200, body: expect.stringContaining("dropped") });
+      expect(result).toMatchObject({
+        statusCode: 200,
+        body: expect.stringContaining("dropped"),
+      });
     });
 
     test("reports SES header context to Sentry on forward failure", async () => {
@@ -741,14 +859,22 @@ describe("mail-forward Lambda", () => {
           transformToString: vi
             .fn()
             .mockResolvedValue(
-              makeMime("max.mustermann@vcmuellheim.de", '"Max Mustermann" <sender@example.com>'),
+              makeMime(
+                "max.mustermann@vcmuellheim.de",
+                '"Max Mustermann" <sender@example.com>',
+              ),
             ),
         } as never,
       });
-      sesMock.on(SendEmailCommand).rejects(new Error("Domain contains control or whitespace"));
+      sesMock
+        .on(SendEmailCommand)
+        .rejects(new Error("Domain contains control or whitespace"));
 
       await expect(
-        handler(makeEvent("emails/sentry-context-test.eml"), mockLambdaContext as never),
+        handler(
+          makeEvent("emails/sentry-context-test.eml"),
+          mockLambdaContext as never,
+        ),
       ).rejects.toThrow("All forwards failed");
 
       expect(Sentry.captureException).toHaveBeenCalledWith(
@@ -787,13 +913,20 @@ describe("mail-forward Lambda", () => {
         } as never,
       });
 
-      await handler(makeEvent("emails/from-display-test.eml"), mockLambdaContext as never);
+      await handler(
+        makeEvent("emails/from-display-test.eml"),
+        mockLambdaContext as never,
+      );
 
       const rawMime = Buffer.from(
         getForwardCalls()[0].args[0].input.Content!.Raw!.Data!,
       ).toString();
-      expect(rawMime).toMatch(/^From: "Max Mustermann" <postmaster@vcmuellheim\.de>$/im);
-      expect(rawMime).toMatch(/^Reply-To: "Max Mustermann" <max\.mustermann@example\.com>$/im);
+      expect(rawMime).toMatch(
+        /^From: "Max Mustermann" <postmaster@vcmuellheim\.de>$/im,
+      );
+      expect(rawMime).toMatch(
+        /^Reply-To: "Max Mustermann" <max\.mustermann@example\.com>$/im,
+      );
     });
 
     test("preserves RFC 2047 encoded sender name in forwarded headers", async () => {
@@ -811,18 +944,28 @@ describe("mail-forward Lambda", () => {
           transformToString: vi
             .fn()
             .mockResolvedValue(
-              makeMime("max.mustermann@vcmuellheim.de", "=?UTF-8?Q?M=C3=BCller?= <mueller@gmx.de>"),
+              makeMime(
+                "max.mustermann@vcmuellheim.de",
+                "=?UTF-8?Q?M=C3=BCller?= <mueller@gmx.de>",
+              ),
             ),
         } as never,
       });
 
-      await handler(makeEvent("emails/rfc2047-from-test.eml"), mockLambdaContext as never);
+      await handler(
+        makeEvent("emails/rfc2047-from-test.eml"),
+        mockLambdaContext as never,
+      );
 
       const rawMime = Buffer.from(
         getForwardCalls()[0].args[0].input.Content!.Raw!.Data!,
       ).toString();
-      expect(rawMime).toMatch(/^From: =\?UTF-8\?Q\?M=C3=BCller\?= <postmaster@vcmuellheim\.de>$/im);
-      expect(rawMime).toMatch(/^Reply-To: =\?UTF-8\?Q\?M=C3=BCller\?= <mueller@gmx\.de>$/im);
+      expect(rawMime).toMatch(
+        /^From: =\?UTF-8\?Q\?M=C3=BCller\?= <postmaster@vcmuellheim\.de>$/im,
+      );
+      expect(rawMime).toMatch(
+        /^Reply-To: =\?UTF-8\?Q\?M=C3=BCller\?= <mueller@gmx\.de>$/im,
+      );
     });
 
     test("sanitizes angle address in preserved RFC 2047 Reply-To", async () => {
@@ -848,12 +991,17 @@ describe("mail-forward Lambda", () => {
         } as never,
       });
 
-      await handler(makeEvent("emails/rfc2047-reply-to-sanitize.eml"), mockLambdaContext as never);
+      await handler(
+        makeEvent("emails/rfc2047-reply-to-sanitize.eml"),
+        mockLambdaContext as never,
+      );
 
       const rawMime = Buffer.from(
         getForwardCalls()[0].args[0].input.Content!.Raw!.Data!,
       ).toString();
-      expect(rawMime).toMatch(/^Reply-To: =\?UTF-8\?Q\?M=C3=BCller\?= <mueller@gmx\.de>$/im);
+      expect(rawMime).toMatch(
+        /^Reply-To: =\?UTF-8\?Q\?M=C3=BCller\?= <mueller@gmx\.de>$/im,
+      );
     });
 
     test("RFC 2047-encodes question marks in display names", async () => {
@@ -871,17 +1019,25 @@ describe("mail-forward Lambda", () => {
           transformToString: vi
             .fn()
             .mockResolvedValue(
-              makeMime("max.mustermann@vcmuellheim.de", "Müller? <sender@example.com>"),
+              makeMime(
+                "max.mustermann@vcmuellheim.de",
+                "Müller? <sender@example.com>",
+              ),
             ),
         } as never,
       });
 
-      await handler(makeEvent("emails/question-mark-reply-to.eml"), mockLambdaContext as never);
+      await handler(
+        makeEvent("emails/question-mark-reply-to.eml"),
+        mockLambdaContext as never,
+      );
 
       const rawMime = Buffer.from(
         getForwardCalls()[0].args[0].input.Content!.Raw!.Data!,
       ).toString();
-      expect(rawMime).toMatch(/^Reply-To: =\?UTF-8\?Q\?M=C3=BCller=3F\?= <sender@example\.com>$/im);
+      expect(rawMime).toMatch(
+        /^Reply-To: =\?UTF-8\?Q\?M=C3=BCller=3F\?= <sender@example\.com>$/im,
+      );
     });
 
     test("splits long non-ASCII display names into multiple RFC 2047 encoded-words", async () => {
@@ -900,12 +1056,18 @@ describe("mail-forward Lambda", () => {
           transformToString: vi
             .fn()
             .mockResolvedValue(
-              makeMime("max.mustermann@vcmuellheim.de", `${longName} <sender@example.com>`),
+              makeMime(
+                "max.mustermann@vcmuellheim.de",
+                `${longName} <sender@example.com>`,
+              ),
             ),
         } as never,
       });
 
-      await handler(makeEvent("emails/long-unicode-reply-to.eml"), mockLambdaContext as never);
+      await handler(
+        makeEvent("emails/long-unicode-reply-to.eml"),
+        mockLambdaContext as never,
+      );
 
       const rawMime = Buffer.from(
         getForwardCalls()[0].args[0].input.Content!.Raw!.Data!,
@@ -933,18 +1095,28 @@ describe("mail-forward Lambda", () => {
           transformToString: vi
             .fn()
             .mockResolvedValue(
-              makeMime("max.mustermann@vcmuellheim.de", "Müller <mueller@gmx.de>"),
+              makeMime(
+                "max.mustermann@vcmuellheim.de",
+                "Müller <mueller@gmx.de>",
+              ),
             ),
         } as never,
       });
 
-      await handler(makeEvent("emails/unicode-reply-to-test.eml"), mockLambdaContext as never);
+      await handler(
+        makeEvent("emails/unicode-reply-to-test.eml"),
+        mockLambdaContext as never,
+      );
 
       const rawMime = Buffer.from(
         getForwardCalls()[0].args[0].input.Content!.Raw!.Data!,
       ).toString();
-      expect(rawMime).toMatch(/^From: =\?UTF-8\?Q\?M=C3=BCller\?= <postmaster@vcmuellheim\.de>$/im);
-      expect(rawMime).toMatch(/^Reply-To: =\?UTF-8\?Q\?M=C3=BCller\?= <mueller@gmx\.de>$/im);
+      expect(rawMime).toMatch(
+        /^From: =\?UTF-8\?Q\?M=C3=BCller\?= <postmaster@vcmuellheim\.de>$/im,
+      );
+      expect(rawMime).toMatch(
+        /^Reply-To: =\?UTF-8\?Q\?M=C3=BCller\?= <mueller@gmx\.de>$/im,
+      );
     });
 
     test("sanitizes FromEmailAddress in SES API call", async () => {
@@ -958,9 +1130,14 @@ describe("mail-forward Lambda", () => {
         ],
       });
 
-      await handler(makeEvent("emails/from-api-sanitize-test.eml"), mockLambdaContext as never);
+      await handler(
+        makeEvent("emails/from-api-sanitize-test.eml"),
+        mockLambdaContext as never,
+      );
 
-      expect(getForwardCalls()[0].args[0].input.FromEmailAddress).toBe("postmaster@vcmuellheim.de");
+      expect(getForwardCalls()[0].args[0].input.FromEmailAddress).toBe(
+        "postmaster@vcmuellheim.de",
+      );
     });
 
     test("forwards to all matching To addresses in a single email", async () => {
@@ -969,7 +1146,9 @@ describe("mail-forward Lambda", () => {
           transformToString: vi
             .fn()
             .mockResolvedValue(
-              makeMime("max.mustermann@vcmuellheim.de, erika.mustermann@vcmuellheim.de"),
+              makeMime(
+                "max.mustermann@vcmuellheim.de, erika.mustermann@vcmuellheim.de",
+              ),
             ),
         } as never,
       });
@@ -993,11 +1172,16 @@ describe("mail-forward Lambda", () => {
           ],
         });
 
-      const result = await handler(makeEvent("emails/multi-to.eml"), mockLambdaContext as never);
+      const result = await handler(
+        makeEvent("emails/multi-to.eml"),
+        mockLambdaContext as never,
+      );
 
       const sesCalls = getForwardCalls();
       expect(sesCalls).toHaveLength(2);
-      const destinations = sesCalls.map((c) => c.args[0].input.Destination!.ToAddresses![0]);
+      const destinations = sesCalls.map(
+        (c) => c.args[0].input.Destination!.ToAddresses![0],
+      );
       expect(destinations).toContain("max@example.com");
       expect(destinations).toContain("erika@example.com");
       expect(result).toMatchObject({ statusCode: 200, body: "forwarded: 2" });
@@ -1009,7 +1193,9 @@ describe("mail-forward Lambda", () => {
           transformToString: vi
             .fn()
             .mockResolvedValue(
-              makeMime("max.mustermann@vcmuellheim.de, max.mustermann@vcmuellheim.de"),
+              makeMime(
+                "max.mustermann@vcmuellheim.de, max.mustermann@vcmuellheim.de",
+              ),
             ),
         } as never,
       });
@@ -1030,7 +1216,9 @@ describe("mail-forward Lambda", () => {
 
       const sesCalls = getForwardCalls();
       expect(sesCalls).toHaveLength(1);
-      expect(sesCalls[0].args[0].input.Destination?.ToAddresses).toEqual(["max@example.com"]);
+      expect(sesCalls[0].args[0].input.Destination?.ToAddresses).toEqual([
+        "max@example.com",
+      ]);
       expect(result).toMatchObject({ statusCode: 200, body: "forwarded: 1" });
     });
 
@@ -1061,7 +1249,10 @@ describe("mail-forward Lambda", () => {
         } as never,
       });
       mockByProxyEmailGo.mockImplementation((input: { proxyEmail: string }) => {
-        const members: Record<string, { id: string; proxyEmail: string; privateEmail: string }> = {
+        const members: Record<
+          string,
+          { id: string; proxyEmail: string; privateEmail: string }
+        > = {
           "max.mustermann@vcmuellheim.de": {
             id: "m1",
             proxyEmail: "max.mustermann@vcmuellheim.de",
@@ -1084,7 +1275,9 @@ describe("mail-forward Lambda", () => {
 
       const sesCalls = getForwardCalls();
       expect(sesCalls).toHaveLength(1);
-      expect(sesCalls[0].args[0].input.Destination?.ToAddresses).toEqual(["max@example.com"]);
+      expect(sesCalls[0].args[0].input.Destination?.ToAddresses).toEqual([
+        "max@example.com",
+      ]);
       expect(result).toMatchObject({ statusCode: 200, body: "forwarded: 1" });
     });
 
@@ -1109,7 +1302,10 @@ describe("mail-forward Lambda", () => {
         } as never,
       });
       mockByProxyEmailGo.mockImplementation((input: { proxyEmail: string }) => {
-        const members: Record<string, { id: string; proxyEmail: string; privateEmail: string }> = {
+        const members: Record<
+          string,
+          { id: string; proxyEmail: string; privateEmail: string }
+        > = {
           "max.mustermann@vcmuellheim.de": {
             id: "m1",
             proxyEmail: "max.mustermann@vcmuellheim.de",
@@ -1132,7 +1328,9 @@ describe("mail-forward Lambda", () => {
 
       const sesCalls = getForwardCalls();
       expect(sesCalls).toHaveLength(2);
-      const destinations = sesCalls.map((c) => c.args[0].input.Destination!.ToAddresses![0]);
+      const destinations = sesCalls.map(
+        (c) => c.args[0].input.Destination!.ToAddresses![0],
+      );
       expect(destinations).toContain("max@example.com");
       expect(destinations).toContain("erika@example.com");
       expect(result).toMatchObject({ statusCode: 200, body: "forwarded: 2" });
@@ -1172,8 +1370,12 @@ describe("mail-forward Lambda", () => {
 
       const sesCalls = getForwardCalls();
       expect(sesCalls).toHaveLength(1);
-      expect(sesCalls[0].args[0].input.Destination?.ToAddresses).toEqual(["erika@example.com"]);
-      const rawMime = Buffer.from(sesCalls[0].args[0].input.Content!.Raw!.Data!).toString();
+      expect(sesCalls[0].args[0].input.Destination?.ToAddresses).toEqual([
+        "erika@example.com",
+      ]);
+      const rawMime = Buffer.from(
+        sesCalls[0].args[0].input.Content!.Raw!.Data!,
+      ).toString();
       expect(rawMime).toMatch(/max\.mustermann@vcmuellheim\.de/im);
       expect(rawMime).toMatch(/erika\.mustermann@vcmuellheim\.de/im);
       expect(rawMime).toMatch(/john\.doe@vcmuellheim\.de/im);
@@ -1199,7 +1401,10 @@ describe("mail-forward Lambda", () => {
         } as never,
       });
       mockByProxyEmailGo.mockImplementation((input: { proxyEmail: string }) => {
-        const members: Record<string, { id: string; proxyEmail: string; privateEmail: string }> = {
+        const members: Record<
+          string,
+          { id: string; proxyEmail: string; privateEmail: string }
+        > = {
           "max.mustermann@vcmuellheim.de": {
             id: "m1",
             proxyEmail: "max.mustermann@vcmuellheim.de",
@@ -1222,8 +1427,12 @@ describe("mail-forward Lambda", () => {
 
       const sesCalls = getForwardCalls();
       expect(sesCalls).toHaveLength(1);
-      expect(sesCalls[0].args[0].input.Destination?.ToAddresses).toEqual(["erika@example.com"]);
-      const rawMime = Buffer.from(sesCalls[0].args[0].input.Content!.Raw!.Data!).toString();
+      expect(sesCalls[0].args[0].input.Destination?.ToAddresses).toEqual([
+        "erika@example.com",
+      ]);
+      const rawMime = Buffer.from(
+        sesCalls[0].args[0].input.Content!.Raw!.Data!,
+      ).toString();
       expect(rawMime).toMatch(/^To: max\.mustermann@vcmuellheim\.de$/im);
       expect(rawMime).toMatch(/^Cc: erika\.mustermann@vcmuellheim\.de$/im);
       expect(result).toMatchObject({ statusCode: 200, body: "forwarded: 1" });
@@ -1238,7 +1447,10 @@ describe("mail-forward Lambda", () => {
       );
 
       expect(s3Mock.commandCalls(GetObjectCommand)).toHaveLength(0);
-      expect(result).toMatchObject({ statusCode: 200, body: expect.stringContaining("skipped") });
+      expect(result).toMatchObject({
+        statusCode: 200,
+        body: expect.stringContaining("skipped"),
+      });
     });
   });
 
@@ -1257,7 +1469,9 @@ describe("mail-forward Lambda", () => {
           transformToString: vi.fn().mockResolvedValue(largerThanV1LimitMime),
         } as never,
       });
-      const byteLengthSpy = vi.spyOn(Buffer, "byteLength").mockReturnValue(11 * 1024 * 1024);
+      const byteLengthSpy = vi
+        .spyOn(Buffer, "byteLength")
+        .mockReturnValue(11 * 1024 * 1024);
       mockByProxyEmailGo.mockResolvedValue({
         data: [
           {
@@ -1305,14 +1519,22 @@ describe("mail-forward Lambda", () => {
           } as never,
         });
 
-      const result = await handler(makeEvent("emails/oversized.eml"), mockLambdaContext as never);
+      const result = await handler(
+        makeEvent("emails/oversized.eml"),
+        mockLambdaContext as never,
+      );
 
       const notifyCalls = getNotificationCalls();
       expect(notifyCalls).toHaveLength(1);
-      expect(notifyCalls[0].args[0].input.Destination?.ToAddresses).toEqual(["sender@example.com"]);
+      expect(notifyCalls[0].args[0].input.Destination?.ToAddresses).toEqual([
+        "sender@example.com",
+      ]);
 
       expect(getForwardCalls()).toHaveLength(0);
-      expect(result).toMatchObject({ statusCode: 200, body: "dropped: message too large" });
+      expect(result).toMatchObject({
+        statusCode: 200,
+        body: "dropped: message too large",
+      });
     });
 
     test("does not notify when sender cannot be parsed reliably", async () => {
@@ -1336,7 +1558,9 @@ describe("mail-forward Lambda", () => {
         })
         .resolves({
           Body: {
-            transformToString: vi.fn().mockResolvedValue(oversizedMimeWithoutFrom),
+            transformToString: vi
+              .fn()
+              .mockResolvedValue(oversizedMimeWithoutFrom),
           } as never,
         });
 
@@ -1347,7 +1571,10 @@ describe("mail-forward Lambda", () => {
 
       expect(getNotificationCalls()).toHaveLength(0);
       expect(getForwardCalls()).toHaveLength(0);
-      expect(result).toMatchObject({ statusCode: 200, body: "dropped: message too large" });
+      expect(result).toMatchObject({
+        statusCode: 200,
+        body: "dropped: message too large",
+      });
     });
   });
 
@@ -1355,7 +1582,9 @@ describe("mail-forward Lambda", () => {
     test("drops trainer@ when no trainers have a privateEmail configured", async () => {
       s3Mock.on(GetObjectCommand).resolves({
         Body: {
-          transformToString: vi.fn().mockResolvedValue(makeMime("trainer@vcmuellheim.de")),
+          transformToString: vi
+            .fn()
+            .mockResolvedValue(makeMime("trainer@vcmuellheim.de")),
         } as never,
       });
       // byType returns trainers without a privateEmail
@@ -1369,7 +1598,10 @@ describe("mail-forward Lambda", () => {
       );
 
       expect(getForwardCalls()).toHaveLength(0);
-      expect(result).toMatchObject({ statusCode: 200, body: expect.stringContaining("dropped") });
+      expect(result).toMatchObject({
+        statusCode: 200,
+        body: expect.stringContaining("dropped"),
+      });
     });
 
     // Note: BRANCH_NAME is captured as a module-level constant at cold start.
@@ -1379,7 +1611,9 @@ describe("mail-forward Lambda", () => {
     test("forwards trainer@ to all trainers with a privateEmail", async () => {
       s3Mock.on(GetObjectCommand).resolves({
         Body: {
-          transformToString: vi.fn().mockResolvedValue(makeMime("trainer@vcmuellheim.de")),
+          transformToString: vi
+            .fn()
+            .mockResolvedValue(makeMime("trainer@vcmuellheim.de")),
         } as never,
       });
       mockByTypeWhereGo.mockResolvedValue({
@@ -1397,7 +1631,9 @@ describe("mail-forward Lambda", () => {
 
       const sesCalls = getForwardCalls();
       expect(sesCalls).toHaveLength(2);
-      const destinations = sesCalls.map((c) => c.args[0].input.Destination!.ToAddresses![0]);
+      const destinations = sesCalls.map(
+        (c) => c.args[0].input.Destination!.ToAddresses![0],
+      );
       expect(destinations).toContain("trainer1@example.com");
       expect(destinations).toContain("trainer2@example.com");
       expect(result).toMatchObject({ statusCode: 200, body: "forwarded: 2" });
@@ -1406,7 +1642,9 @@ describe("mail-forward Lambda", () => {
     test("deduplicates group members after email sanitization", async () => {
       s3Mock.on(GetObjectCommand).resolves({
         Body: {
-          transformToString: vi.fn().mockResolvedValue(makeMime("trainer@vcmuellheim.de")),
+          transformToString: vi
+            .fn()
+            .mockResolvedValue(makeMime("trainer@vcmuellheim.de")),
         } as never,
       });
       mockByTypeWhereGo.mockResolvedValue({
@@ -1422,16 +1660,18 @@ describe("mail-forward Lambda", () => {
       );
 
       expect(getForwardCalls()).toHaveLength(1);
-      expect(getForwardCalls()[0].args[0].input.Destination?.ToAddresses).toEqual([
-        "trainer1@example.com",
-      ]);
+      expect(
+        getForwardCalls()[0].args[0].input.Destination?.ToAddresses,
+      ).toEqual(["trainer1@example.com"]);
       expect(result).toMatchObject({ statusCode: 200, body: "forwarded: 1" });
     });
 
     test("forwards vorstand@ to all board members with a privateEmail", async () => {
       s3Mock.on(GetObjectCommand).resolves({
         Body: {
-          transformToString: vi.fn().mockResolvedValue(makeMime("vorstand@vcmuellheim.de")),
+          transformToString: vi
+            .fn()
+            .mockResolvedValue(makeMime("vorstand@vcmuellheim.de")),
         } as never,
       });
       mockByTypeWhereGo.mockResolvedValue({
@@ -1448,7 +1688,9 @@ describe("mail-forward Lambda", () => {
 
       const sesCalls = getForwardCalls();
       expect(sesCalls).toHaveLength(2);
-      const destinations = sesCalls.map((c) => c.args[0].input.Destination!.ToAddresses![0]);
+      const destinations = sesCalls.map(
+        (c) => c.args[0].input.Destination!.ToAddresses![0],
+      );
       expect(destinations).toContain("board1@example.com");
       expect(destinations).toContain("board2@example.com");
       expect(result).toMatchObject({ statusCode: 200, body: "forwarded: 2" });
@@ -1457,7 +1699,9 @@ describe("mail-forward Lambda", () => {
     test("skips invalid group member emails and forwards to valid ones", async () => {
       s3Mock.on(GetObjectCommand).resolves({
         Body: {
-          transformToString: vi.fn().mockResolvedValue(makeMime("trainer@vcmuellheim.de")),
+          transformToString: vi
+            .fn()
+            .mockResolvedValue(makeMime("trainer@vcmuellheim.de")),
         } as never,
       });
       mockByTypeWhereGo.mockResolvedValue({
@@ -1474,14 +1718,18 @@ describe("mail-forward Lambda", () => {
 
       const sesCalls = getForwardCalls();
       expect(sesCalls).toHaveLength(1);
-      expect(sesCalls[0].args[0].input.Destination?.ToAddresses).toEqual(["trainer1@example.com"]);
+      expect(sesCalls[0].args[0].input.Destination?.ToAddresses).toEqual([
+        "trainer1@example.com",
+      ]);
       expect(result).toMatchObject({ statusCode: 200, body: "forwarded: 1" });
     });
 
     test("returns partial success when some group forwards fail", async () => {
       s3Mock.on(GetObjectCommand).resolves({
         Body: {
-          transformToString: vi.fn().mockResolvedValue(makeMime("trainer@vcmuellheim.de")),
+          transformToString: vi
+            .fn()
+            .mockResolvedValue(makeMime("trainer@vcmuellheim.de")),
         } as never,
       });
       mockByTypeWhereGo.mockResolvedValue({
@@ -1508,7 +1756,9 @@ describe("mail-forward Lambda", () => {
     test("throws when all group forwards fail", async () => {
       s3Mock.on(GetObjectCommand).resolves({
         Body: {
-          transformToString: vi.fn().mockResolvedValue(makeMime("trainer@vcmuellheim.de")),
+          transformToString: vi
+            .fn()
+            .mockResolvedValue(makeMime("trainer@vcmuellheim.de")),
         } as never,
       });
       mockByTypeWhereGo.mockResolvedValue({
@@ -1517,10 +1767,15 @@ describe("mail-forward Lambda", () => {
           { id: "t2", isTrainer: true, privateEmail: "fail2@example.com" },
         ],
       });
-      sesMock.on(SendEmailCommand).rejects(new Error("Domain contains control or whitespace"));
+      sesMock
+        .on(SendEmailCommand)
+        .rejects(new Error("Domain contains control or whitespace"));
 
       await expect(
-        handler(makeEvent("emails/trainer-all-fail.eml"), mockLambdaContext as never),
+        handler(
+          makeEvent("emails/trainer-all-fail.eml"),
+          mockLambdaContext as never,
+        ),
       ).rejects.toThrow(
         "All forwards failed: fail1@example.com: Domain contains control or whitespace",
       );
@@ -1529,26 +1784,44 @@ describe("mail-forward Lambda", () => {
     test("info@ forwards to union of trainers and board members, deduplicated", async () => {
       s3Mock.on(GetObjectCommand).resolves({
         Body: {
-          transformToString: vi.fn().mockResolvedValue(makeMime("info@vcmuellheim.de")),
+          transformToString: vi
+            .fn()
+            .mockResolvedValue(makeMime("info@vcmuellheim.de")),
         } as never,
       });
       // Two parallel queries (trainers, board) — a member in both is deduplicated via Set
       mockByTypeWhereGo
         .mockResolvedValueOnce({
-          data: [{ id: "t1", isTrainer: true, privateEmail: "trainer@example.com" }],
+          data: [
+            { id: "t1", isTrainer: true, privateEmail: "trainer@example.com" },
+          ],
         })
         .mockResolvedValueOnce({
           data: [
-            { id: "b1", isBoardMember: true, privateEmail: "board@example.com" },
-            { id: "t1", isTrainer: true, isBoardMember: true, privateEmail: "trainer@example.com" }, // also a trainer — deduplicated
+            {
+              id: "b1",
+              isBoardMember: true,
+              privateEmail: "board@example.com",
+            },
+            {
+              id: "t1",
+              isTrainer: true,
+              isBoardMember: true,
+              privateEmail: "trainer@example.com",
+            }, // also a trainer — deduplicated
           ],
         });
 
-      const result = await handler(makeEvent("emails/info-group.eml"), mockLambdaContext as never);
+      const result = await handler(
+        makeEvent("emails/info-group.eml"),
+        mockLambdaContext as never,
+      );
 
       const sesCalls = getForwardCalls();
       expect(sesCalls).toHaveLength(2);
-      const destinations = sesCalls.map((c) => c.args[0].input.Destination!.ToAddresses![0]);
+      const destinations = sesCalls.map(
+        (c) => c.args[0].input.Destination!.ToAddresses![0],
+      );
       expect(destinations).toContain("trainer@example.com");
       expect(destinations).toContain("board@example.com");
       expect(result).toMatchObject({ statusCode: 200, body: "forwarded: 2" });

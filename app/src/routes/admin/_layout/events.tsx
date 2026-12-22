@@ -53,8 +53,14 @@ function EventsPage() {
     data: eventsData,
     isLoading,
     refetch,
-  } = useQuery({ queryKey: ["events", "list"], queryFn: () => listAllEventsFn() });
-  const { data: teams } = useQuery({ queryKey: ["teams", "list"], queryFn: () => listTeamsFn() });
+  } = useQuery({
+    queryKey: ["events", "list"],
+    queryFn: () => listAllEventsFn(),
+  });
+  const { data: teams } = useQuery({
+    queryKey: ["teams", "list"],
+    queryFn: () => listTeamsFn(),
+  });
   const form = useForm({
     defaultValues: defaultFormValues,
     onSubmit: async ({ value }) => {
@@ -113,7 +119,8 @@ function EventsPage() {
     }
   }
   const createMutation = useMutation({
-    mutationFn: (data: Parameters<typeof createEventFn>[0]["data"]) => createEventFn({ data }),
+    mutationFn: (data: Parameters<typeof createEventFn>[0]["data"]) =>
+      createEventFn({ data }),
     onSuccess: () => {
       refetch();
       close();
@@ -125,7 +132,8 @@ function EventsPage() {
     },
   });
   const updateMutation = useMutation({
-    mutationFn: (data: Parameters<typeof updateEventFn>[0]["data"]) => updateEventFn({ data }),
+    mutationFn: (data: Parameters<typeof updateEventFn>[0]["data"]) =>
+      updateEventFn({ data }),
     onSuccess: () => {
       refetch();
       close();
@@ -133,11 +141,14 @@ function EventsPage() {
       notification.success("Termin wurde erfolgreich aktualisiert");
     },
     onError: () => {
-      notification.error({ message: "Termin konnte nicht aktualisiert werden" });
+      notification.error({
+        message: "Termin konnte nicht aktualisiert werden",
+      });
     },
   });
   const deleteMutation = useMutation({
-    mutationFn: (data: Parameters<typeof deleteEventFn>[0]["data"]) => deleteEventFn({ data }),
+    mutationFn: (data: Parameters<typeof deleteEventFn>[0]["data"]) =>
+      deleteEventFn({ data }),
     onSuccess: () => {
       refetch();
       close();
@@ -157,7 +168,10 @@ function EventsPage() {
     form.setFieldValue("title", event.title);
     form.setFieldValue("description", event.description || "");
     form.setFieldValue("startDate", new Date(event.startDate));
-    form.setFieldValue("endDate", event.endDate ? new Date(event.endDate) : undefined);
+    form.setFieldValue(
+      "endDate",
+      event.endDate ? new Date(event.endDate) : undefined,
+    );
     form.setFieldValue("location", event.location || "");
     form.setFieldValue("variant", event.variant || "");
     form.setFieldValue("teamIds", event.teamIds || []);
@@ -237,13 +251,21 @@ function EventsPage() {
                   <Table.Tr key={event.id}>
                     <Table.Td>{event.title}</Table.Td>
                     <Table.Td>{event.variant || "-"}</Table.Td>
-                    <Table.Td>{dayjs(event.startDate).format("DD.MM.YYYY HH:mm")}</Table.Td>
                     <Table.Td>
-                      {event.endDate ? dayjs(event.endDate).format("DD.MM.YYYY HH:mm") : "-"}
+                      {dayjs(event.startDate).format("DD.MM.YYYY HH:mm")}
+                    </Table.Td>
+                    <Table.Td>
+                      {event.endDate
+                        ? dayjs(event.endDate).format("DD.MM.YYYY HH:mm")
+                        : "-"}
                     </Table.Td>
                     <Table.Td>{event.location || "-"}</Table.Td>
                     <Table.Td>
-                      <Button visibleFrom="sm" size="xs" onClick={() => handleEdit(event)}>
+                      <Button
+                        visibleFrom="sm"
+                        size="xs"
+                        onClick={() => handleEdit(event)}
+                      >
                         Bearbeiten
                       </Button>
                       <ActionIcon
@@ -290,7 +312,11 @@ function EventsPage() {
                         Zeitraum
                       </Text>
                       <Text size="sm">
-                        {event.endDate && dayjs(event.startDate).isSame(dayjs(event.endDate), "day")
+                        {event.endDate &&
+                        dayjs(event.startDate).isSame(
+                          dayjs(event.endDate),
+                          "day",
+                        )
                           ? `${dayjs(event.startDate).format("DD.MM.YYYY HH:mm")} - ${dayjs(event.endDate).format("HH:mm")}`
                           : event.endDate
                             ? `${dayjs(event.startDate).format("DD.MM.YYYY HH:mm")} - ${dayjs(event.endDate).format("DD.MM.YYYY HH:mm")}`
@@ -312,7 +338,9 @@ function EventsPage() {
           </SimpleGrid>
         </>
       ) : (
-        <Text c="dimmed">Noch keine Termine vorhanden. Erstellen Sie einen neuen Eintrag.</Text>
+        <Text c="dimmed">
+          Noch keine Termine vorhanden. Erstellen Sie einen neuen Eintrag.
+        </Text>
       )}
 
       <Modal
@@ -364,15 +392,19 @@ function EventsPage() {
                       placeholder="Beginn wählen"
                       locale="de"
                       value={field.state.value}
-                      onChange={(date) => field.handleChange(date ? new Date(date) : null)}
+                      onChange={(date) =>
+                        field.handleChange(date ? new Date(date) : null)
+                      }
                       valueFormat="D MMMM YYYY - HH:mm [Uhr]"
                       getDayProps={(date) => {
                         const dateStr = dayjs(date).format("YYYY-MM-DD");
                         if (eventDates.has(dateStr)) {
                           return {
                             style: {
-                              backgroundColor: "var(--mantine-color-turquoise-4)",
-                              border: "1px solid var(--mantine-color-turquoise-6)",
+                              backgroundColor:
+                                "var(--mantine-color-turquoise-4)",
+                              border:
+                                "1px solid var(--mantine-color-turquoise-6)",
                               color: "var(--mantine-color-white)",
                             },
                           };
@@ -395,15 +427,21 @@ function EventsPage() {
                           ? undefined
                           : [
                               {
-                                value: dayjs().add(1, "day").format("YYYY-MM-DD HH:mm:ss"),
+                                value: dayjs()
+                                  .add(1, "day")
+                                  .format("YYYY-MM-DD HH:mm:ss"),
                                 label: "Morgen",
                               },
                               {
-                                value: dayjs().add(1, "week").format("YYYY-MM-DD HH:mm:ss"),
+                                value: dayjs()
+                                  .add(1, "week")
+                                  .format("YYYY-MM-DD HH:mm:ss"),
                                 label: "Nächste Woche",
                               },
                               {
-                                value: dayjs().add(1, "month").format("YYYY-MM-DD HH:mm:ss"),
+                                value: dayjs()
+                                  .add(1, "month")
+                                  .format("YYYY-MM-DD HH:mm:ss"),
                                 label: "Nächster Monat",
                               },
                             ]
@@ -419,15 +457,19 @@ function EventsPage() {
                       placeholder="Ende wählen"
                       locale="de"
                       value={field.state.value}
-                      onChange={(date) => field.handleChange(date ? new Date(date) : undefined)}
+                      onChange={(date) =>
+                        field.handleChange(date ? new Date(date) : undefined)
+                      }
                       valueFormat="D MMMM YYYY - HH:mm [Uhr]"
                       getDayProps={(date) => {
                         const dateStr = dayjs(date).format("YYYY-MM-DD");
                         if (eventDates.has(dateStr)) {
                           return {
                             style: {
-                              backgroundColor: "var(--mantine-color-turquoise-4)",
-                              border: "1px solid var(--mantine-color-turquoise-6)",
+                              backgroundColor:
+                                "var(--mantine-color-turquoise-4)",
+                              border:
+                                "1px solid var(--mantine-color-turquoise-6)",
                               color: "var(--mantine-color-white)",
                             },
                           };
@@ -450,15 +492,21 @@ function EventsPage() {
                           ? undefined
                           : [
                               {
-                                value: dayjs().add(1, "day").format("YYYY-MM-DD HH:mm:ss"),
+                                value: dayjs()
+                                  .add(1, "day")
+                                  .format("YYYY-MM-DD HH:mm:ss"),
                                 label: "Morgen",
                               },
                               {
-                                value: dayjs().add(1, "week").format("YYYY-MM-DD HH:mm:ss"),
+                                value: dayjs()
+                                  .add(1, "week")
+                                  .format("YYYY-MM-DD HH:mm:ss"),
                                 label: "Nächste Woche",
                               },
                               {
-                                value: dayjs().add(1, "month").format("YYYY-MM-DD HH:mm:ss"),
+                                value: dayjs()
+                                  .add(1, "month")
+                                  .format("YYYY-MM-DD HH:mm:ss"),
                                 label: "Nächster Monat",
                               },
                             ]
@@ -497,7 +545,10 @@ function EventsPage() {
                       placeholder="Dazugehörige Teams auswählen"
                       data={
                         teams
-                          ? teams.items.map((team) => ({ value: team.id, label: team.name }))
+                          ? teams.items.map((team) => ({
+                              value: team.id,
+                              label: team.name,
+                            }))
                           : []
                       }
                       value={field.state.value}
@@ -539,7 +590,9 @@ function EventsPage() {
                     <Button
                       variant="filled"
                       type="submit"
-                      loading={createMutation.isPending || updateMutation.isPending}
+                      loading={
+                        createMutation.isPending || updateMutation.isPending
+                      }
                       disabled={!formData.title || !formData.startDate}
                     >
                       {editingId ? "Aktualisieren" : "Erstellen"}

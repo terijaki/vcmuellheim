@@ -1,5 +1,17 @@
-import { Box, Button, Card, Flex, Group, Stack, Text, Title } from "@mantine/core";
-import { buildTeamContactMailto, resolveTeamContactEmails } from "@utils/team-contact-mailto";
+import {
+  Box,
+  Button,
+  Card,
+  Flex,
+  Group,
+  Stack,
+  Text,
+  Title,
+} from "@mantine/core";
+import {
+  buildTeamContactMailto,
+  resolveTeamContactEmails,
+} from "@utils/team-contact-mailto";
 import {
   AGE_SCOPE_LABELS,
   EXPERIENCE_FINDER_LABELS,
@@ -52,7 +64,13 @@ export default function TeamFinderContact({
       style={{ outline: "none", scrollMarginTop: 96 }}
     >
       {!finderOpen && (
-        <Card withBorder shadow="xs" radius="md" bg="white" p={{ base: "md", sm: "lg" }}>
+        <Card
+          withBorder
+          shadow="xs"
+          radius="md"
+          bg="white"
+          p={{ base: "md", sm: "lg" }}
+        >
           <Flex
             direction={{ base: "column", sm: "row" }}
             align={{ base: "stretch", sm: "center" }}
@@ -64,7 +82,8 @@ export default function TeamFinderContact({
                 Unsicher, welches Team passt?
               </Text>
               <Text size="sm" c="dimmed">
-                In zwei Schritten das passende Angebot finden und direkt kontaktieren.
+                In zwei Schritten das passende Angebot finden und direkt
+                kontaktieren.
               </Text>
             </Stack>
             <Button
@@ -80,7 +99,13 @@ export default function TeamFinderContact({
       )}
 
       {finderOpen && (
-        <Card withBorder shadow="xs" radius="md" bg="white" p={{ base: "md", sm: "lg" }}>
+        <Card
+          withBorder
+          shadow="xs"
+          radius="md"
+          bg="white"
+          p={{ base: "md", sm: "lg" }}
+        >
           <Stack gap="md">
             <Title order={3} c="blumine">
               Team-Finder
@@ -160,23 +185,40 @@ export default function TeamFinderContact({
                 <Text fw={600}>Passende Mannschaften</Text>
                 {step.teams.length === 0 ? (
                   <Text size="sm" c="dimmed">
-                    Keine Mannschaft gefunden — bitte eine andere Auswahl treffen.
+                    Keine Mannschaft gefunden — bitte eine andere Auswahl
+                    treffen.
                   </Text>
                 ) : (
                   <Stack gap="xs">
                     {step.teams.map((team) => {
-                      const meta = [team.league, team.ageGroup].filter(Boolean).join(" · ");
-                      const slots = formatTrainingSlots(team.trainingSchedules, locations?.items, {
-                        compact: true,
-                      });
-                      const recipients = resolveTeamContactEmails(team, members);
+                      const meta = [team.league, team.ageGroup]
+                        .filter(Boolean)
+                        .join(" · ");
+                      const slots = formatTrainingSlots(
+                        team.trainingSchedules,
+                        locations?.items,
+                        {
+                          compact: true,
+                        },
+                      );
+                      const recipients = resolveTeamContactEmails(
+                        team,
+                        members,
+                      );
                       const mailtoHref = buildTeamContactMailto({
                         teamName: team.name,
                         recipients,
                         experience: step.experience,
                       });
                       return (
-                        <Card key={team.id} withBorder shadow="xs" radius="md" bg="white" p="sm">
+                        <Card
+                          key={team.id}
+                          withBorder
+                          shadow="xs"
+                          radius="md"
+                          bg="white"
+                          p="sm"
+                        >
                           <Stack gap={4}>
                             <Text fw={700} c="blumine">
                               {team.name}
@@ -191,7 +233,9 @@ export default function TeamFinderContact({
                                 {slot}
                               </Text>
                             ))}
-                            {team.description && <Text size="sm">{team.description}</Text>}
+                            {team.description && (
+                              <Text size="sm">{team.description}</Text>
+                            )}
                             <Group gap="xs" mt={4}>
                               <Button
                                 component="a"
@@ -240,7 +284,13 @@ function FinderQuestion({
 }) {
   return (
     <Stack gap="sm">
-      <Button variant="subtle" color="blumine" size="compact-sm" w="fit-content" onClick={onBack}>
+      <Button
+        variant="subtle"
+        color="blumine"
+        size="compact-sm"
+        w="fit-content"
+        onClick={onBack}
+      >
         ← Zurück
       </Button>
       <Text fw={600}>{title}</Text>

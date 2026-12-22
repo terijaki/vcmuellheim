@@ -31,9 +31,9 @@ This file provides instructions specific to the `lib/` directory, which contains
 
 - Use AWS SSO for authentication. Authenticate with your configured SSO session and export credentials for the appropriate profile before running CDK commands — see `docs/SETUP.md` for setup instructions.
 - Dev CDK commands use the `vcm-dev` profile; prod commands use the `vcm-prod` profile.
-- Before deploying, always run `vpr cdk:synth` and `vpr cdk:diff` to verify changes.
-- Deploy a single stack: `vpr cdk:deploy {StackName}`
-- Deploy all stacks: `vpr cdk:deploy:all`
+- Before deploying, always run `bun run cdk:synth:all` and `bun run cdk:diff` to verify changes.
+- Deploy a single stack: `bun run cdk:deploy {StackName}`
+- Deploy all stacks: `bun run cdk:deploy:all`
 - Scheduled tasks use EventBridge constructs — see existing stacks for patterns.
 
 ## Integration points / external services
@@ -64,4 +64,4 @@ The webapp uses **TanStack React Start server functions** instead of tRPC. All d
 
 - Stack unit tests live alongside stack files (e.g., `lib/sams-stack.test.ts`).
 - Use `aws-sdk-client-mock` for AWS SDK calls in tests.
-- Run tests: `vp test`
+- Run tests: `bun run test`

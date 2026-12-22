@@ -17,7 +17,9 @@ export type LeagueOrderingContext = {
   associationUuid: string | undefined;
 };
 
-export function buildLeagueOrderingContext(teams: RankingTeam[]): LeagueOrderingContext {
+export function buildLeagueOrderingContext(
+  teams: RankingTeam[],
+): LeagueOrderingContext {
   const leagueUuids = [
     ...new Set(
       teams
@@ -25,17 +27,26 @@ export function buildLeagueOrderingContext(teams: RankingTeam[]): LeagueOrdering
         .filter((leagueUuid): leagueUuid is string => !!leagueUuid),
     ),
   ];
-  const leagueOrderByUuid = new Map(leagueUuids.map((leagueUuid, index) => [leagueUuid, index]));
+  const leagueOrderByUuid = new Map(
+    leagueUuids.map((leagueUuid, index) => [leagueUuid, index]),
+  );
   const leagueNameByUuid = new Map(
     teams
-      .filter((team): team is RankingTeam & { leagueUuid: string } => !!team.leagueUuid)
+      .filter(
+        (team): team is RankingTeam & { leagueUuid: string } =>
+          !!team.leagueUuid,
+      )
       .map((team) => [team.leagueUuid, team.leagueName ?? ""]),
   );
   const leagueLevelByUuid = new Map(
     teams
       .filter(
-        (team): team is RankingTeam & { leagueUuid: string; leagueHierarchyLevel: number } =>
-          !!team.leagueUuid && team.leagueHierarchyLevel !== undefined,
+        (
+          team,
+        ): team is RankingTeam & {
+          leagueUuid: string;
+          leagueHierarchyLevel: number;
+        } => !!team.leagueUuid && team.leagueHierarchyLevel !== undefined,
       )
       .map((team) => [team.leagueUuid, team.leagueHierarchyLevel]),
   );
@@ -46,7 +57,8 @@ export function buildLeagueOrderingContext(teams: RankingTeam[]): LeagueOrdering
     leagueLevelByUuid,
     leagueOrderByUuid,
     seasonUuid: teams.find((team) => team.seasonUuid)?.seasonUuid ?? undefined,
-    associationUuid: teams.find((team) => team.associationUuid)?.associationUuid ?? undefined,
+    associationUuid:
+      teams.find((team) => team.associationUuid)?.associationUuid ?? undefined,
   };
 }
 
@@ -56,11 +68,14 @@ export function sortLeagueUuidsByLevels(args: {
   leagueNameByUuid: Map<string, string>;
   leagueOrderByUuid: Map<string, number>;
 }): string[] {
-  const { leagueUuids, leagueLevels, leagueNameByUuid, leagueOrderByUuid } = args;
+  const { leagueUuids, leagueLevels, leagueNameByUuid, leagueOrderByUuid } =
+    args;
 
   return [...leagueUuids].sort((a, b) => {
-    const levelA = leagueLevels[a] ?? leagueRankFromName(leagueNameByUuid.get(a));
-    const levelB = leagueLevels[b] ?? leagueRankFromName(leagueNameByUuid.get(b));
+    const levelA =
+      leagueLevels[a] ?? leagueRankFromName(leagueNameByUuid.get(a));
+    const levelB =
+      leagueLevels[b] ?? leagueRankFromName(leagueNameByUuid.get(b));
 
     if (levelA !== levelB) {
       return levelA - levelB;
@@ -77,6 +92,9 @@ export function sortLeagueUuidsByLevels(args: {
   });
 }
 
-export function calculateLastResultCap(teamCount: number, gamesPerTeam: number): number {
+export function calculateLastResultCap(
+  teamCount: number,
+  gamesPerTeam: number,
+): number {
   return Math.max(6, Math.min(20, Math.floor(teamCount * gamesPerTeam)));
 }

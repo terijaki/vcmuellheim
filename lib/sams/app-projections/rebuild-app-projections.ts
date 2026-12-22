@@ -27,14 +27,23 @@ export type RebuildAppProjectionsResult = {
 export async function rebuildAppProjections(
   repos: SamsRepositories,
 ): Promise<RebuildAppProjectionsResult> {
-  const [clubs, teams] = await Promise.all([repos.clubs.listAll(), repos.teams.listAll()]);
-  const configuredSportsclubUuids = new Set(resolveConfiguredSamsSportsclubUuids(clubs));
+  const [clubs, teams] = await Promise.all([
+    repos.clubs.listAll(),
+    repos.teams.listAll(),
+  ]);
+  const configuredSportsclubUuids = new Set(
+    resolveConfiguredSamsSportsclubUuids(clubs),
+  );
   const seasonUuid = resolveSyncedSeasonUuidFromTeams(teams);
 
   if (!seasonUuid || configuredSportsclubUuids.size === 0) {
     // Keep last-good `current` read models. Clearing here made production blank
     // when club rows expired via TTL while teams/schedules were still present.
-    return { seasonUuid: seasonUuid ?? null, tabelleLeagueCount: 0, termineMatchCount: 0 };
+    return {
+      seasonUuid: seasonUuid ?? null,
+      tabelleLeagueCount: 0,
+      termineMatchCount: 0,
+    };
   }
 
   const seasonTeams = teams.filter((team) => team.seasonUuid === seasonUuid);
@@ -43,19 +52,26 @@ export async function rebuildAppProjections(
   );
   const ownedTeamUuids = getOwnedSamsTeamUuids(ownedSeasonTeams);
   const seasonName = seasonTeams.find((team) => team.seasonName)?.seasonName;
-  const leagueUuids = [...new Set(ownedSeasonTeams.map((team) => team.leagueUuid).filter(Boolean))];
+  const leagueUuids = [
+    ...new Set(ownedSeasonTeams.map((team) => team.leagueUuid).filter(Boolean)),
+  ];
 
   const rankings = await Promise.all(
     leagueUuids.map((leagueUuid) => repos.rankings.get(leagueUuid, seasonUuid)),
   );
   const rankingsByLeagueUuid = new Map(
     rankings
-      .filter((ranking): ranking is NonNullable<typeof ranking> => ranking !== null)
+      .filter(
+        (ranking): ranking is NonNullable<typeof ranking> => ranking !== null,
+      )
       .map((ranking) => [ranking.leagueUuid, ranking]),
   );
 
   const sportsclubUuids = [...configuredSportsclubUuids];
-  const matches = await repos.schedules.listMatchesForSportsclubs(sportsclubUuids, seasonUuid);
+  const matches = await repos.schedules.listMatchesForSportsclubs(
+    sportsclubUuids,
+    seasonUuid,
+  );
 
   const leagueNameByUuid = new Map<string, string>();
   for (const team of ownedSeasonTeams) {
@@ -104,8 +120,14 @@ export async function rebuildAppProjections(
     repos.appTabelle.replaceDataset(historicalDatasetId, historicalTabelle),
     repos.appTermine.replaceDataset(APP_DATASET_CURRENT, termineMatches),
     repos.appTermine.replaceDataset(historicalDatasetId, historicalTermine),
-    repos.appHeimspiele.put(APP_DATASET_CURRENT, heimspieleGames, { updatedAt, ttl }),
-    repos.appHeimspiele.put(historicalDatasetId, heimspieleGames, { updatedAt, ttl }),
+    repos.appHeimspiele.put(APP_DATASET_CURRENT, heimspieleGames, {
+      updatedAt,
+      ttl,
+    }),
+    repos.appHeimspiele.put(historicalDatasetId, heimspieleGames, {
+      updatedAt,
+      ttl,
+    }),
   ]);
 
   return {

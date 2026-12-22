@@ -18,20 +18,28 @@ import { buildRouteHead } from "@webapp/utils/seo";
 
 export const Route = createFileRoute("/_layout/live")({
   loader: async () => {
-    const [tickerResult, teamsResult, termineResult] = await Promise.allSettled([
-      getSamsTickerFn(),
-      listSamsTeamsFn(),
-      getCurrentTermineFn({ data: { range: "future" } }),
-    ]);
+    const [tickerResult, teamsResult, termineResult] = await Promise.allSettled(
+      [
+        getSamsTickerFn(),
+        listSamsTeamsFn(),
+        getCurrentTermineFn({ data: { range: "future" } }),
+      ],
+    );
 
-    const ticker = tickerResult.status === "fulfilled" ? tickerResult.value : undefined;
-    const samsTeams = teamsResult.status === "fulfilled" ? teamsResult.value : undefined;
-    const termine = termineResult.status === "fulfilled" ? termineResult.value : null;
+    const ticker =
+      tickerResult.status === "fulfilled" ? tickerResult.value : undefined;
+    const samsTeams =
+      teamsResult.status === "fulfilled" ? teamsResult.value : undefined;
+    const termine =
+      termineResult.status === "fulfilled" ? termineResult.value : null;
     const cached =
       termine && termine.matches.length > 0
         ? { matches: termine.matches, timestamp: termine.timestamp }
         : null;
-    const matchesQueryOptions = buildSamsMatchesHookOptions({ range: "future" }, cached);
+    const matchesQueryOptions = buildSamsMatchesHookOptions(
+      { range: "future" },
+      cached,
+    );
 
     return { ticker, samsTeams, matchesQueryOptions };
   },
@@ -64,8 +72,13 @@ function LivePage() {
   });
 
   const liveMatchUuids = new Set(ourMatches.map((match) => match.matchUuid));
-  const upcomingToday = filterTodaysUpcomingMatches(matchesData?.matches ?? [], liveMatchUuids);
-  const ownedTeamUuids = [...getOwnedSamsTeamUuids(samsTeamsData?.teams ?? samsTeams?.teams ?? [])];
+  const upcomingToday = filterTodaysUpcomingMatches(
+    matchesData?.matches ?? [],
+    liveMatchUuids,
+  );
+  const ownedTeamUuids = [
+    ...getOwnedSamsTeamUuids(samsTeamsData?.teams ?? samsTeams?.teams ?? []),
+  ];
   const hasUpcomingToday = upcomingToday.length > 0;
 
   const subtitle = isPending
@@ -90,8 +103,8 @@ function LivePage() {
                 Aktuell keine Live-Spiele
               </Text>
               <Text ta="center" c="dimmed" size="sm">
-                Der Live-Ticker bzw. die Ergebnisse werden hier angezeigt, sobald das Spiel
-                angefangen hat.
+                Der Live-Ticker bzw. die Ergebnisse werden hier angezeigt,
+                sobald das Spiel angefangen hat.
               </Text>
             </Stack>
           </Card>
@@ -104,7 +117,11 @@ function LivePage() {
             <Title order={2} c="blumine" mb="sm">
               Heute anstehend
             </Title>
-            <Matches matches={upcomingToday} type="future" ownedTeamUuids={ownedTeamUuids} />
+            <Matches
+              matches={upcomingToday}
+              type="future"
+              ownedTeamUuids={ownedTeamUuids}
+            />
           </Card>
         )}
       </Stack>

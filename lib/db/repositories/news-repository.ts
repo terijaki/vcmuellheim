@@ -28,7 +28,9 @@ function encodeMergeCursor(state: NewsMergeCursor): string | undefined {
 
 function decodeMergeCursor(cursor?: PaginationCursor): NewsMergeCursor {
   if (!cursor) return {};
-  const parsed: unknown = JSON.parse(Buffer.from(cursor, "base64").toString("utf8"));
+  const parsed: unknown = JSON.parse(
+    Buffer.from(cursor, "base64").toString("utf8"),
+  );
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
     throw new Error("Invalid news merge cursor");
   }
@@ -46,20 +48,36 @@ export class NewsRepository {
   }
 
   async getById(id: string): Promise<News | null> {
-    const item = await getItem(this.documentClient, this.table(), newsMainKeys(id));
+    const item = await getItem(
+      this.documentClient,
+      this.table(),
+      newsMainKeys(id),
+    );
     return item ? parseDomain(newsSchema, item, "Failed to parse news") : null;
   }
 
   async getBySlug(slug: string): Promise<News | null> {
-    const lookup = await getItem(this.documentClient, this.table(), newsSlugLookupKeys(slug));
+    const lookup = await getItem(
+      this.documentClient,
+      this.table(),
+      newsSlugLookupKeys(slug),
+    );
     if (!lookup || typeof lookup.id !== "string") return null;
     return this.getById(lookup.id);
   }
 
   async create(news: News): Promise<News> {
     const parsed = newsSchema.parse(news);
-    await putItem(this.documentClient, this.table(), newsItemFromDomain(parsed));
-    await putItem(this.documentClient, this.table(), newsSlugLookupFromDomain(parsed));
+    await putItem(
+      this.documentClient,
+      this.table(),
+      newsItemFromDomain(parsed),
+    );
+    await putItem(
+      this.documentClient,
+      this.table(),
+      newsSlugLookupFromDomain(parsed),
+    );
     return parsed;
   }
 
@@ -72,13 +90,29 @@ export class NewsRepository {
     if (!existing) return null;
     const merged = newsSchema.parse({ ...existing, ...updates, id });
     if (merged.slug !== existing.slug) {
-      await deleteItem(this.documentClient, this.table(), newsSlugLookupKeys(existing.slug));
-      await putItem(this.documentClient, this.table(), newsSlugLookupFromDomain(merged));
+      await deleteItem(
+        this.documentClient,
+        this.table(),
+        newsSlugLookupKeys(existing.slug),
+      );
+      await putItem(
+        this.documentClient,
+        this.table(),
+        newsSlugLookupFromDomain(merged),
+      );
     }
     if (merged.status !== existing.status) {
-      await putItem(this.documentClient, this.table(), newsItemFromDomain(merged));
+      await putItem(
+        this.documentClient,
+        this.table(),
+        newsItemFromDomain(merged),
+      );
     } else {
-      await putItem(this.documentClient, this.table(), newsItemFromDomain(merged));
+      await putItem(
+        this.documentClient,
+        this.table(),
+        newsItemFromDomain(merged),
+      );
     }
     return merged;
   }
@@ -87,7 +121,11 @@ export class NewsRepository {
     const existing = await this.getById(id);
     if (!existing) return;
     await deleteItem(this.documentClient, this.table(), newsMainKeys(id));
-    await deleteItem(this.documentClient, this.table(), newsSlugLookupKeys(existing.slug));
+    await deleteItem(
+      this.documentClient,
+      this.table(),
+      newsSlugLookupKeys(existing.slug),
+    );
   }
 
   async listByStatus(
@@ -102,7 +140,9 @@ export class NewsRepository {
       cursor,
     });
     return {
-      items: page.items.map((item) => parseDomain(newsSchema, item, "Failed to parse news")),
+      items: page.items.map((item) =>
+        parseDomain(newsSchema, item, "Failed to parse news"),
+      ),
       cursor: page.cursor,
     };
   }
@@ -149,7 +189,9 @@ export class NewsRepository {
       }
       if (candidates.length === 0) break;
 
-      candidates.sort((a, b) => b.news.createdAt.localeCompare(a.news.createdAt));
+      candidates.sort((a, b) =>
+        b.news.createdAt.localeCompare(a.news.createdAt),
+      );
       const winner = candidates[0];
       collected.push(winner.news);
       if (winner.cursor) {

@@ -1,6 +1,6 @@
 import { SESv2Client, SendEmailCommand } from "@aws-sdk/client-sesv2";
 import { mockClient } from "aws-sdk-client-mock";
-import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { VolunteerEvent, VolunteerSignup } from "@/lib/db/types";
 import {
   sendVolunteerCancellationEmail,
@@ -73,10 +73,12 @@ describe("sendVolunteerReceiptEmail", () => {
       .filter((call) => Boolean(call.args[0].input.Content?.Raw));
     expect(calls).toHaveLength(1);
 
-    const rawMime = Buffer.from(calls[0].args[0].input.Content?.Raw?.Data as Uint8Array).toString(
-      "utf-8",
+    const rawMime = Buffer.from(
+      calls[0].args[0].input.Content?.Raw?.Data as Uint8Array,
+    ).toString("utf-8");
+    const boundaryMatch = rawMime.match(
+      /Content-Type: multipart\/mixed; boundary="([^"]+)"/,
     );
-    const boundaryMatch = rawMime.match(/Content-Type: multipart\/mixed; boundary="([^"]+)"/);
     expect(boundaryMatch).toBeTruthy();
 
     const boundary = boundaryMatch?.[1] ?? "";
@@ -85,22 +87,33 @@ describe("sendVolunteerReceiptEmail", () => {
       .map((part) => part.trim())
       .filter((part) => part.length > 0 && part !== "--");
     const calendarPart = mimeParts.find(
-      (part) => part.includes("Content-Type: text/calendar;") && part.includes("method=PUBLISH"),
+      (part) =>
+        part.includes("Content-Type: text/calendar;") &&
+        part.includes("method=PUBLISH"),
     );
     expect(calendarPart).toBeTruthy();
     expect(calendarPart ?? "").toContain(
       'Content-Type: text/calendar; charset="UTF-8"; method=PUBLISH',
     );
 
-    const [calendarHeaders = "", ...calendarBodyParts] = (calendarPart ?? "").split("\r\n\r\n");
+    const [calendarHeaders = "", ...calendarBodyParts] = (
+      calendarPart ?? ""
+    ).split("\r\n\r\n");
     expect(calendarHeaders).toContain("Content-Transfer-Encoding: base64");
-    const base64Section = calendarBodyParts.join("\r\n\r\n").replaceAll("\r\n", "").trim();
+    const base64Section = calendarBodyParts
+      .join("\r\n\r\n")
+      .replaceAll("\r\n", "")
+      .trim();
     expect(base64Section).toBeTruthy();
 
     const ics = Buffer.from(base64Section, "base64").toString("utf-8");
     expect(ics).toContain("METHOD:PUBLISH");
-    expect(ics).toMatch(/(?:^|\r\n)DTSTART(?:;VALUE=DATE-TIME)?:20260503T080000Z(?:\r\n|$)/);
-    expect(ics).toMatch(/(?:^|\r\n)DTEND(?:;VALUE=DATE-TIME)?:20260503T103000Z(?:\r\n|$)/);
+    expect(ics).toMatch(
+      /(?:^|\r\n)DTSTART(?:;VALUE=DATE-TIME)?:20260503T080000Z(?:\r\n|$)/,
+    );
+    expect(ics).toMatch(
+      /(?:^|\r\n)DTEND(?:;VALUE=DATE-TIME)?:20260503T103000Z(?:\r\n|$)/,
+    );
     expect(ics).not.toContain("DURATION:");
   });
 
@@ -112,28 +125,35 @@ describe("sendVolunteerReceiptEmail", () => {
       .filter((call) => Boolean(call.args[0].input.Content?.Raw));
     expect(calls).toHaveLength(1);
 
-    const rawMime = Buffer.from(calls[0].args[0].input.Content?.Raw?.Data as Uint8Array).toString(
-      "utf-8",
-    );
+    const rawMime = Buffer.from(
+      calls[0].args[0].input.Content?.Raw?.Data as Uint8Array,
+    ).toString("utf-8");
 
-    const boundaryMatch = rawMime.match(/Content-Type: multipart\/mixed; boundary="([^"]+)"/);
+    const boundaryMatch = rawMime.match(
+      /Content-Type: multipart\/mixed; boundary="([^"]+)"/,
+    );
     expect(boundaryMatch).toBeTruthy();
     const boundary = boundaryMatch?.[1] ?? "";
     const mimeParts = rawMime
       .split(`--${boundary}`)
       .map((part) => part.trim())
       .filter((part) => part.length > 0 && part !== "--");
-    const htmlPart = mimeParts.find((part) => part.includes("Content-Type: text/html;"));
+    const htmlPart = mimeParts.find((part) =>
+      part.includes("Content-Type: text/html;"),
+    );
     expect(htmlPart).toBeTruthy();
 
     const [, htmlBody = ""] = (htmlPart ?? "").split("\r\n\r\n");
-    const decodedHtml = Buffer.from(htmlBody.replaceAll("\r\n", "").trim(), "base64").toString(
-      "utf-8",
-    );
+    const decodedHtml = Buffer.from(
+      htmlBody.replaceAll("\r\n", "").trim(),
+      "base64",
+    ).toString("utf-8");
 
     expect(decodedHtml).toContain("Anmeldung stornieren");
     expect(decodedHtml).toContain(`cancelSignupId=${signup.id}`);
-    expect(decodedHtml).toContain(`cancelEmail=${encodeURIComponent(signup.email)}`);
+    expect(decodedHtml).toContain(
+      `cancelEmail=${encodeURIComponent(signup.email)}`,
+    );
   });
 });
 
@@ -201,7 +221,10 @@ describe("sendVolunteerOrganizerNotificationEmail", () => {
       ],
     };
 
-    await sendVolunteerOrganizerNotificationEmail({ signup: assignedSignup, event: assignedEvent });
+    await sendVolunteerOrganizerNotificationEmail({
+      signup: assignedSignup,
+      event: assignedEvent,
+    });
 
     const calls = sesMock.commandCalls(SendEmailCommand);
     expect(calls).toHaveLength(1);
@@ -224,7 +247,10 @@ describe("sendVolunteerOrganizerNotificationEmail", () => {
       assignedRoleId: undefined,
     };
 
-    await sendVolunteerOrganizerNotificationEmail({ signup: signupWithoutAssignment, event });
+    await sendVolunteerOrganizerNotificationEmail({
+      signup: signupWithoutAssignment,
+      event,
+    });
 
     const calls = sesMock.commandCalls(SendEmailCommand);
     expect(calls).toHaveLength(1);
@@ -260,14 +286,19 @@ describe("sendVolunteerOrganizerNotificationEmail", () => {
       ],
     };
 
-    await sendVolunteerOrganizerNotificationEmail({ signup: unsafeSignup, event: unsafeEvent });
+    await sendVolunteerOrganizerNotificationEmail({
+      signup: unsafeSignup,
+      event: unsafeEvent,
+    });
 
     const calls = sesMock.commandCalls(SendEmailCommand);
     expect(calls).toHaveLength(1);
     const html = calls[0].args[0].input.Content?.Simple?.Body?.Html?.Data ?? "";
 
     expect(html).toContain("&lt;img src=x onerror=alert(1)&gt;");
-    expect(html).toContain("O&#39;Connor &amp; &lt;script&gt;alert(1)&lt;/script&gt;");
+    expect(html).toContain(
+      "O&#39;Connor &amp; &lt;script&gt;alert(1)&lt;/script&gt;",
+    );
     expect(html).toContain("xss+&quot;test&quot;@example.com");
     expect(html).toContain("Fest &lt;b&gt;2026&lt;/b&gt; &amp; Co");
     expect(html).toContain("Aufbau &lt;i&gt;fruh&lt;/i&gt;");

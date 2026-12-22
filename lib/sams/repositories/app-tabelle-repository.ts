@@ -38,7 +38,9 @@ export class AppTabelleRepository {
     return this.tableName ?? getSamsTableName();
   }
 
-  async listByDataset(datasetId: string = APP_DATASET_CURRENT): Promise<AppTabelleLeagueInput[]> {
+  async listByDataset(
+    datasetId: string = APP_DATASET_CURRENT,
+  ): Promise<AppTabelleLeagueInput[]> {
     const page = await queryTablePk(this.documentClient, this.table(), {
       pk: `appTabelle#${datasetId}`,
     });

@@ -9,3 +9,13 @@ auto = "disable"
 minimumReleaseAge = 259200
 # First-party package: allow installing versions published today.
 minimumReleaseAgeExcludes = ["sams-provider-events"]
+
+[fmt]
+ignorePatterns = ["app/src/routeTree.gen.ts", "env.d.ts"]
+
+[lint]
+# Bun's recommended type-aware rule set is kept off for Phase 1; use `bun check` for types.
+ignorePatterns = [
+  "app/src/routeTree.gen.ts",
+  "app/server/aws-lambda-sentry-entry.ts",
+]

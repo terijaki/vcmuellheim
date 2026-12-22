@@ -31,10 +31,14 @@ export class DnsStack extends cdk.Stack {
     super(scope, id, props);
 
     // Import existing hosted zone created manually
-    this.hostedZone = route53.HostedZone.fromHostedZoneAttributes(this, "HostedZone", {
-      hostedZoneId: props.hostedZoneId,
-      zoneName: props.hostedZoneName,
-    });
+    this.hostedZone = route53.HostedZone.fromHostedZoneAttributes(
+      this,
+      "HostedZone",
+      {
+        hostedZoneId: props.hostedZoneId,
+        zoneName: props.hostedZoneName,
+      },
+    );
 
     // Import existing ACM certificate for API Gateway (eu-central-1)
     this.regionalCertificate = acm.Certificate.fromCertificateArn(

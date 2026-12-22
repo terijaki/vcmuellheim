@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import {
   buildLeagueOrderingContext,
   calculateLastResultCap,
@@ -22,7 +22,11 @@ describe("buildLeagueOrderingContext", () => {
   it("reads season and association UUID from available teams", () => {
     const teams = [
       { leagueUuid: "league-a", seasonUuid: null, associationUuid: null },
-      { leagueUuid: "league-b", seasonUuid: "season-1", associationUuid: "association-1" },
+      {
+        leagueUuid: "league-b",
+        seasonUuid: "season-1",
+        associationUuid: "association-1",
+      },
     ];
 
     const result = buildLeagueOrderingContext(teams);

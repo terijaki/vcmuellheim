@@ -32,7 +32,9 @@ export const getPresignedUrlFn = createServerFn()
     z.object({
       filename: z.string(),
       contentType: z.string(),
-      folder: z.enum(["sponsors", "teams", "members", "news", "media"]).default("media"),
+      folder: z
+        .enum(["sponsors", "teams", "members", "news", "media"])
+        .default("media"),
     }),
   )
   .handler(async ({ data }) => handleGetPresignedUrl(data));

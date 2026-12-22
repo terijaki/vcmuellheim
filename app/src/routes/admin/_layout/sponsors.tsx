@@ -36,7 +36,8 @@ import dayjs from "dayjs";
 import { Globe, Pencil, Plus, Trash2, Upload, X } from "lucide-react";
 import { useState } from "react";
 
-const bytesToMB = (bytes: number, decimals = 1) => (bytes / (1024 * 1024)).toFixed(decimals);
+const bytesToMB = (bytes: number, decimals = 1) =>
+  (bytes / (1024 * 1024)).toFixed(decimals);
 
 const defaultFormValues = {
   id: undefined as string | undefined,
@@ -88,7 +89,12 @@ function CurrentLogoDisplay({
           </Button>
         </Group>
         <Card withBorder p="md" bg="blumine" c="white">
-          <Image src={previewUrl} height={120} fit="contain" alt="Neue Logo-Vorschau" />
+          <Image
+            src={previewUrl}
+            height={120}
+            fit="contain"
+            alt="Neue Logo-Vorschau"
+          />
           <Text size="xs" mt="xs" ta="center" opacity={0.7}>
             Neues Logo: {logoFile.name}
           </Text>
@@ -110,7 +116,9 @@ function CurrentLogoDisplay({
               size="xs"
               variant="light"
               leftSection={<Upload size={14} />}
-              onClick={() => document.getElementById("logo-file-input")?.click()}
+              onClick={() =>
+                document.getElementById("logo-file-input")?.click()
+              }
             >
               Ersetzen
             </Button>
@@ -127,7 +135,12 @@ function CurrentLogoDisplay({
         </Group>
         <Card withBorder p="md" bg="blumine">
           {logoUrl ? (
-            <Image src={logoUrl} height={120} fit="contain" alt="Aktuelles Logo" />
+            <Image
+              src={logoUrl}
+              height={120}
+              fit="contain"
+              alt="Aktuelles Logo"
+            />
           ) : (
             <div
               style={{
@@ -221,7 +234,10 @@ function CurrentLogoDisplay({
           style={{ pointerEvents: "none" }}
         >
           <Dropzone.Accept>
-            <Upload size={50} style={{ color: "var(--mantine-color-blue-6)" }} />
+            <Upload
+              size={50}
+              style={{ color: "var(--mantine-color-blue-6)" }}
+            />
           </Dropzone.Accept>
           <Dropzone.Reject>
             <X size={50} style={{ color: "var(--mantine-color-red-6)" }} />
@@ -261,9 +277,13 @@ function SponsorsPage() {
     data: sponsors,
     isLoading,
     refetch,
-  } = useQuery({ queryKey: ["sponsors", "list"], queryFn: () => listSponsorsFn() });
+  } = useQuery({
+    queryKey: ["sponsors", "list"],
+    queryFn: () => listSponsorsFn(),
+  });
   const createMutation = useMutation({
-    mutationFn: (data: Parameters<typeof createSponsorFn>[0]["data"]) => createSponsorFn({ data }),
+    mutationFn: (data: Parameters<typeof createSponsorFn>[0]["data"]) =>
+      createSponsorFn({ data }),
     onSuccess: () => {
       refetch();
       close();
@@ -274,12 +294,14 @@ function SponsorsPage() {
     onError: (error: unknown) => {
       setUploading(false);
       notification.error({
-        message: (error as Error).message || "Sponsor konnte nicht erstellt werden",
+        message:
+          (error as Error).message || "Sponsor konnte nicht erstellt werden",
       });
     },
   });
   const updateMutation = useMutation({
-    mutationFn: (data: Parameters<typeof updateSponsorFn>[0]["data"]) => updateSponsorFn({ data }),
+    mutationFn: (data: Parameters<typeof updateSponsorFn>[0]["data"]) =>
+      updateSponsorFn({ data }),
     onSuccess: () => {
       refetch();
       close();
@@ -290,12 +312,15 @@ function SponsorsPage() {
     onError: (error: unknown) => {
       setUploading(false);
       notification.error({
-        message: (error as Error).message || "Sponsor konnte nicht aktualisiert werden",
+        message:
+          (error as Error).message ||
+          "Sponsor konnte nicht aktualisiert werden",
       });
     },
   });
   const deleteMutation = useMutation({
-    mutationFn: (data: Parameters<typeof deleteSponsorFn>[0]["data"]) => deleteSponsorFn({ data }),
+    mutationFn: (data: Parameters<typeof deleteSponsorFn>[0]["data"]) =>
+      deleteSponsorFn({ data }),
     onSuccess: () => {
       refetch();
       close();
@@ -304,7 +329,8 @@ function SponsorsPage() {
     },
     onError: (error: unknown) => {
       notification.error({
-        message: (error as Error).message || "Sponsor konnte nicht gelöscht werden",
+        message:
+          (error as Error).message || "Sponsor konnte nicht gelöscht werden",
       });
     },
   });
@@ -337,10 +363,12 @@ function SponsorsPage() {
       const ttl = expiryDate ? Math.floor(dayjs(expiryDate).unix()) : undefined;
 
       const cleanedData = Object.fromEntries(
-        Object.entries({ ...formFields, logoS3Key, ttl }).filter(([key, value]) => {
-          if (key === "logoS3Key" || key === "ttl") return true;
-          return value !== "" && value !== undefined;
-        }),
+        Object.entries({ ...formFields, logoS3Key, ttl }).filter(
+          ([key, value]) => {
+            if (key === "logoS3Key" || key === "ttl") return true;
+            return value !== "" && value !== undefined;
+          },
+        ),
       );
 
       if (currentEditingId) {
@@ -358,14 +386,16 @@ function SponsorsPage() {
         createMutation.mutate(
           Object.fromEntries(
             Object.entries(cleanedData).filter(
-              ([, value]) => value !== null && value !== undefined && value !== "",
+              ([, value]) =>
+                value !== null && value !== undefined && value !== "",
             ),
           ) as SponsorInput,
         );
       }
     } catch (error) {
       notification.error({
-        message: error instanceof Error ? error.message : "Ein Fehler ist aufgetreten",
+        message:
+          error instanceof Error ? error.message : "Ein Fehler ist aufgetreten",
       });
       setUploading(false);
     }
@@ -403,7 +433,12 @@ function SponsorsPage() {
         <Button onClick={handleOpenNew} leftSection={<Plus />} visibleFrom="sm">
           Neuer Sponsor
         </Button>
-        <ActionIcon onClick={handleOpenNew} hiddenFrom="sm" variant="filled" radius="xl">
+        <ActionIcon
+          onClick={handleOpenNew}
+          hiddenFrom="sm"
+          variant="filled"
+          radius="xl"
+        >
           <Plus size={20} />
         </ActionIcon>
       </Group>
@@ -507,7 +542,11 @@ function SponsorsPage() {
                     variant="filled"
                     type="button"
                     onClick={() => void handleSubmit(formData)}
-                    loading={uploading || createMutation.isPending || updateMutation.isPending}
+                    loading={
+                      uploading ||
+                      createMutation.isPending ||
+                      updateMutation.isPending
+                    }
                     disabled={!formData.name}
                   >
                     {editingId ? "Aktualisieren" : "Erstellen"}
@@ -571,7 +610,13 @@ function SponsorCard({
     <Card shadow="sm" padding="lg" radius="md" withBorder>
       <Card.Section withBorder bg="blumine">
         {logoUrl ? (
-          <Image src={logoUrl} height={160} alt={sponsor.name} fit="contain" p="md" />
+          <Image
+            src={logoUrl}
+            height={160}
+            alt={sponsor.name}
+            fit="contain"
+            p="md"
+          />
         ) : (
           <div
             style={{
@@ -629,7 +674,10 @@ function SponsorCard({
             fw={500}
           >
             <Group gap="xs">
-              <Globe size={14} style={{ color: "var(--mantine-color-turquoise-2)" }} />
+              <Globe
+                size={14}
+                style={{ color: "var(--mantine-color-turquoise-2)" }}
+              />
               {getDomainFromUrl(sponsor.websiteUrl)}
             </Group>
           </Anchor>

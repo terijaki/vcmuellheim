@@ -54,7 +54,13 @@ export default function ClubLogo({
   }
 
   return (
-    <Flex justify="center" align="center" w={size} h={size} style={{ flexShrink: 0 }}>
+    <Flex
+      justify="center"
+      align="center"
+      w={size}
+      h={size}
+      style={{ flexShrink: 0 }}
+    >
       <Image
         src={logoUrl}
         alt={`Logo: ${label || "Vereinlogo"}`}
@@ -73,7 +79,14 @@ export default function ClubLogo({
 
 export function ClubLogoFallback({ size = 24 }: { size?: number }) {
   return (
-    <Flex pos="relative" justify="center" align="center" w={size} h={size} c="lion">
+    <Flex
+      pos="relative"
+      justify="center"
+      align="center"
+      w={size}
+      h={size}
+      c="lion"
+    >
       <Ball />
     </Flex>
   );

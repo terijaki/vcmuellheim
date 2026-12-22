@@ -21,7 +21,8 @@ export function buildOtpEmailSubject(clubShortName: string): string {
 }
 
 export function buildOtpEmailHtml(options: OtpEmailOptions): string {
-  const { otp, otpLoginLink, clubShortName, domain, expirationMinutes } = options;
+  const { otp, otpLoginLink, clubShortName, domain, expirationMinutes } =
+    options;
 
   return `<p>Hallo,</p>
 <p>dein Anmeldecode für das ${clubShortName} CMS lautet:</p>
@@ -40,7 +41,8 @@ export function buildOtpEmailHtml(options: OtpEmailOptions): string {
 }
 
 export function buildOtpEmailText(options: OtpEmailOptions): string {
-  const { otp, otpLoginLink, clubShortName, domain, expirationMinutes } = options;
+  const { otp, otpLoginLink, clubShortName, domain, expirationMinutes } =
+    options;
 
   return `Dein Anmeldecode für das ${clubShortName} CMS: ${otp}
 

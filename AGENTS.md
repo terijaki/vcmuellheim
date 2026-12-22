@@ -14,22 +14,22 @@ Subfolder-level `AGENTS.md` files contain additional context for specific areas 
 
 ## Commands you will use often
 
-- **Install deps:** `vp install` at repo root.
+- **Install deps:** `bun install` at repo root.
 - **Run webapp locally:**
-  - `vpr dev` — start dev server with all secrets loaded from AWS SSM via varlock (requires AWS credentials, e.g. `aws sso login --profile vcm-dev`).
-  - `vp dev` — start dev server without secrets; auth endpoints will fail but other routes work.
-- **Build:** `vp build`.
+  - `bun run dev` — start dev server with all secrets loaded from AWS SSM via varlock (requires AWS credentials, e.g. `aws sso login --profile vcm-dev`).
+  - `bun run dev:app` — start dev server without secrets; auth endpoints will fail but other routes work.
+- **Build:** `bun run build`.
 - **Lint / format / typecheck:**
-  - `vp check` / `vp check --fix` (lint + format + typecheck)
-  - `vpr verify` (combined check + tests)
-- **Tests:** `vp test` (or `vp test <path/to/test>` for a single file).
-- **DB / scripts:** `vpr db:seed` (feature-branch seed API), `vpr db:seed:sams`
-- **CDK:** `vpr cdk:synth`, `vpr cdk:deploy`, `vpr cdk:deploy:all` (dev scripts use AWS profile `vcm-dev`; prod scripts use `vcm-prod`). Authenticate via AWS SSO before running CDK commands — see `docs/SETUP.md` for setup instructions.
-- **WebApp build prep:** `vp build` (outputs `.output/` with Nitro server + static assets).
+  - `bun lint`, `bun fmt --check`, `bun check` (or `bun run check:fix` to auto-fix)
+  - `bun run verify` (combined format/lint/typecheck + tests)
+- **Tests:** `bun run test` (Vitest; or `bun run test <path/to/test>` for a single file). Do not use `bun test` yet (Phase 2).
+- **DB / scripts:** `bun run db:seed` (feature-branch seed API), `bun run db:seed:sams`
+- **CDK:** `bun run cdk:synth:all`, `bun run cdk:deploy`, `bun run cdk:deploy:all` (dev scripts use AWS profile `vcm-dev`; prod scripts use `vcm-prod`). Authenticate via AWS SSO before running CDK commands — see `docs/SETUP.md` for setup instructions.
+- **WebApp build prep:** `bun run build` (outputs `.output/` with Nitro server + static assets).
 
 ## Global codebase conventions
 
-- **Formatting & linting:** Use Vite+ (Oxlint + Oxfmt). Run `vp check` to validate, `vp check --fix` to auto-fix.
+- **Formatting & linting:** Use Bun 1.5 native `bun lint` / `bun fmt` (configured in `bunfig.toml`). Run `bun lint && bun fmt --check && bun check` to validate, or `bun run check:fix` to auto-fix.
 - **Strings & style:** double quotes, semicolons, 2-space indentation.
 - **Auth docs:** better-auth LLM documentation is available at https://better-auth.com/llms.txt.
 - **Types:** prefer `import type` where applicable; keep `tsconfig.json` settings in mind when adding exports.
@@ -41,7 +41,7 @@ Subfolder-level `AGENTS.md` files contain additional context for specific areas 
 
 ## What NOT to change / be cautious about
 
-- Don't change project-wide Vite+, bun workspace, or CDK bootstrapping without coordinating — these affect CI and deployments.
+- Don't change project-wide Bun, Vite, Vitest, or CDK bootstrapping without coordinating — these affect CI and deployments.
 - Avoid introducing new runtime dependencies lightly; prefer reusing packages listed in `package.json` catalog.
 
 ## When creating code suggestions

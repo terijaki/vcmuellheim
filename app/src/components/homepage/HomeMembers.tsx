@@ -61,8 +61,13 @@ export default function HomeMembers({
   const board = data?.board ?? [];
   const trainers = data?.trainers ?? [];
   const officials = data?.officials ?? [];
-  const tabs = buildFunktionaereTabs({ board, trainers, officials }, shuffleSeed);
-  const resolvedTab: FunktionaereTabId = tabs.some((tab) => tab.id === activeTab)
+  const tabs = buildFunktionaereTabs(
+    { board, trainers, officials },
+    shuffleSeed,
+  );
+  const resolvedTab: FunktionaereTabId = tabs.some(
+    (tab) => tab.id === activeTab,
+  )
     ? activeTab
     : "alle";
 
@@ -103,7 +108,11 @@ export default function HomeMembers({
 
           {tabs.map((tab) => (
             <Tabs.Panel key={tab.id} value={tab.id} pt="md">
-              <FunktionaereGrid members={tab.members} tabId={tab.id} trainers={trainers} />
+              <FunktionaereGrid
+                members={tab.members}
+                tabId={tab.id}
+                trainers={trainers}
+              />
             </Tabs.Panel>
           ))}
         </Tabs>
@@ -126,12 +135,20 @@ function FunktionaereGrid({
   }
 
   return (
-    <SimpleGrid cols={{ base: 2, sm: 3, md: 5 }} spacing="sm" verticalSpacing="sm">
+    <SimpleGrid
+      cols={{ base: 2, sm: 3, md: 5 }}
+      spacing="sm"
+      verticalSpacing="sm"
+    >
       {members.map((member) => (
         <FunktionaereCard
           key={member.id}
           member={member}
-          roleLine={roleLineForTab(tabId, member, isTrainerMember(member, trainers))}
+          roleLine={roleLineForTab(
+            tabId,
+            member,
+            isTrainerMember(member, trainers),
+          )}
         />
       ))}
     </SimpleGrid>
@@ -145,7 +162,13 @@ function FunktionaereCard({
   member: FunktionaereMember & { avatarUrl?: string };
   roleLine?: string;
 }) {
-  const { id, name, proxyEmail, avatarS3Key, avatarUrl: signedAvatarUrl } = member;
+  const {
+    id,
+    name,
+    proxyEmail,
+    avatarS3Key,
+    avatarUrl: signedAvatarUrl,
+  } = member;
   const { data: fetchedAvatarUrl } = useFileUrl(
     signedAvatarUrl ? undefined : (avatarS3Key ?? undefined),
   );

@@ -11,7 +11,8 @@ export const Route = createFileRoute("/sitemap.xml")({
           entries = await collectSitemapEntries();
         } catch (error) {
           console.error("sitemap.xml: collect failed", error);
-          const { STATIC_SITEMAP_PATHS } = await import("@webapp/utils/sitemap-xml");
+          const { STATIC_SITEMAP_PATHS } =
+            await import("@webapp/utils/sitemap-xml");
           entries = STATIC_SITEMAP_PATHS.map((path) => ({ path }));
         }
 

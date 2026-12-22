@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import { numberToGermanWord } from "./numberToGermanWord";
 
 const expectedPlain = [
@@ -218,7 +218,9 @@ describe("numberToGermanWord", () => {
   it.each(expectedIndefiniteEine.map((word, index) => [index, word] as const))(
     "matches num-words-de for %i with indefinite_eine",
     (index, expected) => {
-      expect(numberToGermanWord(index, { uppercase: false, indefinite_eine: true })).toBe(expected);
+      expect(
+        numberToGermanWord(index, { uppercase: false, indefinite_eine: true }),
+      ).toBe(expected);
     },
   );
 
@@ -232,7 +234,9 @@ describe("numberToGermanWord", () => {
   });
 
   it("uses eine for 1 with indefinite_eine", () => {
-    expect(numberToGermanWord(1, { uppercase: false, indefinite_eine: true })).toBe("eine");
+    expect(
+      numberToGermanWord(1, { uppercase: false, indefinite_eine: true }),
+    ).toBe("eine");
     expect(numberToGermanWord(1, { uppercase: false })).toBe("eins");
   });
 

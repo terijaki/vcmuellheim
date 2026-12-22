@@ -20,12 +20,24 @@ type InstagramCardProps = BeholdPost & {
   tabVisible?: boolean;
 };
 
-export default function InstagramCard({ tabVisible = true, ...post }: InstagramCardProps) {
+export default function InstagramCard({
+  tabVisible = true,
+  ...post
+}: InstagramCardProps) {
   const [isHovered, setIsHovered] = useState(false);
   const [videoLoaded, setVideoLoaded] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  const { id, prunedCaption, sizes, permalink, hashtags, mediaType, mediaUrl, altText } = post;
+  const {
+    id,
+    prunedCaption,
+    sizes,
+    permalink,
+    hashtags,
+    mediaType,
+    mediaUrl,
+    altText,
+  } = post;
 
   const isVideo = mediaType === "VIDEO";
 
@@ -132,7 +144,10 @@ export default function InstagramCard({ tabVisible = true, ...post }: InstagramC
         h="100%"
         style={{ flex: 1, minWidth: 0, minHeight: 0, overflow: "hidden" }}
       >
-        <Text lineClamp={captionLineClamp(hashtags.length)} style={{ flex: 1, minHeight: 0 }}>
+        <Text
+          lineClamp={captionLineClamp(hashtags.length)}
+          style={{ flex: 1, minHeight: 0 }}
+        >
           {prunedCaption}
         </Text>
         {hashtags.length > 0 && (

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import {
   compareLiveTickerMatches,
   sortLiveTickerMatches,
@@ -6,7 +6,8 @@ import {
 } from "./liveTickerSort";
 
 const makeSortable = (
-  overrides: Partial<LiveTickerMatchSortKey> & Pick<LiveTickerMatchSortKey, "matchUuid">,
+  overrides: Partial<LiveTickerMatchSortKey> &
+    Pick<LiveTickerMatchSortKey, "matchUuid">,
 ): LiveTickerMatchSortKey => ({
   isFinished: false,
   matchDate: "2026-12-05",
@@ -16,7 +17,11 @@ const makeSortable = (
 
 describe("compareLiveTickerMatches", () => {
   it("lists ongoing matches before finished ones regardless of start time", () => {
-    const ongoing = makeSortable({ matchUuid: "live-late", matchTime: "20:00", isFinished: false });
+    const ongoing = makeSortable({
+      matchUuid: "live-late",
+      matchTime: "20:00",
+      isFinished: false,
+    });
     const finished = makeSortable({
       matchUuid: "done-early",
       matchTime: "10:00",
@@ -28,8 +33,16 @@ describe("compareLiveTickerMatches", () => {
   });
 
   it("sorts by start time within the same status group", () => {
-    const earlier = makeSortable({ matchUuid: "a", matchTime: "14:00", isFinished: false });
-    const later = makeSortable({ matchUuid: "b", matchTime: "18:00", isFinished: false });
+    const earlier = makeSortable({
+      matchUuid: "a",
+      matchTime: "14:00",
+      isFinished: false,
+    });
+    const later = makeSortable({
+      matchUuid: "b",
+      matchTime: "18:00",
+      isFinished: false,
+    });
 
     expect(compareLiveTickerMatches(earlier, later)).toBeLessThan(0);
   });
@@ -45,17 +58,30 @@ describe("compareLiveTickerMatches", () => {
 describe("sortLiveTickerMatches", () => {
   it("orders ongoing first, then finished, each by start time", () => {
     const input = [
-      makeSortable({ matchUuid: "done-late", matchTime: "20:00", isFinished: true }),
-      makeSortable({ matchUuid: "live-late", matchTime: "18:00", isFinished: false }),
-      makeSortable({ matchUuid: "done-early", matchTime: "12:00", isFinished: true }),
-      makeSortable({ matchUuid: "live-early", matchTime: "14:00", isFinished: false }),
+      makeSortable({
+        matchUuid: "done-late",
+        matchTime: "20:00",
+        isFinished: true,
+      }),
+      makeSortable({
+        matchUuid: "live-late",
+        matchTime: "18:00",
+        isFinished: false,
+      }),
+      makeSortable({
+        matchUuid: "done-early",
+        matchTime: "12:00",
+        isFinished: true,
+      }),
+      makeSortable({
+        matchUuid: "live-early",
+        matchTime: "14:00",
+        isFinished: false,
+      }),
     ];
 
-    expect(sortLiveTickerMatches(input).map((match) => match.matchUuid)).toEqual([
-      "live-early",
-      "live-late",
-      "done-early",
-      "done-late",
-    ]);
+    expect(
+      sortLiveTickerMatches(input).map((match) => match.matchUuid),
+    ).toEqual(["live-early", "live-late", "done-early", "done-late"]);
   });
 });

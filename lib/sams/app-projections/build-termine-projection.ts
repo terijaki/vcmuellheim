@@ -1,4 +1,7 @@
-import type { SamsProjectionMatchInput, AppTermineMatchInput } from "@/lib/db/schemas";
+import type {
+  SamsProjectionMatchInput,
+  AppTermineMatchInput,
+} from "@/lib/db/schemas";
 import { matchInvolvesConfiguredSportsclub } from "@/utils/sams";
 import { isMatchHostedByOwnedTeam } from "@/utils/sams-match-filter";
 import { buildTermineMatchSortKey } from "./sort-keys";
@@ -19,7 +22,9 @@ export function buildTermineProjection(input: {
   const byUuid = new Map<string, AppTermineMatchRecord>();
 
   for (const match of input.matches) {
-    if (!matchInvolvesConfiguredSportsclub(match, input.configuredSportsclubUuids)) {
+    if (
+      !matchInvolvesConfiguredSportsclub(match, input.configuredSportsclubUuids)
+    ) {
       continue;
     }
 
@@ -29,11 +34,17 @@ export function buildTermineProjection(input: {
 
     const isHomeGame = isMatchHostedByOwnedTeam(match, input.ownedTeamUuids);
     const leagueName =
-      (match.leagueUuid ? input.leagueNameByUuid.get(match.leagueUuid) : undefined) ?? undefined;
+      (match.leagueUuid
+        ? input.leagueNameByUuid.get(match.leagueUuid)
+        : undefined) ?? undefined;
 
     byUuid.set(match.uuid, {
       datasetId: input.datasetId,
-      matchSortKey: buildTermineMatchSortKey(match.hasResult, match.date, match.uuid),
+      matchSortKey: buildTermineMatchSortKey(
+        match.hasResult,
+        match.date,
+        match.uuid,
+      ),
       type: "apptermine",
       matchUuid: match.uuid,
       ...(match.date ? { date: match.date } : {}),
@@ -41,8 +52,12 @@ export function buildTermineProjection(input: {
       ...(match.series ? { series: match.series } : {}),
       ...(match.leagueUuid ? { leagueUuid: match.leagueUuid } : {}),
       ...(leagueName ? { leagueName } : {}),
-      ...(match.competitionUuid ? { competitionUuid: match.competitionUuid } : {}),
-      ...(match.competitionName ? { competitionName: match.competitionName } : {}),
+      ...(match.competitionUuid
+        ? { competitionUuid: match.competitionUuid }
+        : {}),
+      ...(match.competitionName
+        ? { competitionName: match.competitionName }
+        : {}),
       ...(match.seasonUuid ? { seasonUuid: match.seasonUuid } : {}),
       team1: match.team1,
       team2: match.team2,

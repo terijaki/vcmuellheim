@@ -27,7 +27,10 @@ export function mulberry32(seed: number): () => number {
  * Pure Fisher–Yates shuffle seeded by a string (e.g. YYYY-MM-DD).
  * Does not mutate the input array.
  */
-export function seededShuffle<T>(items: readonly T[], seed: string = DEFAULT_SHUFFLE_SEED): T[] {
+export function seededShuffle<T>(
+  items: readonly T[],
+  seed: string = DEFAULT_SHUFFLE_SEED,
+): T[] {
   const result = [...items];
   const random = mulberry32(hashStringFnv1a(seed));
   for (let i = result.length - 1; i > 0; i--) {

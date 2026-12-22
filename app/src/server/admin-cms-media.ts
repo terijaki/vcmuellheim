@@ -1,4 +1,7 @@
-import { isAllowedMediaS3Key, isUnsafeMediaS3Key } from "@/lib/media/image-processing";
+import {
+  isAllowedMediaS3Key,
+  isUnsafeMediaS3Key,
+} from "@/lib/media/image-processing";
 import type { ApiKeyScope } from "./api-keys.server";
 
 export const CMS_NEWS_S3_PREFIX = "news/" as const;
@@ -6,7 +9,9 @@ export const CMS_TEAMS_S3_PREFIX = "teams/" as const;
 
 export type CmsMediaUploadFolder = "news" | "teams";
 
-export function cmsMediaScopeForFolder(folder: CmsMediaUploadFolder): ApiKeyScope {
+export function cmsMediaScopeForFolder(
+  folder: CmsMediaUploadFolder,
+): ApiKeyScope {
   return folder;
 }
 
@@ -36,7 +41,9 @@ export function validateTeamPictureS3Keys(keys: string[]): string | null {
   return validateCmsMediaS3KeysUnderPrefix(keys, CMS_TEAMS_S3_PREFIX);
 }
 
-export function resolveCmsMediaFolderFromS3Key(s3Key: string): CmsMediaUploadFolder | null {
+export function resolveCmsMediaFolderFromS3Key(
+  s3Key: string,
+): CmsMediaUploadFolder | null {
   if (isUnsafeMediaS3Key(s3Key)) {
     return null;
   }

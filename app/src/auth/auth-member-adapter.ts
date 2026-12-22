@@ -8,7 +8,9 @@ import { memberRepository } from "@/lib/db/repositories/member-repository";
 type MemberRecord = Record<string, unknown>;
 
 function toAuthView(member: MemberRecord): MemberRecord {
-  const { privateEmail, ...rest } = member as { privateEmail?: unknown } & MemberRecord;
+  const { privateEmail, ...rest } = member as {
+    privateEmail?: unknown;
+  } & MemberRecord;
   return { ...rest, email: privateEmail ?? "", emailVerified: true };
 }
 
@@ -32,7 +34,8 @@ export const memberAuthAdapter = createAdapterFactory({
         const item = await memberRepository.getById(idWhere.value as string);
         if (!item) return null;
         const member = item as MemberRecord;
-        if (member.authRole !== "Admin" && member.authRole !== "Moderator") return null;
+        if (member.authRole !== "Admin" && member.authRole !== "Moderator")
+          return null;
         const result = toAuthView(member);
         return applySelect(result, select) as ReturnType<typeof Object.assign>;
       }
@@ -41,20 +44,24 @@ export const memberAuthAdapter = createAdapterFactory({
       if (emailWhere) {
         const inputEmail = emailWhere.value as string;
 
-        const privateMatchRaw = await memberRepository.getByPrivateEmail(inputEmail);
+        const privateMatchRaw =
+          await memberRepository.getByPrivateEmail(inputEmail);
         if (
           privateMatchRaw &&
-          (privateMatchRaw.authRole === "Admin" || privateMatchRaw.authRole === "Moderator")
+          (privateMatchRaw.authRole === "Admin" ||
+            privateMatchRaw.authRole === "Moderator")
         ) {
           return applySelect(toAuthView(privateMatchRaw), select) as ReturnType<
             typeof Object.assign
           >;
         }
 
-        const proxyMatchRaw = await memberRepository.getByProxyEmail(inputEmail);
+        const proxyMatchRaw =
+          await memberRepository.getByProxyEmail(inputEmail);
         if (
           proxyMatchRaw &&
-          (proxyMatchRaw.authRole === "Admin" || proxyMatchRaw.authRole === "Moderator")
+          (proxyMatchRaw.authRole === "Admin" ||
+            proxyMatchRaw.authRole === "Moderator")
         ) {
           // better-auth 1.7.16+ findUserByEmail rejects the row unless result.email
           // normalizes equal to the lookup input. Keep privateEmail as email for

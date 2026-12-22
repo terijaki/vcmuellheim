@@ -14,7 +14,13 @@ export const baseEntityFields = {
 } as const;
 
 /** Scope granted to a CMS API key. New areas are added here and chosen only when creating a key. */
-export const apiKeyScopeSchema = z.enum(["news", "events", "volunteerEvents", "bus", "teams"]);
+export const apiKeyScopeSchema = z.enum([
+  "news",
+  "events",
+  "volunteerEvents",
+  "bus",
+  "teams",
+]);
 
 /** One or more scopes on a key. Legacy single-string values are coerced to a one-element array. */
 export const apiKeyScopesSchema = z.preprocess((value) => {
@@ -26,7 +32,10 @@ export const apiKeyScopesSchema = z.preprocess((value) => {
 /** Hashed CMS API key. The bearer token itself is never stored. */
 export const apiKeySchema = z.object({
   id: z.uuid(),
-  type: z.literal("apiKey").default("apiKey").describe("Entity type discriminator"),
+  type: z
+    .literal("apiKey")
+    .default("apiKey")
+    .describe("Entity type discriminator"),
   label: z.string().trim().min(1).max(100),
   memberId: z.uuid(),
   scope: apiKeyScopesSchema,
@@ -51,13 +60,21 @@ export const createApiKeyInputSchema = z.object({
 /** News article schema */
 export const newsSchema = z.object({
   ...baseEntityFields,
-  type: z.literal("article").describe("Entity type, primary key for GSI queries"),
+  type: z
+    .literal("article")
+    .describe("Entity type, primary key for GSI queries"),
   title: z.string().min(1).max(200),
   slug: z.string().min(1).max(200),
-  content: z.string().min(1).describe("Tiptap rich text content in HTML format"),
+  content: z
+    .string()
+    .min(1)
+    .describe("Tiptap rich text content in HTML format"),
   excerpt: z.string().max(500).optional(),
   status: z.enum(["draft", "published", "archived"]),
-  imageS3Keys: z.array(z.string()).optional().describe("Array of S3 keys for image gallery"),
+  imageS3Keys: z
+    .array(z.string())
+    .optional()
+    .describe("Array of S3 keys for image gallery"),
   tags: z.array(z.string()).optional(),
 });
 
@@ -71,8 +88,16 @@ export const eventSchema = z.object({
   endDate: z.iso.datetime().optional(),
   location: z.string().optional(),
   variant: z.string().optional(),
-  teamIds: z.array(z.uuid()).optional().describe("Associated team IDs, to filter events by teams"),
-  ttl: z.number().int().positive().optional().describe("Unix timestamp for DynamoDB TTL"),
+  teamIds: z
+    .array(z.uuid())
+    .optional()
+    .describe("Associated team IDs, to filter events by teams"),
+  ttl: z
+    .number()
+    .int()
+    .positive()
+    .optional()
+    .describe("Unix timestamp for DynamoDB TTL"),
 });
 
 /** Erfahrung / Spielniveau a team is aimed at. */
@@ -119,13 +144,18 @@ export const teamSchema = z.object({
 /** Member schema */
 export const memberSchema = z.object({
   ...baseEntityFields,
-  type: z.literal("member").default("member").describe("Entity type, primary key for GSI queries"),
+  type: z
+    .literal("member")
+    .default("member")
+    .describe("Entity type, primary key for GSI queries"),
   name: z.string().min(1).max(200),
   privateEmail: z
     .email()
     .trim()
     .optional()
-    .describe("Admin-only private destination email — never exposed in public responses"),
+    .describe(
+      "Admin-only private destination email — never exposed in public responses",
+    ),
   proxyEmail: z
     .email()
     .trim()
@@ -139,7 +169,9 @@ export const memberSchema = z.object({
   authRole: z
     .enum(["Admin", "Moderator"])
     .optional()
-    .describe("CMS admin role — when set, this member may log in to the admin panel"),
+    .describe(
+      "CMS admin role — when set, this member may log in to the admin panel",
+    ),
 });
 
 /** Media schema */
@@ -169,7 +201,12 @@ export const sponsorSchema = z.object({
   description: z.string().optional(),
   websiteUrl: z.url().optional(),
   logoS3Key: z.string().optional(),
-  ttl: z.number().int().positive().optional().describe("Unix timestamp for DynamoDB TTL"),
+  ttl: z
+    .number()
+    .int()
+    .positive()
+    .optional()
+    .describe("Unix timestamp for DynamoDB TTL"),
 });
 
 /** Location schema */
@@ -189,7 +226,10 @@ export const locationSchema = z.object({
 /** Bus Booking schema */
 export const busSchema = z.object({
   id: z.uuid(),
-  type: z.literal("bus").default("bus").describe("Entity type, primary key for GSI queries"),
+  type: z
+    .literal("bus")
+    .default("bus")
+    .describe("Entity type, primary key for GSI queries"),
   driver: z.string().min(1),
   comment: z.string().optional(),
   from: z.iso.datetime(),
@@ -217,16 +257,26 @@ export type TrainingScheduleInput = z.infer<typeof trainingScheduleSchema>;
 /** SAMS club record (from provider `sams.club.updated` events) */
 export const samsClubSchema = z.object({
   sportsclubUuid: z.string().min(1),
-  type: z.literal("club").default("club").describe("Entity type discriminator for GSI queries"),
+  type: z
+    .literal("club")
+    .default("club")
+    .describe("Entity type discriminator for GSI queries"),
   name: z.string().min(1),
-  nameSlug: z.string().min(1).describe("URL-safe slug for case-insensitive queries"),
+  nameSlug: z
+    .string()
+    .min(1)
+    .describe("URL-safe slug for case-insensitive queries"),
   associationUuid: z.string().optional(),
   associationName: z.string().optional(),
   logoImageLink: z.string().optional(),
   logoS3Key: z.string().optional(),
   snapshotVersion: z.string().min(1).optional(),
   updatedAt: z.iso.datetime(),
-  ttl: z.number().int().positive().describe("Unix timestamp for DynamoDB TTL (1-year expiry)"),
+  ttl: z
+    .number()
+    .int()
+    .positive()
+    .describe("Unix timestamp for DynamoDB TTL (1-year expiry)"),
 });
 
 /** Seasonal cup/tournament team UUID that aliases a parent league team. */
@@ -239,9 +289,15 @@ export const samsTeamSeasonalAliasSchema = z.object({
 /** SAMS team record (from provider club-season team events) */
 export const samsTeamSchema = z.object({
   uuid: z.string().min(1),
-  type: z.literal("team").default("team").describe("Entity type discriminator for GSI queries"),
+  type: z
+    .literal("team")
+    .default("team")
+    .describe("Entity type discriminator for GSI queries"),
   name: z.string().min(1),
-  nameSlug: z.string().min(1).describe("URL-safe slug for case-insensitive queries"),
+  nameSlug: z
+    .string()
+    .min(1)
+    .describe("URL-safe slug for case-insensitive queries"),
   sportsclubUuid: z.string().min(1),
   associationUuid: z.string().min(1),
   leagueUuid: z.string().min(1),
@@ -253,7 +309,11 @@ export const samsTeamSchema = z.object({
   seasonName: z.string().min(1),
   snapshotVersion: z.string().min(1).optional(),
   updatedAt: z.iso.datetime(),
-  ttl: z.number().int().positive().describe("Unix timestamp for DynamoDB TTL (1-year expiry)"),
+  ttl: z
+    .number()
+    .int()
+    .positive()
+    .describe("Unix timestamp for DynamoDB TTL (1-year expiry)"),
 });
 
 export type SamsClubInput = z.infer<typeof samsClubSchema>;
@@ -268,7 +328,11 @@ export const samsClubLogoSchema = z.object({
     .describe("Entity type discriminator for logo index rows"),
   logoUrl: z.string().url().describe("HTTPS CDN logo URL from ranking entries"),
   updatedAt: z.iso.datetime(),
-  ttl: z.number().int().positive().describe("Unix timestamp for DynamoDB TTL (1-year expiry)"),
+  ttl: z
+    .number()
+    .int()
+    .positive()
+    .describe("Unix timestamp for DynamoDB TTL (1-year expiry)"),
 });
 
 export type SamsClubLogoInput = z.infer<typeof samsClubLogoSchema>;
@@ -280,9 +344,16 @@ export const samsTeamLogoSchema = z.object({
     .literal("samsteamlogo")
     .default("samsteamlogo")
     .describe("Entity type discriminator for team logo index rows"),
-  logoUrl: z.string().min(1).describe("HTTPS CDN or data URI logo URL from ranking entries"),
+  logoUrl: z
+    .string()
+    .min(1)
+    .describe("HTTPS CDN or data URI logo URL from ranking entries"),
   updatedAt: z.iso.datetime(),
-  ttl: z.number().int().positive().describe("Unix timestamp for DynamoDB TTL (1-year expiry)"),
+  ttl: z
+    .number()
+    .int()
+    .positive()
+    .describe("Unix timestamp for DynamoDB TTL (1-year expiry)"),
 });
 
 export type SamsTeamLogoInput = z.infer<typeof samsTeamLogoSchema>;
@@ -328,12 +399,19 @@ export const samsRosterOfficialSchema = z.object({
 /** SAMS team roster record — players + officials for the current season (synced from external SAMS API) */
 export const samsRosterSchema = z.object({
   teamUuid: z.string().min(1),
-  type: z.literal("roster").default("roster").describe("Entity type discriminator for GSI queries"),
+  type: z
+    .literal("roster")
+    .default("roster")
+    .describe("Entity type discriminator for GSI queries"),
   players: z.array(samsRosterPlayerSchema).default([]),
   officials: z.array(samsRosterOfficialSchema).default([]),
   snapshotVersion: z.string().min(1).optional(),
   updatedAt: z.iso.datetime(),
-  ttl: z.number().int().positive().describe("Unix timestamp for DynamoDB TTL (1-year expiry)"),
+  ttl: z
+    .number()
+    .int()
+    .positive()
+    .describe("Unix timestamp for DynamoDB TTL (1-year expiry)"),
 });
 
 export type SamsRosterInput = z.infer<typeof samsRosterSchema>;
@@ -345,7 +423,9 @@ export type RosterResponse = z.infer<typeof RosterResponseSchema>;
 
 /** Stored league match — provider `Match` projection, not a HAL DTO. */
 export const samsProjectionMatchSchema = matchProjectionSchema;
-export type SamsProjectionMatchInput = z.infer<typeof samsProjectionMatchSchema>;
+export type SamsProjectionMatchInput = z.infer<
+  typeof samsProjectionMatchSchema
+>;
 
 /** Club schedule projection — rolling match window for one club/season. */
 export const samsClubScheduleProjectionSchema = z.object({
@@ -362,7 +442,9 @@ export const samsClubScheduleProjectionSchema = z.object({
   ttl: z.number().int().positive(),
 });
 
-export type SamsClubScheduleProjectionInput = z.infer<typeof samsClubScheduleProjectionSchema>;
+export type SamsClubScheduleProjectionInput = z.infer<
+  typeof samsClubScheduleProjectionSchema
+>;
 
 /** League ranking projection row (RankingResponse teams entry shape). */
 export const samsProjectionRankingEntrySchema = z.object({
@@ -378,7 +460,9 @@ export const samsProjectionRankingEntrySchema = z.object({
   setLosses: z.number().nullish(),
 });
 
-export type SamsProjectionRankingEntryInput = z.infer<typeof samsProjectionRankingEntrySchema>;
+export type SamsProjectionRankingEntryInput = z.infer<
+  typeof samsProjectionRankingEntrySchema
+>;
 
 /** League ranking projection for one league/season. */
 export const samsLeagueRankingProjectionSchema = z.object({
@@ -395,7 +479,9 @@ export const samsLeagueRankingProjectionSchema = z.object({
   ttl: z.number().int().positive(),
 });
 
-export type SamsLeagueRankingProjectionInput = z.infer<typeof samsLeagueRankingProjectionSchema>;
+export type SamsLeagueRankingProjectionInput = z.infer<
+  typeof samsLeagueRankingProjectionSchema
+>;
 
 // ---------------------------------------------------------------------------
 // Application read models (Tabelle / Termine) — written at SAMS sync time
@@ -473,7 +559,9 @@ export type HeimspielCard = z.infer<typeof heimspielCardSchema>;
 
 export const appHeimspieleSchema = z.object({
   datasetId: z.string().min(1),
-  documentKey: z.literal(HEIMSPIELE_DOCUMENT_KEY).default(HEIMSPIELE_DOCUMENT_KEY),
+  documentKey: z
+    .literal(HEIMSPIELE_DOCUMENT_KEY)
+    .default(HEIMSPIELE_DOCUMENT_KEY),
   type: z.literal("appheimspiele").default("appheimspiele"),
   games: z.array(heimspielCardSchema).default([]),
   updatedAt: z.iso.datetime(),
@@ -483,7 +571,12 @@ export const appHeimspieleSchema = z.object({
 export type AppHeimspieleInput = z.infer<typeof appHeimspieleSchema>;
 
 /** Content-table section keys for homepage read documents. */
-export const publicSnapshotSectionSchema = z.enum(["events", "news", "sponsors", "members"]);
+export const publicSnapshotSectionSchema = z.enum([
+  "events",
+  "news",
+  "sponsors",
+  "members",
+]);
 
 export type PublicSnapshotSection = z.infer<typeof publicSnapshotSectionSchema>;
 
@@ -510,9 +603,12 @@ export const volunteerRoleSchema = z
     maxCapacity: z.number().int().min(1).optional(),
     minAge: z.number().int().min(0).max(120).optional(),
   })
-  .refine((r) => r.maxCapacity === undefined || r.maxCapacity >= r.minCapacity, {
-    message: "maxCapacity muss größer oder gleich minCapacity sein",
-  });
+  .refine(
+    (r) => r.maxCapacity === undefined || r.maxCapacity >= r.minCapacity,
+    {
+      message: "maxCapacity muss größer oder gleich minCapacity sein",
+    },
+  );
 
 /** Shift within a volunteer event */
 export const volunteerShiftSchema = z.object({
@@ -523,13 +619,28 @@ export const volunteerShiftSchema = z.object({
   archivedAt: z.iso
     .datetime()
     .optional()
-    .describe("Set when the shift is archived; hides it from public signup form"),
+    .describe(
+      "Set when the shift is archived; hides it from public signup form",
+    ),
   roles: z.array(volunteerRoleSchema),
 });
 
 /** EU kids (height cm) + adult unisex t-shirt sizes for volunteer signup */
-export const VOLUNTEER_KIDS_T_SHIRT_SIZES = ["128", "140", "152", "164"] as const;
-export const VOLUNTEER_ADULT_T_SHIRT_SIZES = ["XS", "S", "M", "L", "XL", "XXL", "3XL"] as const;
+export const VOLUNTEER_KIDS_T_SHIRT_SIZES = [
+  "128",
+  "140",
+  "152",
+  "164",
+] as const;
+export const VOLUNTEER_ADULT_T_SHIRT_SIZES = [
+  "XS",
+  "S",
+  "M",
+  "L",
+  "XL",
+  "XXL",
+  "3XL",
+] as const;
 export const VOLUNTEER_T_SHIRT_SIZES = [
   ...VOLUNTEER_KIDS_T_SHIRT_SIZES,
   ...VOLUNTEER_ADULT_T_SHIRT_SIZES,
@@ -560,7 +671,9 @@ export const volunteerEventSchema = z.object({
     .email()
     .trim()
     .max(200)
-    .describe("Email of the event organizer — set as Reply-To on all volunteer emails"),
+    .describe(
+      "Email of the event organizer — set as Reply-To on all volunteer emails",
+    ),
   askForTShirtSize: z
     .boolean()
     .optional()
@@ -568,7 +681,9 @@ export const volunteerEventSchema = z.object({
   askForAssociation: z
     .boolean()
     .optional()
-    .describe("When true, the public signup form requires Vereinszugehörigkeit"),
+    .describe(
+      "When true, the public signup form requires Vereinszugehörigkeit",
+    ),
   shifts: z.array(volunteerShiftSchema),
   archivedAt: z.iso
     .datetime()
@@ -588,7 +703,9 @@ export const volunteerSignupDataSchema = z.object({
     .trim()
     .max(500)
     .optional()
-    .describe("Vereinszugehörigkeit — required when the event has askForAssociation enabled"),
+    .describe(
+      "Vereinszugehörigkeit — required when the event has askForAssociation enabled",
+    ),
   mobilePhone: z
     .string()
     .trim()
@@ -600,7 +717,9 @@ export const volunteerSignupDataSchema = z.object({
     .trim()
     .max(30)
     .optional()
-    .describe("Emergency contact phone number — required for minors (under 18 at shift start)"),
+    .describe(
+      "Emergency contact phone number — required for minors (under 18 at shift start)",
+    ),
   note: z
     .string()
     .trim()
@@ -609,7 +728,9 @@ export const volunteerSignupDataSchema = z.object({
     .describe("Optional free-text note from the volunteer"),
   tShirtSize: volunteerTShirtSizeSchema
     .optional()
-    .describe("T-shirt size — required when the event has askForTShirtSize enabled"),
+    .describe(
+      "T-shirt size — required when the event has askForTShirtSize enabled",
+    ),
   eventId: z.uuid(),
   shiftId: z.uuid(),
 });
@@ -631,10 +752,19 @@ export const volunteerSignupSchema = volunteerSignupDataSchema.extend({
 /** Short-lived verification token for confirming a volunteer signup */
 export const volunteerTokenSchema = z.object({
   id: z.uuid(),
-  type: z.literal("volunteerToken").default("volunteerToken").describe("Entity type discriminator"),
+  type: z
+    .literal("volunteerToken")
+    .default("volunteerToken")
+    .describe("Entity type discriminator"),
   eventId: z.uuid(),
-  signupData: volunteerSignupDataSchema.describe("Full signup payload carried by the token"),
-  ttl: z.number().int().positive().describe("Unix timestamp for DynamoDB TTL (72h expiry)"),
+  signupData: volunteerSignupDataSchema.describe(
+    "Full signup payload carried by the token",
+  ),
+  ttl: z
+    .number()
+    .int()
+    .positive()
+    .describe("Unix timestamp for DynamoDB TTL (72h expiry)"),
   createdAt: z.iso.datetime(),
 });
 
@@ -645,7 +775,9 @@ export const volunteerEventWritableSchema = volunteerEventSchema.omit({
 });
 
 export type VolunteerEventInput = z.infer<typeof volunteerEventSchema>;
-export type VolunteerEventWritableInput = z.infer<typeof volunteerEventWritableSchema>;
+export type VolunteerEventWritableInput = z.infer<
+  typeof volunteerEventWritableSchema
+>;
 export type VolunteerShiftInput = z.infer<typeof volunteerShiftSchema>;
 export type VolunteerRoleInput = z.infer<typeof volunteerRoleSchema>;
 export type VolunteerSignupInput = z.infer<typeof volunteerSignupSchema>;

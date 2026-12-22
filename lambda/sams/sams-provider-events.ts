@@ -5,7 +5,10 @@ import {
   type Match,
   type SamsEvent,
 } from "sams-provider-events";
-import type { SamsRosterOfficialInput, SamsRosterPlayerInput } from "@/lib/db/schemas";
+import type {
+  SamsRosterOfficialInput,
+  SamsRosterPlayerInput,
+} from "@/lib/db/schemas";
 import type { SamsRepositories } from "@/lib/sams/repositories/create-sams-repositories";
 import type { SamsScheduleProjectionMeta } from "@/lib/sams/repositories/sams-schedule-projection-repository";
 import { createSamsRepositories } from "@/lib/sams/repositories";
@@ -18,7 +21,10 @@ import {
 import { mergeClubScheduleProjectionMatches } from "@/utils/sams-club-schedule-window";
 import { slugify } from "@/utils/slugify";
 import { parseLambdaEnv } from "../utils/env";
-import { createDynamoDocClient, createLambdaResources } from "../utils/resources";
+import {
+  createDynamoDocClient,
+  createLambdaResources,
+} from "../utils/resources";
 import { Sentry, wrapLambdaHandler } from "../utils/sentry";
 import { rebuildAppProjections } from "@/lib/sams/app-projections/rebuild-app-projections";
 import {
@@ -54,7 +60,9 @@ function mapRosterPlayers(
   return players.map((player) => ({
     uuid: player.uuid,
     name: player.name,
-    ...(player.jerseyNumber != null ? { jerseyNumber: player.jerseyNumber } : {}),
+    ...(player.jerseyNumber != null
+      ? { jerseyNumber: player.jerseyNumber }
+      : {}),
     ...(player.position ? { position: player.position } : {}),
     ...(player.portraitUrl ? { portraitImageLink: player.portraitUrl } : {}),
   }));
@@ -93,7 +101,8 @@ async function replaceClubSeasonTeams(
 
   const existingTeams = await repos.teams.listAll();
   const existingClubSeasonTeam = existingTeams.find(
-    (team) => team.sportsclubUuid === sportsclubUuid && team.seasonUuid === seasonUuid,
+    (team) =>
+      team.sportsclubUuid === sportsclubUuid && team.seasonUuid === seasonUuid,
   );
   if (existingClubSeasonTeam?.snapshotVersion === event.snapshotVersion) {
     logger.info("Skipping unchanged club-season teams projection", {
@@ -104,8 +113,11 @@ async function replaceClubSeasonTeams(
     return;
   }
   const teamUuidsInEvent = new Set(teams.map((team) => team.uuid));
-  const existingClubTeam = existingTeams.find((team) => team.sportsclubUuid === sportsclubUuid);
-  const associationUuid = club.associationUuid ?? existingClubTeam?.associationUuid;
+  const existingClubTeam = existingTeams.find(
+    (team) => team.sportsclubUuid === sportsclubUuid,
+  );
+  const associationUuid =
+    club.associationUuid ?? existingClubTeam?.associationUuid;
   if (!associationUuid) {
     throw new Error(
       `Missing associationUuid for club ${sportsclubUuid} in club-season-teams event`,
@@ -129,7 +141,9 @@ async function replaceClubSeasonTeams(
       .map((alias) => ({
         uuid: alias.uuid,
         seasonUuid: alias.seasonUuid,
-        ...(alias.competitionUuid ? { competitionUuid: alias.competitionUuid } : {}),
+        ...(alias.competitionUuid
+          ? { competitionUuid: alias.competitionUuid }
+          : {}),
       }));
 
     await repos.teams.upsert({
@@ -261,7 +275,10 @@ async function upsertClub(
   const nameSlug = club.slug || slugify(club.name);
   const slugMatches = await repos.clubs.queryByNameSlugPrefix(nameSlug);
   for (const staleClub of slugMatches) {
-    if (staleClub.sportsclubUuid !== club.uuid && staleClub.nameSlug === nameSlug) {
+    if (
+      staleClub.sportsclubUuid !== club.uuid &&
+      staleClub.nameSlug === nameSlug
+    ) {
       await repos.clubs.delete(staleClub.sportsclubUuid);
     }
   }
@@ -309,7 +326,12 @@ async function replaceClubSchedule(
       incomingProjectionMatches,
     );
     const ttl = unixTtlSecondsFromNow(SAMS_PROJECTION_TTL_DAYS);
-    await upsertMatchSideLogos(repos, matches, meta.projectedAt ?? isoTimestampNow(), ttl);
+    await upsertMatchSideLogos(
+      repos,
+      matches,
+      meta.projectedAt ?? isoTimestampNow(),
+      ttl,
+    );
     await repos.schedules.replace({
       sportsclubUuid,
       seasonUuid,
@@ -349,7 +371,12 @@ async function mergeMatchBlock(
   meta: SamsScheduleProjectionMeta,
 ): Promise<void> {
   const ttl = unixTtlSecondsFromNow(SAMS_PROJECTION_TTL_DAYS);
-  await upsertMatchSideLogos(repos, matches, meta.cachedAt ?? isoTimestampNow(), ttl);
+  await upsertMatchSideLogos(
+    repos,
+    matches,
+    meta.cachedAt ?? isoTimestampNow(),
+    ttl,
+  );
   await repos.schedules.mergeMatchesForClub(
     sportsclubUuid,
     seasonUuid,
@@ -369,7 +396,9 @@ export async function processSamsProviderEvent(
   repos: SamsRepositories = createSamsRepositories(docClient, TABLE_NAME),
 ): Promise<void> {
   if (RESERVED_EVENT_TYPES.has(event.type)) {
-    logger.info("Ignoring reserved SAMS provider event type", { type: event.type });
+    logger.info("Ignoring reserved SAMS provider event type", {
+      type: event.type,
+    });
     return;
   }
 
@@ -393,13 +422,21 @@ export async function processSamsProviderEvent(
       return;
 
     case SamsEventType.clubMatchScheduleUpdated: {
-      const { club, season, matches, projectedAt, cachedAt, isStale } = event.payload;
-      await replaceClubSchedule(repos, club.uuid, season.uuid, season.name, matches, {
-        snapshotVersion: event.snapshotVersion,
-        projectedAt,
-        cachedAt,
-        isStale,
-      });
+      const { club, season, matches, projectedAt, cachedAt, isStale } =
+        event.payload;
+      await replaceClubSchedule(
+        repos,
+        club.uuid,
+        season.uuid,
+        season.name,
+        matches,
+        {
+          snapshotVersion: event.snapshotVersion,
+          projectedAt,
+          cachedAt,
+          isStale,
+        },
+      );
       await rebuildAppReadModels(repos);
       return;
     }
@@ -413,29 +450,54 @@ export async function processSamsProviderEvent(
             match.team1.sportsclubUuid === sportsclubUuid ||
             match.team2.sportsclubUuid === sportsclubUuid,
         );
-        const seasonUuid = clubMatches.find((match) => match.seasonUuid)?.seasonUuid;
+        const seasonUuid = clubMatches.find(
+          (match) => match.seasonUuid,
+        )?.seasonUuid;
         if (!seasonUuid) continue;
-        await mergeMatchBlock(repos, sportsclubUuid, seasonUuid, undefined, clubMatches, {
-          snapshotVersion: event.snapshotVersion,
-          cachedAt,
-          isStale,
-        });
+        await mergeMatchBlock(
+          repos,
+          sportsclubUuid,
+          seasonUuid,
+          undefined,
+          clubMatches,
+          {
+            snapshotVersion: event.snapshotVersion,
+            cachedAt,
+            isStale,
+          },
+        );
       }
       await rebuildAppReadModels(repos);
       return;
     }
 
     case SamsEventType.leagueRankingUpdated: {
-      const { leagueUuid, seasonUuid, leagueName, seasonName, entries, cachedAt, isStale } =
-        event.payload;
-      if (await shouldSkipRanking(repos, leagueUuid, seasonUuid, event.snapshotVersion)) {
+      const {
+        leagueUuid,
+        seasonUuid,
+        leagueName,
+        seasonName,
+        entries,
+        cachedAt,
+        isStale,
+      } = event.payload;
+      if (
+        await shouldSkipRanking(
+          repos,
+          leagueUuid,
+          seasonUuid,
+          event.snapshotVersion,
+        )
+      ) {
         return;
       }
       const teams = entries.map(mapProviderRankingEntry);
       const logoUpdatedAt = isoTimestampNow();
       const logoTtl = unixTtlSecondsFromNow(SAMS_PROJECTION_TTL_DAYS);
       const teamsWithLogo = teams.filter(
-        (team): team is typeof team & { sportsclubUuid: string; logoUrl: string } =>
+        (
+          team,
+        ): team is typeof team & { sportsclubUuid: string; logoUrl: string } =>
           !!team.sportsclubUuid && !!team.logoUrl,
       );
       await Promise.all([
@@ -472,7 +534,9 @@ export async function processSamsProviderEvent(
     }
 
     default:
-      logger.info("Ignoring unknown SAMS provider event type", { type: event.type });
+      logger.info("Ignoring unknown SAMS provider event type", {
+        type: event.type,
+      });
   }
 }
 

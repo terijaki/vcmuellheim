@@ -15,7 +15,10 @@ export interface AdminSessionUser {
  * Exported for unit testing.
  */
 export function mapSessionUser(
-  user: { id: string; email: string; name?: string | null } & Record<string, unknown>,
+  user: { id: string; email: string; name?: string | null } & Record<
+    string,
+    unknown
+  >,
 ): AdminSessionUser {
   return {
     id: user.id,

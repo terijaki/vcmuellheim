@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import {
   APEX_URL,
   WWW_HOST,
@@ -73,7 +73,9 @@ describe("www-to-apex CloudFront Function", () => {
     if (!isRedirect(result)) {
       return;
     }
-    expect(result.headers?.location.value).toBe(`${APEX_URL}/spiele?season=2025&team=a`);
+    expect(result.headers?.location.value).toBe(
+      `${APEX_URL}/spiele?season=2025&team=a`,
+    );
   });
 
   it("preserves multi-value query parameters on www redirects", () => {
@@ -91,7 +93,9 @@ describe("www-to-apex CloudFront Function", () => {
     if (!isRedirect(result)) {
       return;
     }
-    expect(result.headers?.location.value).toBe(`${APEX_URL}/search?tag=indoor&tag=youth&q=volley`);
+    expect(result.headers?.location.value).toBe(
+      `${APEX_URL}/search?tag=indoor&tag=youth&q=volley`,
+    );
   });
 
   it("treats the www host as case-insensitive", () => {

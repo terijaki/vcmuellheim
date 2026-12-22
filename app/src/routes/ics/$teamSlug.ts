@@ -42,14 +42,19 @@ async function fetchCustomEvents(teamId?: string): Promise<Event[]> {
 function convertEventToIcs(event: Event, timestamp: Date): IcsEvent {
   const startTime = dayjs(event.startDate);
   const endTime = event.endDate ? dayjs(event.endDate) : undefined;
-  let duration: { hours: number; minutes?: number } | { minutes: number } = { hours: 2 };
+  let duration: { hours: number; minutes?: number } | { minutes: number } = {
+    hours: 2,
+  };
   if (endTime?.isValid()) {
     const durationMinutes = endTime.diff(startTime, "minute");
     if (durationMinutes > 0) {
       if (durationMinutes >= 60) {
         const hours = Math.floor(durationMinutes / 60);
         const remainingMinutes = durationMinutes % 60;
-        duration = remainingMinutes > 0 ? { hours, minutes: remainingMinutes } : { hours };
+        duration =
+          remainingMinutes > 0
+            ? { hours, minutes: remainingMinutes }
+            : { hours };
       } else {
         duration = { minutes: durationMinutes };
       }
@@ -78,7 +83,8 @@ function convertMatchToIcs(
   if (!startTime.isValid()) return null;
 
   const hostTeam =
-    match.host && (match.team1.uuid === match.host || match.team2.uuid === match.host)
+    match.host &&
+    (match.team1.uuid === match.host || match.team2.uuid === match.host)
       ? match.team1.uuid === match.host
         ? match.team1
         : match.team2
@@ -122,14 +128,17 @@ export const Route = createFileRoute("/ics/$teamSlug")({
     handlers: {
       GET: async ({ params }) => {
         try {
-          const teamSlug = (params.teamSlug || "all").replace(/\.ics$/i, "").toLowerCase();
+          const teamSlug = (params.teamSlug || "all")
+            .replace(/\.ics$/i, "")
+            .toLowerCase();
 
           let teamSamsUuids: string[] = [];
           let teamId: string | undefined;
           let teamLeagueName: string | undefined;
           let calendarTitle: string = Club.shortName;
 
-          const isClubWideCalendar = !teamSlug || teamSlug === "all" || teamSlug === "home";
+          const isClubWideCalendar =
+            !teamSlug || teamSlug === "all" || teamSlug === "home";
           const homeGamesOnly = teamSlug === "home";
 
           if (isClubWideCalendar) {
@@ -142,21 +151,28 @@ export const Route = createFileRoute("/ics/$teamSlug")({
               .filter((id): id is string => !!id);
           } else {
             const foundTeamRaw = await teamRepository.getBySlug(teamSlug);
-            const foundTeam = foundTeamRaw ? teamSchema.parse(foundTeamRaw) : null;
+            const foundTeam = foundTeamRaw
+              ? teamSchema.parse(foundTeamRaw)
+              : null;
             if (!foundTeam) {
               return new Response("Team nicht gefunden", {
                 status: 404,
-                headers: { "Content-Type": "text/plain", "Cache-Control": "public, max-age=3600" },
+                headers: {
+                  "Content-Type": "text/plain",
+                  "Cache-Control": "public, max-age=3600",
+                },
               });
             }
-            if (foundTeam.name) calendarTitle = `${calendarTitle} - ${foundTeam.name}`;
+            if (foundTeam.name)
+              calendarTitle = `${calendarTitle} - ${foundTeam.name}`;
             if (foundTeam.league) teamLeagueName = foundTeam.league;
             if (foundTeam.sbvvTeamId) teamSamsUuids = [foundTeam.sbvvTeamId];
             teamId = foundTeam.id;
           }
 
           const timestamp = new Date();
-          const matches = await loadScheduleMatchesForSamsTeamUuids(teamSamsUuids);
+          const matches =
+            await loadScheduleMatchesForSamsTeamUuids(teamSamsUuids);
           const ownedTeamUuids = homeGamesOnly
             ? await resolveExpandedSamsTeamUuidSet(teamSamsUuids)
             : new Set(teamSamsUuids);
@@ -168,8 +184,12 @@ export const Route = createFileRoute("/ics/$teamSlug")({
             .filter((e): e is IcsEvent => e !== null);
 
           // Home-games calendar is match-only; keep club/team event feeds on all/team calendars.
-          const customEvents = homeGamesOnly ? [] : await fetchCustomEvents(teamId);
-          const customIcsEvents = customEvents.map((evt) => convertEventToIcs(evt, timestamp));
+          const customEvents = homeGamesOnly
+            ? []
+            : await fetchCustomEvents(teamId);
+          const customIcsEvents = customEvents.map((evt) =>
+            convertEventToIcs(evt, timestamp),
+          );
 
           const icsCalendar: IcsCalendar = {
             prodId: Club.shortName,
@@ -188,10 +208,16 @@ export const Route = createFileRoute("/ics/$teamSlug")({
           });
         } catch (error) {
           console.error("Error generating calendar:", error);
-          return new Response("Es gab ein Problem beim Erzeugen des Kalenders", {
-            status: 500,
-            headers: { "Content-Type": "text/plain", "Cache-Control": "public, max-age=3600" },
-          });
+          return new Response(
+            "Es gab ein Problem beim Erzeugen des Kalenders",
+            {
+              status: 500,
+              headers: {
+                "Content-Type": "text/plain",
+                "Cache-Control": "public, max-age=3600",
+              },
+            },
+          );
         }
       },
     },

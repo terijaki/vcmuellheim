@@ -19,7 +19,8 @@ export function buildTermineMatchSortKey(
   matchUuid: string,
 ): string {
   const prefix = hasResult ? "P" : "F";
-  const sortableDate = date && date.length > 0 ? date : "9999-12-31T23:59:59.999Z";
+  const sortableDate =
+    date && date.length > 0 ? date : "9999-12-31T23:59:59.999Z";
   return `${prefix}#${sortableDate}#${matchUuid}`;
 }
 

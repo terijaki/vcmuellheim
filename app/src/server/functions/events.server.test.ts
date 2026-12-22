@@ -1,11 +1,13 @@
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mergeEntityPatch } from "@/lib/db/repositories/dynamo-helpers";
 
-const { mockGetById, mockUpdate, mockRebuildUpcomingEvents } = vi.hoisted(() => ({
-  mockGetById: vi.fn(),
-  mockUpdate: vi.fn(),
-  mockRebuildUpcomingEvents: vi.fn(),
-}));
+const { mockGetById, mockUpdate, mockRebuildUpcomingEvents } = vi.hoisted(
+  () => ({
+    mockGetById: vi.fn(),
+    mockUpdate: vi.fn(),
+    mockRebuildUpcomingEvents: vi.fn(),
+  }),
+);
 
 vi.mock("@/lib/db/repositories/content-entities-repository", () => ({
   eventRepository: {
@@ -43,8 +45,9 @@ describe("handleUpdateEvent nullable fields", () => {
     mockRebuildUpcomingEvents.mockReset();
     mockGetById.mockResolvedValue(storedEvent);
     mockRebuildUpcomingEvents.mockResolvedValue({ items: [] });
-    mockUpdate.mockImplementation(async (_id: string, patch: Record<string, unknown>) =>
-      mergeEntityPatch(storedEvent, patch, eventId),
+    mockUpdate.mockImplementation(
+      async (_id: string, patch: Record<string, unknown>) =>
+        mergeEntityPatch(storedEvent, patch, eventId),
     );
   });
 

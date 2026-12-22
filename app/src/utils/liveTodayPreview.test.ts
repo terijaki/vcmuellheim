@@ -1,5 +1,5 @@
 import dayjs from "dayjs";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import { filterTodaysUpcomingMatches } from "./liveTodayPreview";
 
 const now = dayjs("2026-10-10T13:00:00");
@@ -43,7 +43,11 @@ describe("filterTodaysUpcomingMatches", () => {
       now,
     );
 
-    expect(result.map((match) => match.uuid)).toEqual(["earlier", "mid", "later"]);
+    expect(result.map((match) => match.uuid)).toEqual([
+      "earlier",
+      "mid",
+      "later",
+    ]);
   });
 
   it("skips matches without a valid date", () => {

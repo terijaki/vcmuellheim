@@ -35,7 +35,10 @@ export function EventDeleteArchiveModal({
       onDone();
       notification.success("Veranstaltung wurde gelöscht");
     },
-    onError: () => notification.error({ message: "Veranstaltung konnte nicht gelöscht werden" }),
+    onError: () =>
+      notification.error({
+        message: "Veranstaltung konnte nicht gelöscht werden",
+      }),
   });
 
   const archiveMutation = useMutation({
@@ -44,13 +47,21 @@ export function EventDeleteArchiveModal({
       onDone();
       notification.success("Veranstaltung wurde archiviert");
     },
-    onError: () => notification.error({ message: "Veranstaltung konnte nicht archiviert werden" }),
+    onError: () =>
+      notification.error({
+        message: "Veranstaltung konnte nicht archiviert werden",
+      }),
   });
 
   const isPending = deleteMutation.isPending || archiveMutation.isPending;
 
   return (
-    <Modal opened={opened} onClose={onClose} title="Veranstaltung entfernen" size="sm">
+    <Modal
+      opened={opened}
+      onClose={onClose}
+      title="Veranstaltung entfernen"
+      size="sm"
+    >
       {isLoading ? (
         <Group justify="center" py="md">
           <Loader size="sm" />
@@ -58,9 +69,10 @@ export function EventDeleteArchiveModal({
       ) : hasSignups ? (
         <Stack gap="md">
           <Text size="sm">
-            Diese Veranstaltung hat bestehende Anmeldungen und kann daher nicht gelöscht werden. Sie
-            kann stattdessen archiviert werden — archivierte Veranstaltungen sind nicht mehr
-            öffentlich zugänglich und können jederzeit wiederhergestellt werden.
+            Diese Veranstaltung hat bestehende Anmeldungen und kann daher nicht
+            gelöscht werden. Sie kann stattdessen archiviert werden —
+            archivierte Veranstaltungen sind nicht mehr öffentlich zugänglich
+            und können jederzeit wiederhergestellt werden.
           </Text>
           <Group justify="flex-end">
             <Button variant="subtle" onClick={onClose} disabled={isPending}>
@@ -78,8 +90,8 @@ export function EventDeleteArchiveModal({
       ) : (
         <Stack gap="md">
           <Text size="sm">
-            Soll diese Veranstaltung wirklich endgültig gelöscht werden? Diese Aktion kann nicht
-            rückgängig gemacht werden.
+            Soll diese Veranstaltung wirklich endgültig gelöscht werden? Diese
+            Aktion kann nicht rückgängig gemacht werden.
           </Text>
           <Group justify="flex-end">
             <Button variant="subtle" onClick={onClose} disabled={isPending}>

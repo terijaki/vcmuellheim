@@ -1,4 +1,4 @@
-import { beforeEach, expect, it, vi } from "vite-plus/test";
+import { beforeEach, expect, it, vi } from "vitest";
 
 const { putItemsMock } = vi.hoisted(() => ({
   putItemsMock: vi.fn(),
@@ -20,10 +20,14 @@ it("creates multiple open-house signups with explicit role assignments or prefer
   const ctx = {
     entities: {
       volunteerEvent: {
-        create: vi.fn().mockReturnValue({ go: vi.fn().mockResolvedValue(undefined) }),
+        create: vi
+          .fn()
+          .mockReturnValue({ go: vi.fn().mockResolvedValue(undefined) }),
       },
       volunteerSignup: {
-        create: vi.fn().mockReturnValue({ go: vi.fn().mockResolvedValue(undefined) }),
+        create: vi
+          .fn()
+          .mockReturnValue({ go: vi.fn().mockResolvedValue(undefined) }),
       },
     },
   } as unknown as SeedContext;
@@ -49,7 +53,9 @@ it("creates multiple open-house signups with explicit role assignments or prefer
   expect(springCleanEvent).toBeDefined();
   expect(springCleanEvent?.shifts).toHaveLength(3);
   expect(
-    springCleanEvent?.shifts?.filter((shift) => shift.label === "Aufräumen und Staub wischen"),
+    springCleanEvent?.shifts?.filter(
+      (shift) => shift.label === "Aufräumen und Staub wischen",
+    ),
   ).toHaveLength(2);
 
   const springCleanSignups = signupItems.filter(
@@ -57,7 +63,9 @@ it("creates multiple open-house signups with explicit role assignments or prefer
   );
   expect(springCleanSignups).toHaveLength(4);
   expect(
-    springCleanSignups.some((signup) => signup.status === "confirmed" && signup.assignedRoleId),
+    springCleanSignups.some(
+      (signup) => signup.status === "confirmed" && signup.assignedRoleId,
+    ),
   ).toBe(true);
 
   const openHouseEvent = eventItems.find(
@@ -66,15 +74,20 @@ it("creates multiple open-house signups with explicit role assignments or prefer
 
   expect(openHouseEvent).toBeDefined();
 
-  const openHouseSignups = signupItems.filter((signup) => signup.eventId === openHouseEvent?.id);
+  const openHouseSignups = signupItems.filter(
+    (signup) => signup.eventId === openHouseEvent?.id,
+  );
 
   expect(openHouseSignups).toHaveLength(5);
   expect(
-    openHouseSignups.filter((signup) => signup.status === "confirmed" && signup.assignedRoleId),
+    openHouseSignups.filter(
+      (signup) => signup.status === "confirmed" && signup.assignedRoleId,
+    ),
   ).toHaveLength(3);
   expect(
     openHouseSignups.some(
-      (signup) => signup.status === "pending" && signup.preferredRoleIds.length > 0,
+      (signup) =>
+        signup.status === "pending" && signup.preferredRoleIds.length > 0,
     ),
   ).toBe(true);
 });

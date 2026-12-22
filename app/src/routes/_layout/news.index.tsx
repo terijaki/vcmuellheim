@@ -18,7 +18,8 @@ export const Route = createFileRoute("/_layout/news/")({
   head: () =>
     buildRouteHead({
       title: "News",
-      description: "Aktuelle Vereinsnachrichten und Beiträge vom Volleyballclub Müllheim e.V.",
+      description:
+        "Aktuelle Vereinsnachrichten und Beiträge vom Volleyballclub Müllheim e.V.",
       path: "/news",
     }),
   component: RouteComponent,
@@ -28,7 +29,14 @@ const BATCH_SIZE = 8;
 
 function RouteComponent() {
   const { news: initialNews } = Route.useLoaderData();
-  const { data, hasNextPage, fetchNextPage, isFetchingNextPage, error, isLoading } = useNews({
+  const {
+    data,
+    hasNextPage,
+    fetchNextPage,
+    isFetchingNextPage,
+    error,
+    isLoading,
+  } = useNews({
     limit: BATCH_SIZE,
     initialItems: initialNews,
   });

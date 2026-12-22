@@ -74,14 +74,20 @@ export function LineSpoiler({
               left: 0,
               right: 0,
               height: "3lh",
-              background: "linear-gradient(to bottom, transparent, var(--mantine-color-body))",
+              background:
+                "linear-gradient(to bottom, transparent, var(--mantine-color-body))",
               pointerEvents: "none",
             }}
           />
         )}
       </div>
       {needsSpoiler && (!expanded || hideLabel) && (
-        <Anchor component="button" size="sm" mt="xs" onClick={() => setExpanded((prev) => !prev)}>
+        <Anchor
+          component="button"
+          size="sm"
+          mt="xs"
+          onClick={() => setExpanded((prev) => !prev)}
+        >
           {expanded ? hideLabel : showLabel}
         </Anchor>
       )}

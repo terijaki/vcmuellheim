@@ -4,7 +4,10 @@ import { useSyncExternalStore } from "react";
 import { FaLocationDot as IconLocation } from "@webapp/components/icons";
 import { buildMapsSearchUrl } from "@/utils/build-maps-search-url";
 
-interface MapsLinkProps extends Omit<AnchorProps, "href" | "component" | "target"> {
+interface MapsLinkProps extends Omit<
+  AnchorProps,
+  "href" | "component" | "target"
+> {
   street?: string | null;
   postal?: string | null;
   city?: string | null;
@@ -15,10 +18,13 @@ function subscribe() {
   return () => {};
 }
 
-function hasUserAgentData(n: Navigator): n is Navigator & { userAgentData: { platform: string } } {
+function hasUserAgentData(
+  n: Navigator,
+): n is Navigator & { userAgentData: { platform: string } } {
   return (
     "userAgentData" in n &&
-    typeof (n as { userAgentData?: { platform?: string } }).userAgentData?.platform === "string"
+    typeof (n as { userAgentData?: { platform?: string } }).userAgentData
+      ?.platform === "string"
   );
 }
 
@@ -32,8 +38,18 @@ function getIsAppleDevice(): boolean {
   return false;
 }
 
-export default function MapsLink({ street, postal, city, name, ...anchorProps }: MapsLinkProps) {
-  const isAppleDevice = useSyncExternalStore(subscribe, getIsAppleDevice, () => false);
+export default function MapsLink({
+  street,
+  postal,
+  city,
+  name,
+  ...anchorProps
+}: MapsLinkProps) {
+  const isAppleDevice = useSyncExternalStore(
+    subscribe,
+    getIsAppleDevice,
+    () => false,
+  );
   const mapsUrl = buildMapsSearchUrl(
     { name, street, postal, city },
     isAppleDevice ? "apple" : "google",

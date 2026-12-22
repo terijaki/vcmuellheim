@@ -1,4 +1,11 @@
-import { BackgroundImage, Button, Container, Group, Overlay, Stack } from "@mantine/core";
+import {
+  BackgroundImage,
+  Button,
+  Container,
+  Group,
+  Overlay,
+  Stack,
+} from "@mantine/core";
 import type { HomeIntroBackgroundImageId } from "../../utils/static-bundled-images";
 import { staticBundledBackgroundImageStyle } from "../../utils/static-bundled-images";
 import { useViewportSize } from "@mantine/hooks";

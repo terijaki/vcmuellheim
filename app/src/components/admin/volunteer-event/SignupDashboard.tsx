@@ -50,7 +50,10 @@ export function SignupDashboard({
       refetch();
       notification.success("Anmeldung storniert");
     },
-    onError: () => notification.error({ message: "Anmeldung konnte nicht storniert werden" }),
+    onError: () =>
+      notification.error({
+        message: "Anmeldung konnte nicht storniert werden",
+      }),
   });
 
   const confirmMutation = useMutation({
@@ -59,14 +62,23 @@ export function SignupDashboard({
       refetch();
       notification.success("Anmeldung bestätigt");
     },
-    onError: () => notification.error({ message: "Anmeldung konnte nicht bestätigt werden" }),
+    onError: () =>
+      notification.error({
+        message: "Anmeldung konnte nicht bestätigt werden",
+      }),
   });
 
   const assignRoleMutation = useMutation({
-    mutationFn: ({ id, assignedRoleId }: { id: string; assignedRoleId: string | null }) =>
-      updateVolunteerSignupFn({ data: { id, data: { assignedRoleId } } }),
+    mutationFn: ({
+      id,
+      assignedRoleId,
+    }: {
+      id: string;
+      assignedRoleId: string | null;
+    }) => updateVolunteerSignupFn({ data: { id, data: { assignedRoleId } } }),
     onSuccess: () => refetch(),
-    onError: () => notification.error({ message: "Rolle konnte nicht zugewiesen werden" }),
+    onError: () =>
+      notification.error({ message: "Rolle konnte nicht zugewiesen werden" }),
   });
 
   const moveShiftMutation = useMutation({
@@ -76,7 +88,8 @@ export function SignupDashboard({
       refetch();
       notification.success("Schicht geändert");
     },
-    onError: () => notification.error({ message: "Schicht konnte nicht geändert werden" }),
+    onError: () =>
+      notification.error({ message: "Schicht konnte nicht geändert werden" }),
   });
 
   const signups = signupsData?.items ?? [];
@@ -92,28 +105,40 @@ export function SignupDashboard({
         .sort((a, b) => dayjs(a.startDate).diff(dayjs(b.startDate)))
         .map((shift) => {
           const shiftSignups = signups.filter((s) => s.shiftId === shift.id);
-          const operationalSignups = shiftSignups.filter((s) => s.status !== "canceled");
+          const operationalSignups = shiftSignups.filter(
+            (s) => s.status !== "canceled",
+          );
           const sortedSignups = [...shiftSignups].sort((a, b) => {
             if (a.status === "canceled" && b.status !== "canceled") return 1;
             if (b.status === "canceled" && a.status !== "canceled") return -1;
             const roleA = a.assignedRoleId
-              ? (shift.roles.find((role) => role.id === a.assignedRoleId)?.label ?? "")
+              ? (shift.roles.find((role) => role.id === a.assignedRoleId)
+                  ?.label ?? "")
               : "";
             const roleB = b.assignedRoleId
-              ? (shift.roles.find((role) => role.id === b.assignedRoleId)?.label ?? "")
+              ? (shift.roles.find((role) => role.id === b.assignedRoleId)
+                  ?.label ?? "")
               : "";
             const preferredA = a.preferredRoleIds
-              .map((roleId) => allRoles.find((role) => role.id === roleId)?.label ?? "")
+              .map(
+                (roleId) =>
+                  allRoles.find((role) => role.id === roleId)?.label ?? "",
+              )
               .filter(Boolean)
               .join(",");
             const preferredB = b.preferredRoleIds
-              .map((roleId) => allRoles.find((role) => role.id === roleId)?.label ?? "")
+              .map(
+                (roleId) =>
+                  allRoles.find((role) => role.id === roleId)?.label ?? "",
+              )
               .filter(Boolean)
               .join(",");
 
             const primaryA = roleA || preferredA || "";
             const primaryB = roleB || preferredB || "";
-            return primaryA.localeCompare(primaryB, "de", { sensitivity: "base" });
+            return primaryA.localeCompare(primaryB, "de", {
+              sensitivity: "base",
+            });
           });
           const visibleSignupsBase = showCanceled
             ? sortedSignups
@@ -123,8 +148,9 @@ export function SignupDashboard({
             : visibleSignupsBase;
           const unassignedCount =
             shift.roles.length > 0
-              ? operationalSignups.filter((s) => s.status === "confirmed" && !s.assignedRoleId)
-                  .length
+              ? operationalSignups.filter(
+                  (s) => s.status === "confirmed" && !s.assignedRoleId,
+                ).length
               : 0;
           return (
             <Accordion.Item key={shift.id} value={shift.id}>
@@ -138,7 +164,10 @@ export function SignupDashboard({
                         <>
                           {" "}
                           –{" "}
-                          {dayjs(shift.endDate).isSame(dayjs(shift.startDate), "day")
+                          {dayjs(shift.endDate).isSame(
+                            dayjs(shift.startDate),
+                            "day",
+                          )
                             ? dayjs(shift.endDate).format("HH:mm")
                             : dayjs(shift.endDate).format("DD.MM.YYYY HH:mm")}
                         </>
@@ -163,7 +192,9 @@ export function SignupDashboard({
                           size="sm"
                           variant="light"
                           color={color}
-                          rightSection={isSignupsLoading ? <Loader size="xs" /> : null}
+                          rightSection={
+                            isSignupsLoading ? <Loader size="xs" /> : null
+                          }
                         >
                           {role.label}:{" "}
                           {isSignupsLoading
@@ -204,7 +235,11 @@ export function SignupDashboard({
                         "year",
                       );
                       const ageColor =
-                        ageAtEvent >= 18 ? "green" : ageAtEvent >= 16 ? "blue" : "orange";
+                        ageAtEvent >= 18
+                          ? "green"
+                          : ageAtEvent >= 16
+                            ? "blue"
+                            : "orange";
                       return (
                         <Card key={signup.id} withBorder p="xs">
                           <Group justify="space-between" wrap="nowrap" mb={4}>
@@ -213,8 +248,14 @@ export function SignupDashboard({
                                 {ageAtEvent}
                               </Badge>
                               <Tooltip
-                                label={signup.association || "Keine Zugehörigkeit angegeben"}
-                                disabled={!signup.association && !event.askForAssociation}
+                                label={
+                                  signup.association ||
+                                  "Keine Zugehörigkeit angegeben"
+                                }
+                                disabled={
+                                  !signup.association &&
+                                  !event.askForAssociation
+                                }
                               >
                                 <Text fw={600} size="sm">
                                   {signup.firstName} {signup.lastName}
@@ -224,12 +265,18 @@ export function SignupDashboard({
                             <Group gap={4} wrap="nowrap">
                               {signup.status !== "confirmed" && (
                                 <Badge
-                                  color={signup.status === "canceled" ? "gray" : "yellow"}
+                                  color={
+                                    signup.status === "canceled"
+                                      ? "gray"
+                                      : "yellow"
+                                  }
                                   variant="light"
                                   size="xs"
                                   style={{ whiteSpace: "nowrap" }}
                                 >
-                                  {signup.status === "canceled" ? "Storniert" : "Ausstehend"}
+                                  {signup.status === "canceled"
+                                    ? "Storniert"
+                                    : "Ausstehend"}
                                 </Badge>
                               )}
                               <Tooltip label={signup.email}>
@@ -249,15 +296,20 @@ export function SignupDashboard({
                               {signup.preferredRoleIds
                                 .map(
                                   (rid) =>
-                                    allRoles.find((r) => r.id === rid)?.label ?? "(gelöscht)",
+                                    allRoles.find((r) => r.id === rid)?.label ??
+                                    "(gelöscht)",
                                 )
                                 .join(", ") || ""}
                             </Box>
                           )}
                           {(signup.mobilePhone || signup.emergencyContact) && (
                             <Box fz="xs" c="dimmed" mb={4}>
-                              {signup.mobilePhone && <span>Handy: {signup.mobilePhone}</span>}
-                              {signup.mobilePhone && signup.emergencyContact && " · "}
+                              {signup.mobilePhone && (
+                                <span>Handy: {signup.mobilePhone}</span>
+                              )}
+                              {signup.mobilePhone &&
+                                signup.emergencyContact &&
+                                " · "}
                               {signup.emergencyContact && (
                                 <span>Notfall: {signup.emergencyContact}</span>
                               )}
@@ -276,7 +328,10 @@ export function SignupDashboard({
                           <Group gap="xs">
                             {isPastEvent || signup.status === "canceled" ? (
                               <Badge size="sm" variant="light" color="teal">
-                                {getVolunteerSignupRoleLabel(signup, shift.roles)}
+                                {getVolunteerSignupRoleLabel(
+                                  signup,
+                                  shift.roles,
+                                )}
                               </Badge>
                             ) : (
                               <Select
@@ -290,7 +345,10 @@ export function SignupDashboard({
                                     assignedRoleId: val,
                                   })
                                 }
-                                data={shift.roles.map((r) => ({ value: r.id, label: r.label }))}
+                                data={shift.roles.map((r) => ({
+                                  value: r.id,
+                                  label: r.label,
+                                }))}
                                 style={{ flex: 1 }}
                                 clearSectionMode="rightSection"
                               />
@@ -331,7 +389,9 @@ export function SignupDashboard({
                                     size="md"
                                     color="green"
                                     variant="subtle"
-                                    onClick={() => confirmMutation.mutate(signup.id)}
+                                    onClick={() =>
+                                      confirmMutation.mutate(signup.id)
+                                    }
                                     loading={confirmMutation.isPending}
                                   >
                                     <SquareCheckBig size={14} />
@@ -347,7 +407,11 @@ export function SignupDashboard({
                                     if (signup.status === "canceled") {
                                       return;
                                     }
-                                    if (window.confirm("Anmeldung wirklich stornieren?")) {
+                                    if (
+                                      window.confirm(
+                                        "Anmeldung wirklich stornieren?",
+                                      )
+                                    ) {
                                       cancelMutation.mutate(signup.id);
                                     }
                                   }}
@@ -371,10 +435,13 @@ export function SignupDashboard({
                         <Table.Th>Handy</Table.Th>
                         <Table.Th>Alter</Table.Th>
                         <Table.Th>Notfall</Table.Th>
-                        {(event.askForTShirtSize || visibleSignups.some((s) => s.tShirtSize)) && (
+                        {(event.askForTShirtSize ||
+                          visibleSignups.some((s) => s.tShirtSize)) && (
                           <Table.Th>T-Shirt</Table.Th>
                         )}
-                        {!isPastEvent && <Table.Th>Bevorzugte Aufgaben</Table.Th>}
+                        {!isPastEvent && (
+                          <Table.Th>Bevorzugte Aufgaben</Table.Th>
+                        )}
                         <Table.Th>Anmerkung</Table.Th>
                         {!isPastEvent && <Table.Th>Status</Table.Th>}
                         <Table.Th>Zugewiesene Rolle</Table.Th>
@@ -384,7 +451,11 @@ export function SignupDashboard({
                     <Table.Tbody>
                       {visibleSignups.map((signup) => {
                         const preferredLabels = signup.preferredRoleIds
-                          .map((rid) => allRoles.find((r) => r.id === rid)?.label ?? "(gelöscht)")
+                          .map(
+                            (rid) =>
+                              allRoles.find((r) => r.id === rid)?.label ??
+                              "(gelöscht)",
+                          )
                           .join(", ");
                         const shiftOptions = event.shifts
                           .filter((s) => s.id !== signup.shiftId)
@@ -394,13 +465,23 @@ export function SignupDashboard({
                           "year",
                         );
                         const ageColor =
-                          ageAtEvent >= 18 ? "green" : ageAtEvent >= 16 ? "blue" : "orange";
+                          ageAtEvent >= 18
+                            ? "green"
+                            : ageAtEvent >= 16
+                              ? "blue"
+                              : "orange";
                         return (
                           <Table.Tr key={signup.id}>
                             <Table.Td>
                               <Tooltip
-                                label={signup.association || "Keine Zugehörigkeit angegeben"}
-                                disabled={!signup.association && !event.askForAssociation}
+                                label={
+                                  signup.association ||
+                                  "Keine Zugehörigkeit angegeben"
+                                }
+                                disabled={
+                                  !signup.association &&
+                                  !event.askForAssociation
+                                }
                               >
                                 <span>
                                   {signup.firstName} {signup.lastName}
@@ -421,7 +502,11 @@ export function SignupDashboard({
                             </Table.Td>
                             <Table.Td>
                               {signup.mobilePhone ? (
-                                <Text size="xs" component="a" href={`tel:${signup.mobilePhone}`}>
+                                <Text
+                                  size="xs"
+                                  component="a"
+                                  href={`tel:${signup.mobilePhone}`}
+                                >
                                   {signup.mobilePhone}
                                 </Text>
                               ) : (
@@ -493,7 +578,10 @@ export function SignupDashboard({
                                         : "yellow"
                                   }
                                   variant="light"
-                                  style={{ whiteSpace: "nowrap", display: "inline-flex" }}
+                                  style={{
+                                    whiteSpace: "nowrap",
+                                    display: "inline-flex",
+                                  }}
                                 >
                                   {signup.status === "confirmed"
                                     ? "Bestätigt"
@@ -506,7 +594,10 @@ export function SignupDashboard({
                             <Table.Td>
                               {isPastEvent || signup.status === "canceled" ? (
                                 <Badge size="sm" variant="light" color="teal">
-                                  {getVolunteerSignupRoleLabel(signup, shift.roles)}
+                                  {getVolunteerSignupRoleLabel(
+                                    signup,
+                                    shift.roles,
+                                  )}
                                 </Badge>
                               ) : (
                                 <Select
@@ -520,7 +611,10 @@ export function SignupDashboard({
                                       assignedRoleId: val,
                                     })
                                   }
-                                  data={shift.roles.map((r) => ({ value: r.id, label: r.label }))}
+                                  data={shift.roles.map((r) => ({
+                                    value: r.id,
+                                    label: r.label,
+                                  }))}
                                   w={130}
                                   clearSectionMode="rightSection"
                                 />
@@ -536,7 +630,10 @@ export function SignupDashboard({
                                     <Menu>
                                       <Tooltip label="Schicht ändern">
                                         <Menu.Target>
-                                          <ActionIcon size="sm" variant="subtle">
+                                          <ActionIcon
+                                            size="sm"
+                                            variant="subtle"
+                                          >
                                             <ArrowLeftRight size={14} />
                                           </ActionIcon>
                                         </Menu.Target>
@@ -564,7 +661,9 @@ export function SignupDashboard({
                                       size="sm"
                                       color="green"
                                       variant="subtle"
-                                      onClick={() => confirmMutation.mutate(signup.id)}
+                                      onClick={() =>
+                                        confirmMutation.mutate(signup.id)
+                                      }
                                       loading={confirmMutation.isPending}
                                     >
                                       <SquareCheckBig size={14} />
@@ -580,7 +679,11 @@ export function SignupDashboard({
                                       if (signup.status === "canceled") {
                                         return;
                                       }
-                                      if (window.confirm("Anmeldung wirklich stornieren?")) {
+                                      if (
+                                        window.confirm(
+                                          "Anmeldung wirklich stornieren?",
+                                        )
+                                      ) {
                                         cancelMutation.mutate(signup.id);
                                       }
                                     }}

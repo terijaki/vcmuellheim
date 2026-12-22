@@ -80,22 +80,29 @@ export function teamsForExperienceLevel<T extends FinderTeam>(
   teams: readonly T[],
   experience: ExperienceLevel,
 ): T[] {
-  return teams.filter((team) => getTeamExperienceLevels(team).includes(experience));
+  return teams.filter((team) =>
+    getTeamExperienceLevels(team).includes(experience),
+  );
 }
 
 export function availableExperienceLevels<T extends FinderTeam>(
   teams: readonly T[],
 ): ExperienceLevel[] {
-  return EXPERIENCE_LEVELS.filter((level) => teamsForExperienceLevel(teams, level).length > 0);
+  return EXPERIENCE_LEVELS.filter(
+    (level) => teamsForExperienceLevel(teams, level).length > 0,
+  );
 }
 
 function normalizeGender(gender: FinderTeam["gender"]): TeamGender | null {
-  if (gender === "female" || gender === "male" || gender === "mixed") return gender;
+  if (gender === "female" || gender === "male" || gender === "mixed")
+    return gender;
   return null;
 }
 
 /** Distinct genders present among teams that have a known gender value. */
-export function distinctGenders<T extends FinderTeam>(teams: readonly T[]): TeamGender[] {
+export function distinctGenders<T extends FinderTeam>(
+  teams: readonly T[],
+): TeamGender[] {
   const order: TeamGender[] = ["female", "male", "mixed"];
   const seen = new Set<TeamGender>();
   for (const team of teams) {
@@ -112,12 +119,22 @@ export function finderGenderLabels<T extends FinderTeam>(
   return allYouth ? YOUTH_GENDER_LABELS : ADULT_GENDER_LABELS;
 }
 
-function needsAgeScopeSplit<T extends FinderTeam>(teams: readonly T[]): boolean {
-  return teams.some((team) => isYouthTeam(team)) && teams.some((team) => !isYouthTeam(team));
+function needsAgeScopeSplit<T extends FinderTeam>(
+  teams: readonly T[],
+): boolean {
+  return (
+    teams.some((team) => isYouthTeam(team)) &&
+    teams.some((team) => !isYouthTeam(team))
+  );
 }
 
-function applyAgeScope<T extends FinderTeam>(teams: readonly T[], scope: AgeScope): T[] {
-  return teams.filter((team) => (scope === "youth" ? isYouthTeam(team) : !isYouthTeam(team)));
+function applyAgeScope<T extends FinderTeam>(
+  teams: readonly T[],
+  scope: AgeScope,
+): T[] {
+  return teams.filter((team) =>
+    scope === "youth" ? isYouthTeam(team) : !isYouthTeam(team),
+  );
 }
 
 function applyGenderFilter<T extends FinderTeam>(
@@ -152,7 +169,11 @@ export function matchingTeamsForFinder<T extends FinderTeam>(
 export type FinderStep<T extends FinderTeam = FinderTeam> =
   | { kind: "experience"; options: ExperienceLevel[] }
   | { kind: "ageScope"; options: AgeScope[] }
-  | { kind: "gender"; options: TeamGender[]; labels: Record<TeamGender, string> }
+  | {
+      kind: "gender";
+      options: TeamGender[];
+      labels: Record<TeamGender, string>;
+    }
   | {
       kind: "results";
       experience: ExperienceLevel;
@@ -183,15 +204,23 @@ export function nextFinderStep<T extends FinderTeam>(
 
   const genderOptions = distinctGenders(subset);
   if (genderOptions.length >= 2 && answers.gender == null) {
-    return { kind: "gender", options: genderOptions, labels: finderGenderLabels(subset) };
+    return {
+      kind: "gender",
+      options: genderOptions,
+      labels: finderGenderLabels(subset),
+    };
   }
 
-  const resolvedGender = genderOptions.length >= 2 ? (answers.gender ?? null) : null;
+  const resolvedGender =
+    genderOptions.length >= 2 ? (answers.gender ?? null) : null;
   return {
     kind: "results",
     experience: answers.experience,
     gender: resolvedGender,
-    teams: matchingTeamsForFinder(teams, { ...answers, gender: resolvedGender }),
+    teams: matchingTeamsForFinder(teams, {
+      ...answers,
+      gender: resolvedGender,
+    }),
   };
 }
 
@@ -209,7 +238,9 @@ export function previousFinderAnswers<T extends FinderTeam>(
 
   if (!answers.experience) return {};
 
-  const afterExperience = nextFinderStep(teams, { experience: answers.experience });
+  const afterExperience = nextFinderStep(teams, {
+    experience: answers.experience,
+  });
   if (afterExperience.kind === "ageScope" && answers.ageScope) {
     return { experience: answers.experience };
   }

@@ -14,7 +14,9 @@ import {
   handleUpdateTeam,
 } from "./teams.server";
 
-export const listTeamsFn = createServerFn().handler(async () => handleListTeams());
+export const listTeamsFn = createServerFn().handler(async () =>
+  handleListTeams(),
+);
 
 export const getTeamBySlugFn = createServerFn()
   .validator(z.object({ slug: z.string() }))
@@ -22,7 +24,9 @@ export const getTeamBySlugFn = createServerFn()
 
 export const createTeamFn = createServerFn({ method: "POST" })
   .middleware([requireAuthMiddleware])
-  .validator(teamSchema.omit({ id: true, createdAt: true, updatedAt: true, slug: true }))
+  .validator(
+    teamSchema.omit({ id: true, createdAt: true, updatedAt: true, slug: true }),
+  )
   .handler(async ({ data }) => handleCreateTeam(data));
 
 export const updateTeamFn = createServerFn({ method: "POST" })
@@ -38,11 +42,15 @@ export const updateTeamFn = createServerFn({ method: "POST" })
           sbvvTeamId: z.string().nullable().optional(),
           ageGroup: z.string().nullable().optional(),
           league: z.string().nullable().optional(),
-          experienceLevels: teamSchema.shape.experienceLevels.nullable().optional(),
+          experienceLevels: teamSchema.shape.experienceLevels
+            .nullable()
+            .optional(),
         }),
     }),
   )
-  .handler(async ({ data: { id, data: updates } }) => handleUpdateTeam(id, updates));
+  .handler(async ({ data: { id, data: updates } }) =>
+    handleUpdateTeam(id, updates),
+  );
 
 export const deleteTeamFn = createServerFn({ method: "POST" })
   .middleware([requireAuthMiddleware])

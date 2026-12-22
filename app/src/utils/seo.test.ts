@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import {
   buildBreadcrumbListJsonLd,
   buildCalendarAlternateLink,
@@ -17,9 +17,15 @@ import {
 
 describe("canonicalUrl", () => {
   it("normalizes root and nested paths", () => {
-    expect(canonicalUrl("/", "https://example.com")).toBe("https://example.com");
-    expect(canonicalUrl("/news/", "https://example.com")).toBe("https://example.com/news");
-    expect(canonicalUrl("teams/foo", "https://example.com/")).toBe("https://example.com/teams/foo");
+    expect(canonicalUrl("/", "https://example.com")).toBe(
+      "https://example.com",
+    );
+    expect(canonicalUrl("/news/", "https://example.com")).toBe(
+      "https://example.com/news",
+    );
+    expect(canonicalUrl("teams/foo", "https://example.com/")).toBe(
+      "https://example.com/teams/foo",
+    );
   });
 });
 
@@ -33,15 +39,19 @@ describe("buildRouteHead", () => {
     const meta = head.meta ?? [];
     const content = (attr: "name" | "property", key: string) =>
       meta.find((entry) => attr in entry && entry[attr] === key)?.content;
-    expect(meta.some((entry) => "title" in entry && entry.title === "Beispiel | VC Müllheim")).toBe(
-      true,
-    );
+    expect(
+      meta.some(
+        (entry) => "title" in entry && entry.title === "Beispiel | VC Müllheim",
+      ),
+    ).toBe(true);
     expect(content("name", "description")).toBe("Beispiel Beschreibung");
     expect(content("property", "og:title")).toBe("Beispiel | VC Müllheim");
     expect(content("property", "og:description")).toBe("Beispiel Beschreibung");
     expect(content("property", "og:type")).toBe("website");
     expect(content("name", "twitter:title")).toBe("Beispiel | VC Müllheim");
-    expect(content("name", "twitter:description")).toBe("Beispiel Beschreibung");
+    expect(content("name", "twitter:description")).toBe(
+      "Beispiel Beschreibung",
+    );
   });
 
   it("sets article Open Graph tags for news", () => {
@@ -58,19 +68,36 @@ describe("buildRouteHead", () => {
     const content = (attr: "name" | "property", key: string) =>
       meta.find((entry) => attr in entry && entry[attr] === key)?.content;
     expect(content("property", "og:type")).toBe("article");
-    expect(content("property", "og:image")).toBe("https://media.example.com/news/cover.webp");
-    expect(content("property", "article:published_time")).toBe("2026-03-01T10:00:00.000Z");
-    expect(content("property", "article:modified_time")).toBe("2026-03-02T12:00:00.000Z");
-    expect(content("name", "twitter:image")).toBe("https://media.example.com/news/cover.webp");
+    expect(content("property", "og:image")).toBe(
+      "https://media.example.com/news/cover.webp",
+    );
+    expect(content("property", "article:published_time")).toBe(
+      "2026-03-01T10:00:00.000Z",
+    );
+    expect(content("property", "article:modified_time")).toBe(
+      "2026-03-02T12:00:00.000Z",
+    );
+    expect(content("name", "twitter:image")).toBe(
+      "https://media.example.com/news/cover.webp",
+    );
   });
 
   it("merges extra discovery links after canonical", () => {
     const head = buildRouteHead({
       title: "Termine",
       path: "/termine",
-      links: [buildCalendarAlternateLink("/ics/all.ics", "Vereinskalender", "https://example.com")],
+      links: [
+        buildCalendarAlternateLink(
+          "/ics/all.ics",
+          "Vereinskalender",
+          "https://example.com",
+        ),
+      ],
     });
-    expect(head.links?.[0]).toEqual({ rel: "canonical", href: "https://vcmuellheim.de/termine" });
+    expect(head.links?.[0]).toEqual({
+      rel: "canonical",
+      href: "https://vcmuellheim.de/termine",
+    });
     expect(head.links?.[1]?.rel).toBe("alternate");
     expect(head.links?.[1]?.type).toBe("text/calendar");
   });
@@ -78,14 +105,18 @@ describe("buildRouteHead", () => {
 
 describe("pageTitle", () => {
   it("uses club name alone for the homepage title", () => {
-    expect(pageTitle("Volleyballclub Müllheim e.V.")).toBe("Volleyballclub Müllheim e.V.");
+    expect(pageTitle("Volleyballclub Müllheim e.V.")).toBe(
+      "Volleyballclub Müllheim e.V.",
+    );
     expect(pageTitle("News")).toBe("News | VC Müllheim");
   });
 });
 
 describe("JSON-LD escaping", () => {
   it("escapes less-than for script safety", () => {
-    expect(escapeJsonLd("</script><script>alert(1)")).toBe("\\u003c/script>\\u003cscript>alert(1)");
+    expect(escapeJsonLd("</script><script>alert(1)")).toBe(
+      "\\u003c/script>\\u003cscript>alert(1)",
+    );
     expect(jsonLdScriptPayload({ html: "<b>x</b>" })).not.toContain("<");
   });
 });

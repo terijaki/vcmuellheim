@@ -13,7 +13,10 @@ async function serveTeamLogo(request: Request): Promise<Response> {
   if (!teamUuid) {
     return new Response("Missing teamUuid", {
       status: 400,
-      headers: { "Content-Type": "text/plain", "Cache-Control": "public, max-age=60" },
+      headers: {
+        "Content-Type": "text/plain",
+        "Cache-Control": "public, max-age=60",
+      },
     });
   }
   return handleServeTeamLogo(teamUuid);
@@ -25,7 +28,10 @@ export const Route = createFileRoute("/api/sams/team-logos")({
       GET: ({ request }) => serveTeamLogo(request),
       HEAD: async ({ request }) => {
         const response = await serveTeamLogo(request);
-        return new Response(null, { status: response.status, headers: response.headers });
+        return new Response(null, {
+          status: response.status,
+          headers: response.headers,
+        });
       },
     },
   },

@@ -4,14 +4,14 @@ Source code for the [VC Müllheim](https://vcmuellheim.de) website and infrastru
 
 ## Prerequisites
 
-- [Vite+](https://viteplus.dev/) — installs Bun automatically if absent
+- [Bun 1.5.0](https://bun.com/) — package manager and native lint/format/typecheck (`packageManager` pin)
 - [AWS CLI v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) — for AWS access
 - [AWS CDK](https://docs.aws.amazon.com/cdk/v2/guide/getting-started.html) — for infrastructure deployments
 
 ## Getting started
 
 ```sh
-vp install
+bun install
 ```
 
 Create a `.env.local` file at the repo root with the following environment variables (ask a maintainer for the values):
@@ -75,27 +75,28 @@ export AWS_PROFILE=vcm-dev
 export AWS_REGION=eu-central-1
 ```
 
-After this, all `vpr cdk:*` and `vpr db:*` commands will use your dev account automatically.
+After this, all `bun run cdk:*` and `bun run db:*` commands will use your dev account automatically.
 
 For prod operations, replace `vcm-dev` with `vcm-prod` in step 2.
 
 ## Common commands
 
 ```sh
-vp dev              # Start local dev server
-vp check            # Lint + typecheck
-vp test             # Run tests
-vpr verify      # Lint + typecheck + tests (full quality gate)
+bun run dev         # Start local dev server (secrets via varlock)
+bun run dev:app     # Start local dev server without secrets
+bun lint && bun fmt --check && bun check   # Lint + format + typecheck
+bun run test        # Run Vitest unit tests
+bun run verify      # Format/lint/typecheck + tests (full quality gate)
 
-vpr db:seed         # POST /api/dev/seed on the deployed feature branch
-vpr db:seed:sams    # Publish mock SAMS provider events (dev only)
+bun run db:seed         # POST /api/dev/seed on the deployed feature branch
+bun run db:seed:sams    # Publish mock SAMS provider events (dev only)
 
 Feature-branch CDK deploys run `db:seed` after stack deploy. The script calls `POST /api/dev/seed` with `Authorization: Bearer` set to the SHA-256 hex of the sanitized branch name (`BRANCH_NAME`). The route resets the content table, seeds fixtures, and rebuilds homepage snapshots. Prod CloudFront answers 404 for that path before the Lambda runs. Deployments without a branch name return 404 from the app.
 
-vpr cdk:synth       # Synthesize CDK stacks (dev)
-vpr cdk:diff        # Show changes vs deployed (dev)
-vpr cdk:deploy:all  # Deploy all stacks (dev)
-vpr cdk:deploy:prod # Deploy all stacks (prod, requires vcm-prod credentials)
+bun run cdk:synth:all   # Synthesize CDK stacks (dev)
+bun run cdk:diff        # Show changes vs deployed (dev)
+bun run cdk:deploy:all  # Deploy all stacks (dev)
+bun run cdk:deploy:prod # Deploy all stacks (prod, requires vcm-prod credentials)
 ```
 
 ## Bun runtime layer (image processing)
@@ -104,10 +105,10 @@ Image processing uses `Bun.Image` on a custom Lambda runtime. The Bun binary is 
 
 ```sh
 # Dev account (418553863544)
-vpr cdk:deploy:buntime
+bun run cdk:deploy:buntime
 
 # Prod account (041632640830)
-vpr cdk:deploy:buntime:prod
+bun run cdk:deploy:buntime:prod
 ```
 
 `BunTimeStack` is **not** part of `cdk deploy --all` or GitHub Actions. Feature-branch destroy workflows never include it. The layer ARN is stored in SSM at `/vcmuellheim/lambda/buntime-arn`. After buntime exists, deploy MediaStack and WebAppStack together so the webapp can invoke `vcm-bun-image-processor-*`.

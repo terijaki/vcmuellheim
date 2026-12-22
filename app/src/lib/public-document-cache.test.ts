@@ -1,5 +1,8 @@
-import { describe, expect, it } from "vite-plus/test";
-import { hasAuthSessionCookie, publicHomeCacheControl } from "./public-document-cache";
+import { describe, expect, it } from "vitest";
+import {
+  hasAuthSessionCookie,
+  publicHomeCacheControl,
+} from "./public-document-cache";
 
 describe("publicHomeCacheControl", () => {
   it("caches anonymous homepage GETs at the edge", () => {
@@ -9,9 +12,13 @@ describe("publicHomeCacheControl", () => {
   });
 
   it("does not cache a signed-in homepage", () => {
-    expect(publicHomeCacheControl("GET", "/", "__Secure-better-auth.session_token=abc")).toBe(
-      "private, no-store",
-    );
+    expect(
+      publicHomeCacheControl(
+        "GET",
+        "/",
+        "__Secure-better-auth.session_token=abc",
+      ),
+    ).toBe("private, no-store");
   });
 
   it("leaves other requests alone", () => {
@@ -22,7 +29,9 @@ describe("publicHomeCacheControl", () => {
 
 describe("hasAuthSessionCookie", () => {
   it("reads session names from the Cookie request header, including httpOnly prefixes", () => {
-    expect(hasAuthSessionCookie("__Secure-better-auth.session_token=abc")).toBe(true);
+    expect(hasAuthSessionCookie("__Secure-better-auth.session_token=abc")).toBe(
+      true,
+    );
     expect(hasAuthSessionCookie("better-auth.session_data=xyz")).toBe(true);
   });
 

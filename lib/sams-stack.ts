@@ -10,7 +10,10 @@ import * as snsSubscriptions from "aws-cdk-lib/aws-sns-subscriptions";
 import * as sqs from "aws-cdk-lib/aws-sqs";
 import type { Construct } from "constructs";
 import type { SamsProviderProcessorLambdaEnvironment } from "@/lambda/sams/types";
-import { computeResourceBranchSuffix, computeSamsDataTableName } from "./db/env";
+import {
+  computeResourceBranchSuffix,
+  computeSamsDataTableName,
+} from "./db/env";
 import { SamsTableIndexes } from "./db/table-indexes";
 import { VcmNodejsFunction } from "./construct/vcm-nodejs-function";
 import {
@@ -52,7 +55,9 @@ export class SamsStack extends cdk.Stack {
       partitionKey: { name: "pk", type: dynamodb.AttributeType.STRING },
       sortKey: { name: "sk", type: dynamodb.AttributeType.STRING },
       billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
-      removalPolicy: isProd ? cdk.RemovalPolicy.RETAIN : cdk.RemovalPolicy.DESTROY,
+      removalPolicy: isProd
+        ? cdk.RemovalPolicy.RETAIN
+        : cdk.RemovalPolicy.DESTROY,
       timeToLiveAttribute: "ttl",
     });
 
@@ -69,7 +74,9 @@ export class SamsStack extends cdk.Stack {
       queueName: computeSamsProviderEventsDlqName(environment, branch),
       retentionPeriod: cdk.Duration.days(14),
       enforceSSL: true,
-      removalPolicy: isProd ? cdk.RemovalPolicy.RETAIN : cdk.RemovalPolicy.DESTROY,
+      removalPolicy: isProd
+        ? cdk.RemovalPolicy.RETAIN
+        : cdk.RemovalPolicy.DESTROY,
     });
 
     const providerEventsQueue = new sqs.Queue(this, "SamsProviderEventsQueue", {
@@ -81,7 +88,9 @@ export class SamsStack extends cdk.Stack {
         queue: dlq,
         maxReceiveCount: 5,
       },
-      removalPolicy: isProd ? cdk.RemovalPolicy.RETAIN : cdk.RemovalPolicy.DESTROY,
+      removalPolicy: isProd
+        ? cdk.RemovalPolicy.RETAIN
+        : cdk.RemovalPolicy.DESTROY,
     });
 
     this.providerEventsQueue = providerEventsQueue;
@@ -110,7 +119,11 @@ export class SamsStack extends cdk.Stack {
           sid: "AllowGitHubActionsCdkRoleSeed",
           effect: iam.Effect.ALLOW,
           principals: [new iam.ArnPrincipal(githubActionsRoleArn)],
-          actions: ["sqs:SendMessage", "sqs:GetQueueUrl", "sqs:GetQueueAttributes"],
+          actions: [
+            "sqs:SendMessage",
+            "sqs:GetQueueUrl",
+            "sqs:GetQueueAttributes",
+          ],
           resources: [providerEventsQueue.queueArn],
         }),
       );
@@ -146,7 +159,8 @@ export class SamsStack extends cdk.Stack {
         metric: dlq.metricApproximateNumberOfMessagesVisible(),
         threshold: 1,
         evaluationPeriods: 1,
-        comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
+        comparisonOperator:
+          cloudwatch.ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
         treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
       });
 
@@ -154,7 +168,9 @@ export class SamsStack extends cdk.Stack {
         const dlqAlarmTopic = new sns.Topic(this, "SamsProviderDlqAlarmTopic", {
           displayName: `SAMS provider DLQ alarms (${environment}${branchSuffix})`,
         });
-        dlqAlarmTopic.addSubscription(new snsSubscriptions.EmailSubscription(props.alertEmail));
+        dlqAlarmTopic.addSubscription(
+          new snsSubscriptions.EmailSubscription(props.alertEmail),
+        );
         dlqAlarm.addAlarmAction(new actions.SnsAction(dlqAlarmTopic));
       }
     }

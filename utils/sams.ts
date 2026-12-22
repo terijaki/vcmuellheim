@@ -29,7 +29,9 @@ type MatchLike = {
 
 export const SAMS_TARGET_CLUB_NAMES = SAMS.targetClubs.map(({ name }) => name);
 
-export const SAMS_TARGET_CLUB_SLUGS = SAMS_TARGET_CLUB_NAMES.map((name) => slugify(name));
+export const SAMS_TARGET_CLUB_SLUGS = SAMS_TARGET_CLUB_NAMES.map((name) =>
+  slugify(name),
+);
 
 /** Slug of the primary club (`SAMS.name`) — logos may be inverted on dark highlight rows. */
 export const SAMS_PRIMARY_CLUB_SLUG = slugify(SAMS.name);
@@ -37,7 +39,9 @@ export const SAMS_PRIMARY_CLUB_SLUG = slugify(SAMS.name);
 const samsTargetClubSlugSet = new Set<string>(SAMS_TARGET_CLUB_SLUGS);
 
 /** True when a SAMS ranking row belongs to the primary club (`SAMS.name`). */
-export function isPrimarySamsClubRankingTeamName(teamName: NullableString): boolean {
+export function isPrimarySamsClubRankingTeamName(
+  teamName: NullableString,
+): boolean {
   if (!teamName) return false;
   const trimmed = teamName.trim();
   return trimmed === SAMS.name || trimmed.startsWith(`${SAMS.name} `);
@@ -66,8 +70,14 @@ export function matchInvolvesConfiguredSportsclub(
   configuredSportsclubUuids: ReadonlySet<string>,
 ): boolean {
   return (
-    isConfiguredSportsclubUuid(match.team1.sportsclubUuid, configuredSportsclubUuids) ||
-    isConfiguredSportsclubUuid(match.team2.sportsclubUuid, configuredSportsclubUuids)
+    isConfiguredSportsclubUuid(
+      match.team1.sportsclubUuid,
+      configuredSportsclubUuids,
+    ) ||
+    isConfiguredSportsclubUuid(
+      match.team2.sportsclubUuid,
+      configuredSportsclubUuids,
+    )
   );
 }
 
@@ -103,7 +113,11 @@ export function shouldResolveDefaultSamsSportsclubs(filters: {
 
 export function resolveEffectiveSamsSportsclubUuids(
   input: Pick<
-    { league?: NullableString; sportsclub?: NullableString; team?: NullableString },
+    {
+      league?: NullableString;
+      sportsclub?: NullableString;
+      team?: NullableString;
+    },
     "league" | "sportsclub" | "team"
   >,
   defaultSportsclubUuids: readonly string[],
@@ -113,7 +127,10 @@ export function resolveEffectiveSamsSportsclubUuids(
   return [...defaultSportsclubUuids];
 }
 
-function compareIsoTimestampsDesc(left?: NullableString, right?: NullableString): number {
+function compareIsoTimestampsDesc(
+  left?: NullableString,
+  right?: NullableString,
+): number {
   if (!left && !right) return 0;
   if (!left) return 1;
   if (!right) return -1;
@@ -144,18 +161,27 @@ export function resolveSyncedSeasonUuidFromTeams<
 
   const maxCount = Math.max(...counts.values());
   const topSeasons = new Set(
-    [...counts.entries()].filter(([, count]) => count === maxCount).map(([uuid]) => uuid),
+    [...counts.entries()]
+      .filter(([, count]) => count === maxCount)
+      .map(([uuid]) => uuid),
   );
 
-  const candidates = teamsWithSeason.filter((team) => topSeasons.has(team.seasonUuid));
-  candidates.sort((left, right) => compareIsoTimestampsDesc(left.updatedAt, right.updatedAt));
+  const candidates = teamsWithSeason.filter((team) =>
+    topSeasons.has(team.seasonUuid),
+  );
+  candidates.sort((left, right) =>
+    compareIsoTimestampsDesc(left.updatedAt, right.updatedAt),
+  );
 
   return candidates[0]?.seasonUuid;
 }
 
 export function pickSyncedSeasonUuid<
   T extends Pick<TeamLike, "seasonUuid" | "updatedAt" | "sportsclubUuid">,
->(teams: readonly T[], preferredSportsclubUuids?: readonly string[]): string | undefined {
+>(
+  teams: readonly T[],
+  preferredSportsclubUuids?: readonly string[],
+): string | undefined {
   if (preferredSportsclubUuids && preferredSportsclubUuids.length > 0) {
     const preferred = new Set(preferredSportsclubUuids);
     const scopedTeams = teams.filter(
@@ -170,7 +196,9 @@ export function pickSyncedSeasonUuid<
  * Owned SAMS team UUIDs including seasonal cup/tournament aliases.
  * Cup matches in the live ticker and schedules use alias UUIDs on match sides.
  */
-export function getOwnedSamsTeamUuids<T extends TeamLike>(teams: readonly T[]): Set<string> {
+export function getOwnedSamsTeamUuids<T extends TeamLike>(
+  teams: readonly T[],
+): Set<string> {
   const teamUuids = new Set<string>();
 
   for (const team of teams) {
@@ -225,7 +253,9 @@ export function isHighlightedSamsTeamWin(
 ): boolean {
   if (!winnerUuid) return false;
   if (args.highlightTeamUuid) {
-    return expandSamsTeamUuidFilter(args.highlightTeamUuid, args.teams).has(winnerUuid);
+    return expandSamsTeamUuidFilter(args.highlightTeamUuid, args.teams).has(
+      winnerUuid,
+    );
   }
   return args.ownedTeamUuids.has(winnerUuid);
 }
@@ -242,7 +272,9 @@ export function resolveSamsMatchSeriesLabel(match: {
   return undefined;
 }
 
-export function getOwnedSamsSportsclubUuids<T extends TeamLike>(teams: readonly T[]): Set<string> {
+export function getOwnedSamsSportsclubUuids<T extends TeamLike>(
+  teams: readonly T[],
+): Set<string> {
   const sportsclubUuids = new Set<string>();
 
   for (const team of teams) {
@@ -252,7 +284,9 @@ export function getOwnedSamsSportsclubUuids<T extends TeamLike>(teams: readonly 
   return sportsclubUuids;
 }
 
-export function dedupeSamsMatchesByUuid<T extends MatchLike>(matches: readonly T[]): T[] {
+export function dedupeSamsMatchesByUuid<T extends MatchLike>(
+  matches: readonly T[],
+): T[] {
   const seenUuids = new Set<string>();
   const dedupedMatches: T[] = [];
 

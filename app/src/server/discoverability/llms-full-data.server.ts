@@ -7,15 +7,21 @@ import { handleListTeams } from "../functions/teams.server";
 import type { LlmsFullInput } from "@webapp/utils/llms-full-txt";
 
 export async function collectLlmsFullData(): Promise<LlmsFullInput> {
-  const [teamsResult, locationsResult, membersResult, eventsResult, newsResult, termineResult] =
-    await Promise.allSettled([
-      handleListTeams(),
-      handleListLocations(),
-      handleListPublicMembers(),
-      handleGetUpcomingEvents({ limit: 20 }),
-      handleGetPublishedNews({ limit: 20 }),
-      handleGetCurrentTermine({ range: "future" }),
-    ]);
+  const [
+    teamsResult,
+    locationsResult,
+    membersResult,
+    eventsResult,
+    newsResult,
+    termineResult,
+  ] = await Promise.allSettled([
+    handleListTeams(),
+    handleListLocations(),
+    handleListPublicMembers(),
+    handleGetUpcomingEvents({ limit: 20 }),
+    handleGetPublishedNews({ limit: 20 }),
+    handleGetCurrentTermine({ range: "future" }),
+  ]);
 
   const teams =
     teamsResult.status === "fulfilled"
@@ -88,10 +94,16 @@ export async function collectLlmsFullData(): Promise<LlmsFullInput> {
     console.error("llms-full.txt: failed to load teams", teamsResult.reason);
   }
   if (locationsResult.status === "rejected") {
-    console.error("llms-full.txt: failed to load locations", locationsResult.reason);
+    console.error(
+      "llms-full.txt: failed to load locations",
+      locationsResult.reason,
+    );
   }
   if (membersResult.status === "rejected") {
-    console.error("llms-full.txt: failed to load members", membersResult.reason);
+    console.error(
+      "llms-full.txt: failed to load members",
+      membersResult.reason,
+    );
   }
   if (eventsResult.status === "rejected") {
     console.error("llms-full.txt: failed to load events", eventsResult.reason);
@@ -100,7 +112,10 @@ export async function collectLlmsFullData(): Promise<LlmsFullInput> {
     console.error("llms-full.txt: failed to load news", newsResult.reason);
   }
   if (termineResult.status === "rejected") {
-    console.error("llms-full.txt: failed to load matches", termineResult.reason);
+    console.error(
+      "llms-full.txt: failed to load matches",
+      termineResult.reason,
+    );
   }
 
   return { teams, locations, coaches, events, matches, news };

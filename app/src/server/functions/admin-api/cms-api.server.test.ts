@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const {
   mockAuthenticate,
@@ -36,9 +36,12 @@ vi.mock("../events.server", () => ({
 }));
 
 vi.mock("../volunteer.server", () => ({
-  handleListVolunteerEvents: (...args: unknown[]) => mockListVolunteerEvents(...args),
-  handleGetVolunteerEvent: (...args: unknown[]) => mockGetVolunteerEvent(...args),
-  handleListVolunteerSignups: (...args: unknown[]) => mockListVolunteerSignups(...args),
+  handleListVolunteerEvents: (...args: unknown[]) =>
+    mockListVolunteerEvents(...args),
+  handleGetVolunteerEvent: (...args: unknown[]) =>
+    mockGetVolunteerEvent(...args),
+  handleListVolunteerSignups: (...args: unknown[]) =>
+    mockListVolunteerSignups(...args),
 }));
 
 vi.mock("../bus.server", () => ({
@@ -53,7 +56,12 @@ const eventId = "11111111-1111-4111-8111-111111111111";
 const volunteerEventId = "22222222-2222-4222-8222-222222222222";
 const busId = "33333333-3333-4333-8333-333333333333";
 
-function request(path: string, method: string, body?: unknown, authorization?: string) {
+function request(
+  path: string,
+  method: string,
+  body?: unknown,
+  authorization?: string,
+) {
   return new Request(`https://vcmuellheim.de${path}`, {
     method,
     headers: {
@@ -94,7 +102,11 @@ describe("admin CMS HTTP API (events, volunteer events, bus)", () => {
     );
 
     expect(response.status).toBe(200);
-    expect(mockAuthenticate).toHaveBeenCalledWith("Bearer token", "events", undefined);
+    expect(mockAuthenticate).toHaveBeenCalledWith(
+      "Bearer token",
+      "events",
+      undefined,
+    );
     await expect(response.json()).resolves.toEqual({
       items: [{ id: eventId, title: "Training" }],
     });
@@ -109,30 +121,46 @@ describe("admin CMS HTTP API (events, volunteer events, bus)", () => {
     );
 
     expect(response.status).toBe(404);
-    expect(mockAuthenticate).toHaveBeenCalledWith("Bearer token", "events", undefined);
+    expect(mockAuthenticate).toHaveBeenCalledWith(
+      "Bearer token",
+      "events",
+      undefined,
+    );
   });
 
   it("lists volunteer events with the volunteerEvents scope", async () => {
     mockListVolunteerEvents.mockResolvedValue({
       items: [{ id: volunteerEventId, title: "Helfer" }],
     });
-    const { listVolunteerEventsApi } = await import("./volunteer-events.server");
+    const { listVolunteerEventsApi } =
+      await import("./volunteer-events.server");
     const response = await listVolunteerEventsApi(
       request("/api/admin/volunteer-events", "GET", undefined, "Bearer token"),
     );
 
     expect(response.status).toBe(200);
-    expect(mockAuthenticate).toHaveBeenCalledWith("Bearer token", "volunteerEvents", undefined);
+    expect(mockAuthenticate).toHaveBeenCalledWith(
+      "Bearer token",
+      "volunteerEvents",
+      undefined,
+    );
     await expect(response.json()).resolves.toEqual({
       items: [{ id: volunteerEventId, title: "Helfer" }],
     });
   });
 
   it("returns 404 when a volunteer event is missing", async () => {
-    mockGetVolunteerEvent.mockRejectedValue(new Error("Volunteer event not found"));
+    mockGetVolunteerEvent.mockRejectedValue(
+      new Error("Volunteer event not found"),
+    );
     const { getVolunteerEventApi } = await import("./volunteer-events.server");
     const response = await getVolunteerEventApi(
-      request(`/api/admin/volunteer-events/${volunteerEventId}`, "GET", undefined, "Bearer token"),
+      request(
+        `/api/admin/volunteer-events/${volunteerEventId}`,
+        "GET",
+        undefined,
+        "Bearer token",
+      ),
       volunteerEventId,
     );
 
@@ -140,11 +168,20 @@ describe("admin CMS HTTP API (events, volunteer events, bus)", () => {
   });
 
   it("lists volunteer event registrations with the volunteerEvents scope", async () => {
-    mockGetVolunteerEvent.mockResolvedValue({ id: volunteerEventId, title: "Helfer" });
-    mockListVolunteerSignups.mockResolvedValue({
-      items: [{ id: "44444444-4444-4444-8444-444444444444", eventId: volunteerEventId }],
+    mockGetVolunteerEvent.mockResolvedValue({
+      id: volunteerEventId,
+      title: "Helfer",
     });
-    const { listVolunteerEventRegistrationsApi } = await import("./volunteer-events.server");
+    mockListVolunteerSignups.mockResolvedValue({
+      items: [
+        {
+          id: "44444444-4444-4444-8444-444444444444",
+          eventId: volunteerEventId,
+        },
+      ],
+    });
+    const { listVolunteerEventRegistrationsApi } =
+      await import("./volunteer-events.server");
     const response = await listVolunteerEventRegistrationsApi(
       request(
         `/api/admin/volunteer-events/${volunteerEventId}/registrations`,
@@ -156,17 +193,29 @@ describe("admin CMS HTTP API (events, volunteer events, bus)", () => {
     );
 
     expect(response.status).toBe(200);
-    expect(mockAuthenticate).toHaveBeenCalledWith("Bearer token", "volunteerEvents", undefined);
+    expect(mockAuthenticate).toHaveBeenCalledWith(
+      "Bearer token",
+      "volunteerEvents",
+      undefined,
+    );
     expect(mockGetVolunteerEvent).toHaveBeenCalledWith(volunteerEventId);
     expect(mockListVolunteerSignups).toHaveBeenCalledWith(volunteerEventId);
     await expect(response.json()).resolves.toEqual({
-      items: [{ id: "44444444-4444-4444-8444-444444444444", eventId: volunteerEventId }],
+      items: [
+        {
+          id: "44444444-4444-4444-8444-444444444444",
+          eventId: volunteerEventId,
+        },
+      ],
     });
   });
 
   it("returns 404 when listing registrations for a missing volunteer event", async () => {
-    mockGetVolunteerEvent.mockRejectedValue(new Error("Volunteer event not found"));
-    const { listVolunteerEventRegistrationsApi } = await import("./volunteer-events.server");
+    mockGetVolunteerEvent.mockRejectedValue(
+      new Error("Volunteer event not found"),
+    );
+    const { listVolunteerEventRegistrationsApi } =
+      await import("./volunteer-events.server");
     const response = await listVolunteerEventRegistrationsApi(
       request(
         `/api/admin/volunteer-events/${volunteerEventId}/registrations`,
@@ -208,7 +257,11 @@ describe("admin CMS HTTP API (events, volunteer events, bus)", () => {
     );
 
     expect(response.status).toBe(201);
-    expect(mockAuthenticate).toHaveBeenCalledWith("Bearer token", "bus", undefined);
+    expect(mockAuthenticate).toHaveBeenCalledWith(
+      "Bearer token",
+      "bus",
+      undefined,
+    );
     expect(mockCreateBus).toHaveBeenCalledWith(
       expect.objectContaining({
         driver: "Alex",
@@ -240,7 +293,11 @@ describe("admin CMS HTTP API (events, volunteer events, bus)", () => {
     );
 
     expect(response.status).toBe(200);
-    expect(mockAuthenticate).toHaveBeenCalledWith("Bearer token", "bus", undefined);
+    expect(mockAuthenticate).toHaveBeenCalledWith(
+      "Bearer token",
+      "bus",
+      undefined,
+    );
     expect(mockDeleteBus).toHaveBeenCalledWith(busId);
   });
 

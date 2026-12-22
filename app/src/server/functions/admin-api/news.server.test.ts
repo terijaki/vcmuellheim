@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const {
   mockAuthenticate,
@@ -44,9 +44,16 @@ vi.mock("../upload.server", () => ({
 }));
 
 const articleId = "33333333-3333-4333-8333-333333333333";
-const publicOrigin = (process.env.APP_BASE_URL ?? "https://vcmuellheim.de").replace(/\/+$/, "");
+const publicOrigin = (
+  process.env.APP_BASE_URL ?? "https://vcmuellheim.de"
+).replace(/\/+$/, "");
 
-function request(path: string, method: string, body?: unknown, authorization?: string) {
+function request(
+  path: string,
+  method: string,
+  body?: unknown,
+  authorization?: string,
+) {
   return new Request(`https://vcmuellheim.de${path}`, {
     method,
     headers: {
@@ -102,7 +109,11 @@ describe("admin news HTTP API", () => {
     });
     const { createNewsApi } = await import("./news.server");
     const response = await createNewsApi(
-      request("/api/admin/news", "POST", { title: "A", content: "B", status: "published" }),
+      request("/api/admin/news", "POST", {
+        title: "A",
+        content: "B",
+        status: "published",
+      }),
     );
 
     expect(response.status).toBe(401);
@@ -123,7 +134,12 @@ describe("admin news HTTP API", () => {
     });
     const { publishNewsApi } = await import("./news.server");
     const response = await publishNewsApi(
-      request("/api/admin/news/" + articleId + "/publish", "POST", undefined, "Bearer token"),
+      request(
+        "/api/admin/news/" + articleId + "/publish",
+        "POST",
+        undefined,
+        "Bearer token",
+      ),
       articleId,
     );
 
@@ -146,10 +162,19 @@ describe("admin news HTTP API", () => {
   });
 
   it("creates a draft when status is omitted", async () => {
-    mockCreateDraft.mockResolvedValue({ id: articleId, status: "draft", title: "A" });
+    mockCreateDraft.mockResolvedValue({
+      id: articleId,
+      status: "draft",
+      title: "A",
+    });
     const { createNewsApi } = await import("./news.server");
     const response = await createNewsApi(
-      request("/api/admin/news", "POST", { title: "A", content: "<p>B</p>" }, "Bearer token"),
+      request(
+        "/api/admin/news",
+        "POST",
+        { title: "A", content: "<p>B</p>" },
+        "Bearer token",
+      ),
     );
 
     expect(response.status).toBe(201);
@@ -184,7 +209,9 @@ describe("admin news HTTP API", () => {
     process.env.APP_BASE_URL = "https://www.vcmuellheim.de";
     const { getAdminCmsOpenApiResponse } = await import("./openapi.server");
     const response = getAdminCmsOpenApiResponse(
-      new Request("https://abc123.lambda-url.eu-central-1.on.aws/api/admin/openapi.json"),
+      new Request(
+        "https://abc123.lambda-url.eu-central-1.on.aws/api/admin/openapi.json",
+      ),
     );
     if (previous === undefined) {
       Reflect.deleteProperty(process.env, "APP_BASE_URL");
@@ -217,15 +244,26 @@ describe("admin news HTTP API", () => {
   });
 
   it("patches content through the update handler", async () => {
-    mockUpdateContent.mockResolvedValue({ id: articleId, status: "draft", title: "Updated" });
+    mockUpdateContent.mockResolvedValue({
+      id: articleId,
+      status: "draft",
+      title: "Updated",
+    });
     const { updateNewsApi } = await import("./news.server");
     const response = await updateNewsApi(
-      request(`/api/admin/news/${articleId}`, "PATCH", { title: "Updated" }, "Bearer token"),
+      request(
+        `/api/admin/news/${articleId}`,
+        "PATCH",
+        { title: "Updated" },
+        "Bearer token",
+      ),
       articleId,
     );
 
     expect(response.status).toBe(200);
-    expect(mockUpdateContent).toHaveBeenCalledWith(articleId, { title: "Updated" });
+    expect(mockUpdateContent).toHaveBeenCalledWith(articleId, {
+      title: "Updated",
+    });
     await expect(response.json()).resolves.toMatchObject({
       title: "Updated",
       publicUrl: `${publicOrigin}/news/${articleId}`,
@@ -247,7 +285,12 @@ describe("admin news HTTP API", () => {
     mockUpdateContent.mockResolvedValue(null);
     const { updateNewsApi } = await import("./news.server");
     const response = await updateNewsApi(
-      request(`/api/admin/news/${articleId}`, "PATCH", { title: "X" }, "Bearer token"),
+      request(
+        `/api/admin/news/${articleId}`,
+        "PATCH",
+        { title: "X" },
+        "Bearer token",
+      ),
       articleId,
     );
 
@@ -270,11 +313,20 @@ describe("admin news HTTP API", () => {
   });
 
   it("deletes an article when the key is allowed", async () => {
-    mockGetById.mockResolvedValue({ id: articleId, status: "draft", title: "Gone" });
+    mockGetById.mockResolvedValue({
+      id: articleId,
+      status: "draft",
+      title: "Gone",
+    });
     mockDeleteNews.mockResolvedValue({ success: true });
     const { deleteNewsApi } = await import("./news.server");
     const response = await deleteNewsApi(
-      request(`/api/admin/news/${articleId}`, "DELETE", undefined, "Bearer token"),
+      request(
+        `/api/admin/news/${articleId}`,
+        "DELETE",
+        undefined,
+        "Bearer token",
+      ),
       articleId,
     );
 
@@ -287,7 +339,12 @@ describe("admin news HTTP API", () => {
     mockGetById.mockResolvedValue(null);
     const { deleteNewsApi } = await import("./news.server");
     const response = await deleteNewsApi(
-      request(`/api/admin/news/${articleId}`, "DELETE", undefined, "Bearer token"),
+      request(
+        `/api/admin/news/${articleId}`,
+        "DELETE",
+        undefined,
+        "Bearer token",
+      ),
       articleId,
     );
 
@@ -299,7 +356,12 @@ describe("admin news HTTP API", () => {
     mockPublish.mockResolvedValue(null);
     const { publishNewsApi } = await import("./news.server");
     const response = await publishNewsApi(
-      request(`/api/admin/news/${articleId}/publish`, "POST", undefined, "Bearer token"),
+      request(
+        `/api/admin/news/${articleId}/publish`,
+        "POST",
+        undefined,
+        "Bearer token",
+      ),
       articleId,
     );
 

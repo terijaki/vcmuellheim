@@ -12,7 +12,9 @@ function isUserRole(value: string | undefined): value is UserRole {
  * Resolve the root-route session, skipping auth work when no session cookie is present
  * (anonymous homepage / public document cache path).
  */
-export async function resolveRootSession(): Promise<{ session: AdminSessionUser | null }> {
+export async function resolveRootSession(): Promise<{
+  session: AdminSessionUser | null;
+}> {
   const request = getRequest();
   if (!hasAuthSessionCookie(request.headers.get("cookie"))) {
     return { session: null };

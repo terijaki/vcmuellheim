@@ -89,7 +89,10 @@ export async function seedInstagramData(ctx: SeedContext): Promise<void> {
   }
 
   const posts = buildSeedPosts();
-  const feedRepository = createBeholdFeedRepository(ctx.docClient, ctx.socialTableName);
+  const feedRepository = createBeholdFeedRepository(
+    ctx.docClient,
+    ctx.socialTableName,
+  );
   await feedRepository.writePosts(posts, DDB_TTL_SECONDS);
   console.log(`✅ Seeded ${posts.length} Instagram posts`);
 }

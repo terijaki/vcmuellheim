@@ -8,12 +8,17 @@ import { slugify } from "@utils/slugify";
 import { z } from "zod";
 import { newsRepository } from "@/lib/db/repositories/news-repository";
 import { newsSchema } from "@/lib/db/schemas";
-import { readLatestNews, rebuildLatestNews } from "@/lib/read-models/public-snapshots";
+import {
+  readLatestNews,
+  rebuildLatestNews,
+} from "@/lib/read-models/public-snapshots";
 import { withTimestamps } from "../dynamo";
 import { getAllNews, getPublishedNews } from "../queries";
 import { parseServerArray, parseServerData } from "../schema-parse";
 
-const s3Client = new S3Client({ region: process.env.AWS_REGION || "eu-central-1" });
+const s3Client = new S3Client({
+  region: process.env.AWS_REGION || "eu-central-1",
+});
 const BUCKET_NAME = () => process.env.MEDIA_BUCKET_NAME || "";
 const MEDIA_CLOUDFRONT_URL = () => process.env.MEDIA_CLOUDFRONT_URL || "";
 
@@ -32,13 +37,18 @@ export async function handleGetHomeNews() {
   return { items: snapshot?.items ?? [] };
 }
 
-export async function handleGetPublishedNews(data?: { limit?: number; cursor?: string }) {
+export async function handleGetPublishedNews(data?: {
+  limit?: number;
+  cursor?: string;
+}) {
   return getPublishedNews(data?.limit, data?.cursor);
 }
 
 export async function handleGetNewsById(id: string) {
   const news = await newsRepository.getById(id);
-  return news ? parseServerData(newsSchema, news, "Failed to parse news article") : null;
+  return news
+    ? parseServerData(newsSchema, news, "Failed to parse news article")
+    : null;
 }
 
 export async function handleGetGalleryImages(data?: {
@@ -47,11 +57,18 @@ export async function handleGetGalleryImages(data?: {
   cursor?: string;
   shuffle?: boolean;
 }) {
-  const { items, lastEvaluatedKey } = await getPublishedNews(data?.limit ?? 20, data?.cursor);
+  const { items, lastEvaluatedKey } = await getPublishedNews(
+    data?.limit ?? 20,
+    data?.cursor,
+  );
 
-  const imageKeys: string[] = items.flatMap((article) => article.imageS3Keys ?? []).filter(Boolean);
+  const imageKeys: string[] = items
+    .flatMap((article) => article.imageS3Keys ?? [])
+    .filter(Boolean);
 
-  const shuffled = data?.shuffle ? [...imageKeys].sort(() => Math.random() - 0.5) : imageKeys;
+  const shuffled = data?.shuffle
+    ? [...imageKeys].sort(() => Math.random() - 0.5)
+    : imageKeys;
 
   if (data?.format === "keys") {
     return { images: shuffled, nextCursor: lastEvaluatedKey };
@@ -69,7 +86,10 @@ export async function handleGetGalleryImages(data?: {
   return { images: urls, nextCursor: lastEvaluatedKey };
 }
 
-export async function handleListAllNews(data?: { limit?: number; lastEvaluatedKey?: string }) {
+export async function handleListAllNews(data?: {
+  limit?: number;
+  lastEvaluatedKey?: string;
+}) {
   return getAllNews(data?.limit, data?.lastEvaluatedKey);
 }
 
@@ -104,7 +124,9 @@ export async function handlePublishNews(id: string) {
 
 export async function handleUpdateNewsContent(
   id: string,
-  updates: Partial<Pick<NewsInput, "title" | "content" | "excerpt" | "imageS3Keys" | "tags">>,
+  updates: Partial<
+    Pick<NewsInput, "title" | "content" | "excerpt" | "imageS3Keys" | "tags">
+  >,
 ) {
   const existing = await handleGetNewsById(id);
   if (!existing) return null;
@@ -119,9 +141,17 @@ export async function handleListAdminNews(data?: {
 }) {
   const limit = data?.limit ?? 30;
   if (data?.status) {
-    const result = await newsRepository.listByStatus(data.status, limit, data.cursor);
+    const result = await newsRepository.listByStatus(
+      data.status,
+      limit,
+      data.cursor,
+    );
     return {
-      items: parseServerArray(newsSchema, result.items, "Failed to parse news list"),
+      items: parseServerArray(
+        newsSchema,
+        result.items,
+        "Failed to parse news list",
+      ),
       nextCursor: result.cursor ?? undefined,
     };
   }
@@ -130,7 +160,10 @@ export async function handleListAdminNews(data?: {
   return { items: listed.items, nextCursor: listed.lastEvaluatedKey };
 }
 
-export async function handleUpdateNews(id: string, updates: Partial<NewsInput>) {
+export async function handleUpdateNews(
+  id: string,
+  updates: Partial<NewsInput>,
+) {
   const baseUpdates = {
     ...updates,
     type: "article" as const,
@@ -150,6 +183,8 @@ export async function handleDeleteNews(id: string) {
   const existing = await newsRepository.getById(id);
   await newsRepository.delete(id);
   // Force-drop from the snapshot if the published GSI still returns the row.
-  await rebuildLatestNews(existing ? { ...existing, status: "archived" as const } : undefined);
+  await rebuildLatestNews(
+    existing ? { ...existing, status: "archived" as const } : undefined,
+  );
   return { success: true as const };
 }

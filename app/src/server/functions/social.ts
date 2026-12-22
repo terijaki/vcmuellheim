@@ -10,6 +10,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { handleGetInstagramPosts } from "./social.server";
 
-export const getInstagramPostsFn = createServerFn({ method: "GET" }).handler(async () =>
-  handleGetInstagramPosts(),
+export const getInstagramPostsFn = createServerFn({ method: "GET" }).handler(
+  async () => handleGetInstagramPosts(),
 );

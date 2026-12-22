@@ -26,13 +26,12 @@ jobs:
         with:
           ref: main # Checkout main to get CDK code
 
-      - uses: voidzero-dev/setup-vp@v1.21.1
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: "26"
-          cache: true
+          bun-version: "1.5.0"
 
       - name: Install dependencies
-        run: vp install
+        run: bun install --frozen-lockfile
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6
@@ -65,7 +64,7 @@ jobs:
           BRANCH_NAME: ${{ steps.branch.outputs.branch }}
         run: |
           echo "Destroying all stacks for branch: ${BRANCH_NAME}"
-          vp exec cdk destroy --all --force --concurrency 4
+          bunx cdk destroy --all --force --concurrency 4
 
       - name: Add destroy summary
         env:

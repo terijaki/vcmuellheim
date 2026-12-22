@@ -27,7 +27,9 @@ const newsInputSchema = newsSchema.omit({
   slug: true,
 });
 
-export const getHomeNewsFn = createServerFn().handler(async () => handleGetHomeNews());
+export const getHomeNewsFn = createServerFn().handler(async () =>
+  handleGetHomeNews(),
+);
 
 export const getPublishedNewsFn = createServerFn()
   .validator(
@@ -82,7 +84,9 @@ export const updateNewsFn = createServerFn()
       data: newsInputSchema.partial(),
     }),
   )
-  .handler(async ({ data: { id, data: updates } }) => handleUpdateNews(id, updates));
+  .handler(async ({ data: { id, data: updates } }) =>
+    handleUpdateNews(id, updates),
+  );
 
 export const deleteNewsFn = createServerFn()
   .middleware([requireAuthMiddleware])

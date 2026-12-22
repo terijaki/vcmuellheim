@@ -1,4 +1,4 @@
-import { describe, it } from "vite-plus/test";
+import { describe, it } from "vitest";
 import { Template } from "aws-cdk-lib/assertions";
 import { DnsStack } from "./dns-stack";
 import { createTestApp } from "./test-helpers";
@@ -7,7 +7,8 @@ describe("DnsStack", () => {
   const testProps = {
     hostedZoneId: "Z1234567890ABC",
     hostedZoneName: "new.vcmuellheim.de",
-    regionalCertificateArn: "arn:aws:acm:eu-central-1:123456789012:certificate/test-cert-id",
+    regionalCertificateArn:
+      "arn:aws:acm:eu-central-1:123456789012:certificate/test-cert-id",
   };
 
   it("should create stack without any new resources", () => {
@@ -33,11 +34,15 @@ describe("DnsStack", () => {
 
     // Verify hosted zone attributes
     if (hostedZone.hostedZoneId !== "Z1234567890ABC") {
-      throw new Error(`Expected hosted zone ID Z1234567890ABC, got ${hostedZone.hostedZoneId}`);
+      throw new Error(
+        `Expected hosted zone ID Z1234567890ABC, got ${hostedZone.hostedZoneId}`,
+      );
     }
 
     if (hostedZone.zoneName !== "new.vcmuellheim.de") {
-      throw new Error(`Expected zone name new.vcmuellheim.de, got ${hostedZone.zoneName}`);
+      throw new Error(
+        `Expected zone name new.vcmuellheim.de, got ${hostedZone.zoneName}`,
+      );
     }
   });
 
@@ -58,7 +63,8 @@ describe("DnsStack", () => {
 
   it("should import CloudFront certificate when provided", () => {
     const app = createTestApp();
-    const cloudFrontCertArn = "arn:aws:acm:us-east-1:123456789012:certificate/cloudfront-cert-id";
+    const cloudFrontCertArn =
+      "arn:aws:acm:us-east-1:123456789012:certificate/cloudfront-cert-id";
     const stack = new DnsStack(app, "TestStack", {
       ...testProps,
       cloudFrontCertificateArn: cloudFrontCertArn,
@@ -92,7 +98,8 @@ describe("DnsStack", () => {
     const app = createTestApp();
     const stack = new DnsStack(app, "TestStack", {
       ...testProps,
-      cloudFrontCertificateArn: "arn:aws:acm:us-east-1:123456789012:certificate/cloudfront-cert-id",
+      cloudFrontCertificateArn:
+        "arn:aws:acm:us-east-1:123456789012:certificate/cloudfront-cert-id",
     });
 
     const template = Template.fromStack(stack);

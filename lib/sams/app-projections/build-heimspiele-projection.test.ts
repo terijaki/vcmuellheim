@@ -1,8 +1,13 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import type { AppTermineMatchInput } from "@/lib/db/schemas";
-import { buildHeimspieleProjection, selectHeimspieleCards } from "./build-heimspiele-projection";
+import {
+  buildHeimspieleProjection,
+  selectHeimspieleCards,
+} from "./build-heimspiele-projection";
 
-function match(overrides: Partial<AppTermineMatchInput> = {}): AppTermineMatchInput {
+function match(
+  overrides: Partial<AppTermineMatchInput> = {},
+): AppTermineMatchInput {
   return {
     datasetId: "current",
     matchSortKey: "F#2026-10-01#m1",
@@ -35,7 +40,11 @@ describe("buildHeimspieleProjection", () => {
         team2: { uuid: "home", name: "VC", sportsclubUuid: "club-vcm" },
         ownedTeamUuids: ["home"],
       }),
-      match({ matchUuid: "played", hasResult: true, matchSortKey: "P#2026-09-01#played" }),
+      match({
+        matchUuid: "played",
+        hasResult: true,
+        matchSortKey: "P#2026-09-01#played",
+      }),
     ]);
 
     expect(games).toEqual([
@@ -58,7 +67,11 @@ describe("buildHeimspieleProjection", () => {
     const games = buildHeimspieleProjection([
       match({
         matchUuid: "home-as-team2",
-        team1: { uuid: "guest", name: "Guest FC", sportsclubUuid: "club-guest" },
+        team1: {
+          uuid: "guest",
+          name: "Guest FC",
+          sportsclubUuid: "club-guest",
+        },
         team2: { uuid: "home", name: "VC", sportsclubUuid: "club-vcm" },
         ownedTeamUuids: ["home"],
         isHomeGame: true,
@@ -99,9 +112,8 @@ describe("selectHeimspieleCards", () => {
       },
     ];
 
-    expect(selectHeimspieleCards(games, now).map((game) => game.matchUuid)).toEqual([
-      "inside",
-      "same-day",
-    ]);
+    expect(
+      selectHeimspieleCards(games, now).map((game) => game.matchUuid),
+    ).toEqual(["inside", "same-day"]);
   });
 });

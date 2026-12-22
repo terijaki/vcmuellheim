@@ -43,7 +43,8 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
         get: {
           operationId: "getOpenApiDocument",
           summary: "OpenAPI document",
-          description: "Machine-readable API description. Does not require authentication.",
+          description:
+            "Machine-readable API description. Does not require authentication.",
           responses: {
             "200": {
               description: "OpenAPI 3.1 JSON document",
@@ -65,7 +66,10 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
             {
               name: "status",
               in: "query",
-              schema: { type: "string", enum: ["draft", "published", "archived"] },
+              schema: {
+                type: "string",
+                enum: ["draft", "published", "archived"],
+              },
             },
             {
               name: "limit",
@@ -212,7 +216,9 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
               description: "Upload URL and S3 key",
               content: {
                 "application/json": {
-                  schema: { $ref: "#/components/schemas/MediaUploadUrlResponse" },
+                  schema: {
+                    $ref: "#/components/schemas/MediaUploadUrlResponse",
+                  },
                 },
               },
             },
@@ -266,7 +272,8 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
           parameters: [{ $ref: "#/components/parameters/NewsId" }],
           responses: {
             "200": {
-              description: "Published article (or unchanged if already published)",
+              description:
+                "Published article (or unchanged if already published)",
               content: {
                 "application/json": {
                   schema: { $ref: "#/components/schemas/NewsArticle" },
@@ -412,7 +419,9 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
               description: "All volunteer events",
               content: {
                 "application/json": {
-                  schema: { $ref: "#/components/schemas/VolunteerEventListResponse" },
+                  schema: {
+                    $ref: "#/components/schemas/VolunteerEventListResponse",
+                  },
                 },
               },
             },
@@ -430,7 +439,9 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
             required: true,
             content: {
               "application/json": {
-                schema: { $ref: "#/components/schemas/CreateVolunteerEventRequest" },
+                schema: {
+                  $ref: "#/components/schemas/CreateVolunteerEventRequest",
+                },
               },
             },
           },
@@ -480,7 +491,9 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
             required: true,
             content: {
               "application/json": {
-                schema: { $ref: "#/components/schemas/UpdateVolunteerEventRequest" },
+                schema: {
+                  $ref: "#/components/schemas/UpdateVolunteerEventRequest",
+                },
               },
             },
           },
@@ -514,7 +527,9 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
               description: "Registrations for the volunteer event",
               content: {
                 "application/json": {
-                  schema: { $ref: "#/components/schemas/VolunteerEventRegistrationListResponse" },
+                  schema: {
+                    $ref: "#/components/schemas/VolunteerEventRegistrationListResponse",
+                  },
                 },
               },
             },
@@ -819,7 +834,8 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
           },
         },
         Forbidden: {
-          description: "API key scope or member role does not allow this action",
+          description:
+            "API key scope or member role does not allow this action",
           content: {
             "application/json": {
               schema: { $ref: "#/components/schemas/ApiError" },
@@ -892,7 +908,8 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
             content: {
               type: "string",
               minLength: 1,
-              description: "HTML content (e.g. from the admin rich-text editor)",
+              description:
+                "HTML content (e.g. from the admin rich-text editor)",
             },
             excerpt: { type: "string", maxLength: 500 },
             imageS3Keys: {
@@ -910,13 +927,20 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
             filename: { type: "string", minLength: 1 },
             contentType: {
               type: "string",
-              enum: ["image/png", "image/jpeg", "image/gif", "image/webp", "image/svg+xml"],
+              enum: [
+                "image/png",
+                "image/jpeg",
+                "image/gif",
+                "image/webp",
+                "image/svg+xml",
+              ],
             },
             folder: {
               type: "string",
               enum: ["news", "teams"],
               default: "news",
-              description: "S3 key prefix / required API key scope (`news` or `teams`)",
+              description:
+                "S3 key prefix / required API key scope (`news` or `teams`)",
             },
           },
         },
@@ -927,9 +951,13 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
             uploadUrl: { type: "string", format: "uri" },
             key: {
               type: "string",
-              description: "S3 object key, e.g. news/{uuid}.jpg or teams/{uuid}.jpg",
+              description:
+                "S3 object key, e.g. news/{uuid}.jpg or teams/{uuid}.jpg",
             },
-            expiresIn: { type: "integer", description: "Presigned PUT validity in seconds" },
+            expiresIn: {
+              type: "integer",
+              description: "Presigned PUT validity in seconds",
+            },
           },
         },
         MediaProcessRequest: {
@@ -938,7 +966,8 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
           properties: {
             s3Key: {
               type: "string",
-              description: "Key returned from upload-url; must start with news/ or teams/",
+              description:
+                "Key returned from upload-url; must start with news/ or teams/",
             },
           },
         },
@@ -950,7 +979,8 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
             content: {
               type: "string",
               minLength: 1,
-              description: "HTML content (e.g. from the admin rich-text editor)",
+              description:
+                "HTML content (e.g. from the admin rich-text editor)",
             },
             excerpt: { type: "string", maxLength: 500 },
             imageS3Keys: {
@@ -982,7 +1012,10 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
             slug: { type: "string" },
             content: { type: "string" },
             excerpt: { type: "string" },
-            status: { type: "string", enum: ["draft", "published", "archived"] },
+            status: {
+              type: "string",
+              enum: ["draft", "published", "archived"],
+            },
             publicUrl: {
               type: "string",
               format: "uri",
@@ -993,7 +1026,8 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
             imageUrls: {
               type: "array",
               items: { type: "string", format: "uri" },
-              description: "Public CDN URLs for gallery images, same order as imageS3Keys",
+              description:
+                "Public CDN URLs for gallery images, same order as imageS3Keys",
             },
             tags: { type: "array", items: { type: "string" } },
             createdAt: { type: "string", format: "date-time" },
@@ -1013,7 +1047,14 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
         },
         Event: {
           type: "object",
-          required: ["id", "type", "title", "startDate", "createdAt", "updatedAt"],
+          required: [
+            "id",
+            "type",
+            "title",
+            "startDate",
+            "createdAt",
+            "updatedAt",
+          ],
           properties: {
             id: { type: "string", format: "uuid" },
             type: { type: "string", const: "event" },
@@ -1023,7 +1064,10 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
             endDate: { type: "string", format: "date-time" },
             location: { type: "string" },
             variant: { type: "string" },
-            teamIds: { type: "array", items: { type: "string", format: "uuid" } },
+            teamIds: {
+              type: "array",
+              items: { type: "string", format: "uuid" },
+            },
             ttl: { type: "integer" },
             createdAt: { type: "string", format: "date-time" },
             updatedAt: { type: "string", format: "date-time" },
@@ -1049,7 +1093,10 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
             endDate: { type: "string", format: "date-time" },
             location: { type: "string" },
             variant: { type: "string" },
-            teamIds: { type: "array", items: { type: "string", format: "uuid" } },
+            teamIds: {
+              type: "array",
+              items: { type: "string", format: "uuid" },
+            },
           },
         },
         UpdateEventRequest: {
@@ -1062,7 +1109,10 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
             endDate: { type: "string", format: "date-time" },
             location: { type: ["string", "null"] },
             variant: { type: ["string", "null"] },
-            teamIds: { type: "array", items: { type: "string", format: "uuid" } },
+            teamIds: {
+              type: "array",
+              items: { type: "string", format: "uuid" },
+            },
           },
         },
         TrainingSchedule: {
@@ -1089,7 +1139,15 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
         },
         Team: {
           type: "object",
-          required: ["id", "type", "name", "slug", "gender", "createdAt", "updatedAt"],
+          required: [
+            "id",
+            "type",
+            "name",
+            "slug",
+            "gender",
+            "createdAt",
+            "updatedAt",
+          ],
           properties: {
             id: { type: "string", format: "uuid" },
             type: { type: "string", const: "team" },
@@ -1104,7 +1162,8 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
             experienceLevels: {
               type: "array",
               items: { type: "string", enum: ["beginner", "hobby", "league"] },
-              description: "Experience levels this team targets; omit or clear with null on PATCH",
+              description:
+                "Experience levels this team targets; omit or clear with null on PATCH",
             },
             trainerIds: { type: "array", items: { type: "string" } },
             pointOfContactIds: { type: "array", items: { type: "string" } },
@@ -1150,7 +1209,8 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
             experienceLevels: {
               type: "array",
               items: { type: "string", enum: ["beginner", "hobby", "league"] },
-              description: "Experience levels this team targets; omit or clear with null on PATCH",
+              description:
+                "Experience levels this team targets; omit or clear with null on PATCH",
             },
             trainerIds: { type: "array", items: { type: "string" } },
             pointOfContactIds: { type: "array", items: { type: "string" } },
@@ -1182,7 +1242,10 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
                 { type: "null" },
                 {
                   type: "array",
-                  items: { type: "string", enum: ["beginner", "hobby", "league"] },
+                  items: {
+                    type: "string",
+                    enum: ["beginner", "hobby", "league"],
+                  },
                 },
               ],
             },
@@ -1335,7 +1398,10 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
             tShirtSize: { type: "string" },
             eventId: { type: "string", format: "uuid" },
             shiftId: { type: "string", format: "uuid" },
-            status: { type: "string", enum: ["pending", "confirmed", "canceled"] },
+            status: {
+              type: "string",
+              enum: ["pending", "confirmed", "canceled"],
+            },
             assignedRoleId: { type: "string", format: "uuid" },
             createdAt: { type: "string", format: "date-time" },
             updatedAt: { type: "string", format: "date-time" },
@@ -1347,13 +1413,24 @@ export function buildAdminCmsOpenApiDocument(origin: string): OpenApiDocument {
           properties: {
             items: {
               type: "array",
-              items: { $ref: "#/components/schemas/VolunteerEventRegistration" },
+              items: {
+                $ref: "#/components/schemas/VolunteerEventRegistration",
+              },
             },
           },
         },
         BusBooking: {
           type: "object",
-          required: ["id", "type", "driver", "from", "to", "ttl", "createdAt", "updatedAt"],
+          required: [
+            "id",
+            "type",
+            "driver",
+            "from",
+            "to",
+            "ttl",
+            "createdAt",
+            "updatedAt",
+          ],
           properties: {
             id: { type: "string", format: "uuid" },
             type: { type: "string", const: "bus" },

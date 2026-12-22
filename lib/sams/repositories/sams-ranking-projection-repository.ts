@@ -1,7 +1,11 @@
 import type { DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
 import { docClient } from "@/lib/db/client";
 import { getSamsTableName } from "@/lib/db/env";
-import { getItem, parseDomain, putItem } from "@/lib/db/repositories/dynamo-helpers";
+import {
+  getItem,
+  parseDomain,
+  putItem,
+} from "@/lib/db/repositories/dynamo-helpers";
 import { samsRankingItemFromDomain, samsRankingKeys } from "@/lib/db/sams-keys";
 import {
   samsLeagueRankingProjectionSchema,
@@ -47,17 +51,22 @@ export class SamsRankingProjectionRepository {
       parseDomain(samsLeagueRankingProjectionSchema, raw, "parse"),
     );
     if (!parsed.success) {
-      console.warn("Failed to parse SAMS ranking projection; treating as missing", {
-        leagueUuid,
-        seasonUuid,
-        issues: parsed.error.issues.map((issue) => issue.message),
-      });
+      console.warn(
+        "Failed to parse SAMS ranking projection; treating as missing",
+        {
+          leagueUuid,
+          seasonUuid,
+          issues: parsed.error.issues.map((issue) => issue.message),
+        },
+      );
       return null;
     }
     return parsed.data;
   }
 
-  async replace(input: SamsLeagueRankingUpsertInput): Promise<SamsLeagueRankingProjectionInput> {
+  async replace(
+    input: SamsLeagueRankingUpsertInput,
+  ): Promise<SamsLeagueRankingProjectionInput> {
     const item = parseWithSchema(
       samsLeagueRankingProjectionSchema,
       {
@@ -68,7 +77,11 @@ export class SamsRankingProjectionRepository {
       },
       "Failed to parse SAMS ranking projection upsert input",
     );
-    await putItem(this.documentClient, this.table(), samsRankingItemFromDomain(item));
+    await putItem(
+      this.documentClient,
+      this.table(),
+      samsRankingItemFromDomain(item),
+    );
     return item;
   }
 }
@@ -80,4 +93,5 @@ export function createSamsRankingProjectionRepository(
   return new SamsRankingProjectionRepository(client, tableName);
 }
 
-export const samsRankingProjectionRepository = new SamsRankingProjectionRepository();
+export const samsRankingProjectionRepository =
+  new SamsRankingProjectionRepository();

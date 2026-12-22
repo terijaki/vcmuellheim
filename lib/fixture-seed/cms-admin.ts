@@ -12,7 +12,10 @@ const adminEmailSchema = z.string().trim().toLowerCase().pipe(z.email());
  * Ensure a member with the given private email can sign in to the CMS as Admin
  * (passwordless email OTP). Creates a minimal member when none exists.
  */
-export async function grantCmsAdmin(_db: unknown, rawEmail: string): Promise<GrantCmsAdminResult> {
+export async function grantCmsAdmin(
+  _db: unknown,
+  rawEmail: string,
+): Promise<GrantCmsAdminResult> {
   const email = adminEmailSchema.parse(rawEmail);
   const member = await memberRepository.getByPrivateEmail(email);
 

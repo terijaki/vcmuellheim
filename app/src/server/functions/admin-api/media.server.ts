@@ -9,7 +9,10 @@ import {
   type CmsMediaUploadFolder,
 } from "../../admin-cms-media";
 import { isCmsNewsImageContentType } from "../../admin-news-images";
-import { handleGetPresignedUrl, handleProcessMediaImage } from "../upload.server";
+import {
+  handleGetPresignedUrl,
+  handleProcessMediaImage,
+} from "../upload.server";
 import {
   errorResponse,
   invalidBodyResponse,
@@ -83,10 +86,15 @@ export async function mediaProcessApi(request: Request): Promise<Response> {
 
   const folder = resolveCmsMediaFolderFromS3Key(parsed.data.s3Key);
   if (!folder) {
-    return invalidS3KeyResponse("s3Key must start with news/ or teams/ and use a valid path");
+    return invalidS3KeyResponse(
+      "s3Key must start with news/ or teams/ and use a valid path",
+    );
   }
 
-  const denied = await requireApiKeyScope(request, cmsMediaScopeForFolder(folder));
+  const denied = await requireApiKeyScope(
+    request,
+    cmsMediaScopeForFolder(folder),
+  );
   if (denied) return denied;
 
   try {

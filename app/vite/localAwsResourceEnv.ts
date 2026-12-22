@@ -1,4 +1,4 @@
-import type { PluginOption } from "vite-plus";
+import type { PluginOption } from "vite";
 import {
   CONTENT_TABLE_ENV_VAR,
   SOCIAL_TABLE_ENV_VAR,
@@ -33,17 +33,32 @@ export function localAwsResourceEnvPlugin(): PluginOption {
       const branchSuffix = sanitizedBranch ? `-${sanitizedBranch}` : "";
 
       // Set resource names that require the sanitized branch
-      setDefaultEnv(CONTENT_TABLE_ENV_VAR, `vcm-content-${environment}${branchSuffix}`);
-      setDefaultEnv(SOCIAL_TABLE_ENV_VAR, computeSocialTableName(environment, sanitizedBranch));
-      setDefaultEnv("SAMS_TABLE_NAME", computeSamsDataTableName(environment, sanitizedBranch));
+      setDefaultEnv(
+        CONTENT_TABLE_ENV_VAR,
+        `vcm-content-${environment}${branchSuffix}`,
+      );
+      setDefaultEnv(
+        SOCIAL_TABLE_ENV_VAR,
+        computeSocialTableName(environment, sanitizedBranch),
+      );
+      setDefaultEnv(
+        "SAMS_TABLE_NAME",
+        computeSamsDataTableName(environment, sanitizedBranch),
+      );
       setDefaultEnv(
         "IMAGE_PROCESSOR_FUNCTION_NAME",
         `vcm-bun-image-processor-${environment}${branchSuffix}`,
       );
-      setDefaultEnv("MEDIA_BUCKET_NAME", `vcmuellheim-media-${environment}${branchSuffix}`);
+      setDefaultEnv(
+        "MEDIA_BUCKET_NAME",
+        `vcmuellheim-media-${environment}${branchSuffix}`,
+      );
 
       const envPrefix = `${environment}${branchSuffix}-`;
-      setDefaultEnv("MEDIA_CLOUDFRONT_URL", `https://${envPrefix}media.new.vcmuellheim.de`);
+      setDefaultEnv(
+        "MEDIA_CLOUDFRONT_URL",
+        `https://${envPrefix}media.new.vcmuellheim.de`,
+      );
     },
   };
 }

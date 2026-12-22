@@ -9,12 +9,18 @@ export const SAMS_PROVIDER_EVENT_BUS_NAME = "sams-provider";
 /** AWS region for provider EventBridge → consumer SQS delivery. */
 export const SAMS_PROVIDER_REGION = "eu-central-1";
 
-export function computeSamsProviderEventsQueueName(environment: string, branch: string): string {
+export function computeSamsProviderEventsQueueName(
+  environment: string,
+  branch: string,
+): string {
   const suffix = computeResourceBranchSuffix(environment, branch);
   return `sams-provider-events-${environment}${suffix}`;
 }
 
-export function computeSamsProviderEventsDlqName(environment: string, branch: string): string {
+export function computeSamsProviderEventsDlqName(
+  environment: string,
+  branch: string,
+): string {
   const suffix = computeResourceBranchSuffix(environment, branch);
   return `sams-provider-events-dlq-${environment}${suffix}`;
 }

@@ -106,13 +106,17 @@ export async function queryGsi1(
       ExpressionAttributeValues: expressionValues,
       ScanIndexForward: input.scanIndexForward ?? true,
       Limit: input.limit,
-      ExclusiveStartKey: input.cursor ? decodeDynamoCursor(input.cursor) : undefined,
+      ExclusiveStartKey: input.cursor
+        ? decodeDynamoCursor(input.cursor)
+        : undefined,
     }),
   );
 
   return {
     items: (result.Items ?? []) as Record<string, unknown>[],
-    cursor: result.LastEvaluatedKey ? encodeDynamoCursor(result.LastEvaluatedKey) : undefined,
+    cursor: result.LastEvaluatedKey
+      ? encodeDynamoCursor(result.LastEvaluatedKey)
+      : undefined,
   };
 }
 
@@ -154,13 +158,17 @@ export async function queryTablePk(
       ExpressionAttributeValues: expressionValues,
       ScanIndexForward: input.scanIndexForward ?? true,
       Limit: input.limit,
-      ExclusiveStartKey: input.cursor ? decodeDynamoCursor(input.cursor) : undefined,
+      ExclusiveStartKey: input.cursor
+        ? decodeDynamoCursor(input.cursor)
+        : undefined,
     }),
   );
 
   return {
     items: (result.Items ?? []) as Record<string, unknown>[],
-    cursor: result.LastEvaluatedKey ? encodeDynamoCursor(result.LastEvaluatedKey) : undefined,
+    cursor: result.LastEvaluatedKey
+      ? encodeDynamoCursor(result.LastEvaluatedKey)
+      : undefined,
   };
 }
 
@@ -169,7 +177,11 @@ export function parseDomain<T extends z.ZodType>(
   item: Record<string, unknown>,
   message: string,
 ): z.output<T> {
-  return parseWithSchema(schema, domainFieldsFromItem(item), message) as z.output<T>;
+  return parseWithSchema(
+    schema,
+    domainFieldsFromItem(item),
+    message,
+  ) as z.output<T>;
 }
 
 export async function patchItemFields(
@@ -213,7 +225,8 @@ export async function patchItemFields(
       Key: key,
       UpdateExpression: updateExpression,
       ExpressionAttributeNames: names,
-      ExpressionAttributeValues: Object.keys(values).length > 0 ? values : undefined,
+      ExpressionAttributeValues:
+        Object.keys(values).length > 0 ? values : undefined,
     }),
   );
 }

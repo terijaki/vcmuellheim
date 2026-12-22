@@ -1,6 +1,10 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import type { AdminSessionUser } from "../server/functions/session-utils";
-import { adminKeysGuard, adminLayoutGuard, loginPageGuard } from "./auth-guards";
+import {
+  adminKeysGuard,
+  adminLayoutGuard,
+  loginPageGuard,
+} from "./auth-guards";
 
 const adminSession: AdminSessionUser = {
   id: "u1",
@@ -14,7 +18,10 @@ const moderatorSession: AdminSessionUser = {
   name: "Moderator",
   authRole: "Moderator",
 };
-const _noRoleSession: AdminSessionUser = { id: "u3", email: "norole@example.com" };
+const _noRoleSession: AdminSessionUser = {
+  id: "u3",
+  email: "norole@example.com",
+};
 
 describe("adminLayoutGuard", () => {
   it("throws a redirect for a null session", () => {
@@ -25,9 +32,12 @@ describe("adminLayoutGuard", () => {
     try {
       adminLayoutGuard(null, "/admin/news");
     } catch (e: unknown) {
-      const opts = (e as Response & { options: Record<string, unknown> }).options;
+      const opts = (e as Response & { options: Record<string, unknown> })
+        .options;
       expect(opts.to).toBe("/admin/login");
-      expect((opts.search as Record<string, string>).redirect).toBe("/admin/news");
+      expect((opts.search as Record<string, string>).redirect).toBe(
+        "/admin/news",
+      );
     }
   });
 
@@ -52,7 +62,8 @@ describe("loginPageGuard", () => {
     try {
       loginPageGuard(adminSession);
     } catch (e: unknown) {
-      const opts = (e as Response & { options: Record<string, unknown> }).options;
+      const opts = (e as Response & { options: Record<string, unknown> })
+        .options;
       expect(opts.to).toBe("/admin");
     }
   });
@@ -72,7 +83,8 @@ describe("adminKeysGuard", () => {
     try {
       adminKeysGuard(moderatorSession);
     } catch (e: unknown) {
-      const opts = (e as Response & { options: Record<string, unknown> }).options;
+      const opts = (e as Response & { options: Record<string, unknown> })
+        .options;
       expect(opts.to).toBe("/admin");
     }
   });

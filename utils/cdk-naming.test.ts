@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import { getCdkNaming } from "./cdk-naming";
 
 describe("getCdkNaming", () => {
@@ -24,7 +24,9 @@ describe("getCdkNaming", () => {
     it("appends the branch to stack names", () => {
       const { stackName } = getCdkNaming(false, "feature-foo");
       expect(stackName("WebAppStack")).toBe("WebAppStack-Dev-feature-foo");
-      expect(stackName("ContentDbStack")).toBe("ContentDbStack-Dev-feature-foo");
+      expect(stackName("ContentDbStack")).toBe(
+        "ContentDbStack-Dev-feature-foo",
+      );
     });
 
     it("falls back to 'main' when branch is empty", () => {

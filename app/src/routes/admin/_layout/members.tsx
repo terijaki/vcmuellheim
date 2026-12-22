@@ -45,11 +45,16 @@ import { Pencil, Plus, Trash2, Upload, User, X } from "lucide-react";
 import { useState } from "react";
 import z from "zod";
 
-const bytesToMB = (bytes: number, decimals = 1) => (bytes / (1024 * 1024)).toFixed(decimals);
+const bytesToMB = (bytes: number, decimals = 1) =>
+  (bytes / (1024 * 1024)).toFixed(decimals);
 const isValidEmail = (value: string) => z.email().safeParse(value).success;
-const clientHostname = typeof window !== "undefined" ? window.location.hostname : undefined;
+const clientHostname =
+  typeof window !== "undefined" ? window.location.hostname : undefined;
 const cdkEnvironment = import.meta.env.CDK_ENVIRONMENT;
-const defaultProxyAliasDomain = getProxyAliasDomain(cdkEnvironment, clientHostname);
+const defaultProxyAliasDomain = getProxyAliasDomain(
+  cdkEnvironment,
+  clientHostname,
+);
 
 const getProxyAliasInputParts = (proxyEmail?: string) => {
   if (!proxyEmail) {
@@ -123,7 +128,12 @@ function CurrentAvatarDisplay({
           </Button>
         </Group>
         <Card withBorder p="md">
-          <Image src={previewUrl} height={120} fit="contain" alt="Neue Profilfoto-Vorschau" />
+          <Image
+            src={previewUrl}
+            height={120}
+            fit="contain"
+            alt="Neue Profilfoto-Vorschau"
+          />
           <Text size="xs" c="dimmed" mt="xs" ta="center">
             Neues Foto: {avatarFile.name}
           </Text>
@@ -145,7 +155,9 @@ function CurrentAvatarDisplay({
               size="xs"
               variant="light"
               leftSection={<Upload size={14} />}
-              onClick={() => document.getElementById("avatar-file-input")?.click()}
+              onClick={() =>
+                document.getElementById("avatar-file-input")?.click()
+              }
             >
               Ersetzen
             </Button>
@@ -162,7 +174,12 @@ function CurrentAvatarDisplay({
         </Group>
         <Card withBorder p="md">
           {avatarUrl ? (
-            <Image src={avatarUrl} height={120} fit="contain" alt="Aktuelles Profilfoto" />
+            <Image
+              src={avatarUrl}
+              height={120}
+              fit="contain"
+              alt="Aktuelles Profilfoto"
+            />
           ) : (
             <div
               style={{
@@ -254,13 +271,19 @@ function CurrentAvatarDisplay({
           style={{ pointerEvents: "none" }}
         >
           <Dropzone.Accept>
-            <Upload size={50} style={{ color: "var(--mantine-color-blue-6)" }} />
+            <Upload
+              size={50}
+              style={{ color: "var(--mantine-color-blue-6)" }}
+            />
           </Dropzone.Accept>
           <Dropzone.Reject>
             <X size={50} style={{ color: "var(--mantine-color-red-6)" }} />
           </Dropzone.Reject>
           <Dropzone.Idle>
-            <Upload size={50} style={{ color: "var(--mantine-color-dimmed)" }} />
+            <Upload
+              size={50}
+              style={{ color: "var(--mantine-color-dimmed)" }}
+            />
           </Dropzone.Idle>
 
           <Stack gap="xs" align="center">
@@ -290,7 +313,9 @@ const defaultFormValues = {
   adminRole: "" as "" | "Admin" | "Moderator",
 };
 
-type PublicMemberListItem = Awaited<ReturnType<typeof listMembersFn>>["items"][number];
+type PublicMemberListItem = Awaited<
+  ReturnType<typeof listMembersFn>
+>["items"][number];
 type MemberListItem = PublicMemberListItem & {
   privateEmail?: string;
   authRole?: "Admin" | "Moderator";
@@ -321,10 +346,14 @@ function MembersPage() {
       onChange: ({ value }) => {
         const hasProxyEmail = Boolean(value.proxyEmail);
         const hasPrivateEmail = Boolean(value.privateEmail);
-        const privateEmailIsValid = !value.privateEmail || isValidEmail(value.privateEmail);
-        const proxyEmailIsValid = !value.proxyEmail || isValidEmail(value.proxyEmail);
+        const privateEmailIsValid =
+          !value.privateEmail || isValidEmail(value.privateEmail);
+        const proxyEmailIsValid =
+          !value.proxyEmail || isValidEmail(value.proxyEmail);
 
-        const fieldErrors: Partial<Record<keyof typeof defaultFormValues, string>> = {};
+        const fieldErrors: Partial<
+          Record<keyof typeof defaultFormValues, string>
+        > = {};
 
         if (!privateEmailIsValid) {
           fieldErrors.privateEmail = "Bitte eine gültige E-Mail eingeben";
@@ -381,7 +410,11 @@ function MembersPage() {
 
           if (key === "avatarS3Key") {
             cleanedData[key] = avatarS3Key; // always include (null for deletion, string for set, undefined for no change)
-          } else if (currentEditingId && clearableOptionalFields.has(key) && val === "") {
+          } else if (
+            currentEditingId &&
+            clearableOptionalFields.has(key) &&
+            val === ""
+          ) {
             cleanedData[key] = null; // null signals the server to remove this attribute
           } else if (val !== "" && val !== undefined) {
             cleanedData[key] = val;
@@ -390,13 +423,16 @@ function MembersPage() {
 
         // Handle adminRole: "" = remove role, "Admin"/"Moderator" = set role
         if (currentEditingId) {
-          cleanedData.authRole = value.adminRole === "" ? null : value.adminRole;
+          cleanedData.authRole =
+            value.adminRole === "" ? null : value.adminRole;
         } else if (value.adminRole !== "") {
           cleanedData.authRole = value.adminRole;
         }
 
         if (currentEditingId) {
-          await updateMemberFn({ data: { id: currentEditingId, data: cleanedData } });
+          await updateMemberFn({
+            data: { id: currentEditingId, data: cleanedData },
+          });
           notification.success("Mitglied wurde aktualisiert");
         } else {
           await createMemberFn({ data: cleanedData as MemberInput });
@@ -409,7 +445,10 @@ function MembersPage() {
         setDeleteAvatar(false);
       } catch (error) {
         notification.error({
-          message: error instanceof Error ? error.message : "Ein Fehler ist aufgetreten",
+          message:
+            error instanceof Error
+              ? error.message
+              : "Ein Fehler ist aufgetreten",
         });
       }
     },
@@ -443,7 +482,10 @@ function MembersPage() {
       const currentName = form.getFieldValue("name");
       const currentPrivateEmail = form.getFieldValue("privateEmail");
       const currentProxyEmail = form.getFieldValue("proxyEmail");
-      if (`${currentName}|${currentPrivateEmail}` === requestKey && !currentProxyEmail) {
+      if (
+        `${currentName}|${currentPrivateEmail}` === requestKey &&
+        !currentProxyEmail
+      ) {
         form.setFieldValue("proxyEmail", alias);
       }
     } catch {
@@ -452,7 +494,8 @@ function MembersPage() {
   };
 
   const deleteMutation = useMutation({
-    mutationFn: (data: Parameters<typeof deleteMemberFn>[0]["data"]) => deleteMemberFn({ data }),
+    mutationFn: (data: Parameters<typeof deleteMemberFn>[0]["data"]) =>
+      deleteMemberFn({ data }),
     onSuccess: () => {
       void refetch();
       close();
@@ -463,7 +506,10 @@ function MembersPage() {
     },
     onError: (error: unknown) => {
       notification.error({
-        message: error instanceof Error ? error.message : "Mitglied konnte nicht gelöscht werden",
+        message:
+          error instanceof Error
+            ? error.message
+            : "Mitglied konnte nicht gelöscht werden",
       });
     },
   });
@@ -515,10 +561,19 @@ function MembersPage() {
         <Title order={2}>Mitglieder</Title>
         {canManageMembers && (
           <>
-            <Button onClick={handleOpenNew} leftSection={<Plus />} visibleFrom="sm">
+            <Button
+              onClick={handleOpenNew}
+              leftSection={<Plus />}
+              visibleFrom="sm"
+            >
               Neues Mitglied
             </Button>
-            <ActionIcon onClick={handleOpenNew} hiddenFrom="sm" variant="filled" radius="xl">
+            <ActionIcon
+              onClick={handleOpenNew}
+              hiddenFrom="sm"
+              variant="filled"
+              radius="xl"
+            >
               <Plus size={20} />
             </ActionIcon>
           </>
@@ -549,7 +604,8 @@ function MembersPage() {
                   onChangeDebounceMs: 350,
                 }}
                 validators={{
-                  onChange: ({ value }) => (!value ? "Name ist erforderlich" : undefined),
+                  onChange: ({ value }) =>
+                    !value ? "Name ist erforderlich" : undefined,
                 }}
               >
                 {(field) => (
@@ -559,7 +615,11 @@ function MembersPage() {
                     value={field.state.value}
                     onChange={(e) => field.handleChange(e.target.value)}
                     onBlur={() => field.handleBlur()}
-                    error={field.state.meta.isTouched ? field.state.meta.errors[0] : undefined}
+                    error={
+                      field.state.meta.isTouched
+                        ? field.state.meta.errors[0]
+                        : undefined
+                    }
                     required
                   />
                 )}
@@ -576,7 +636,9 @@ function MembersPage() {
                 validators={{
                   onChange: ({ value }) => {
                     if (!value) return undefined;
-                    return isValidEmail(value) ? undefined : "Bitte eine gültige E-Mail eingeben";
+                    return isValidEmail(value)
+                      ? undefined
+                      : "Bitte eine gültige E-Mail eingeben";
                   },
                 }}
               >
@@ -589,7 +651,11 @@ function MembersPage() {
                     onChange={(e) => field.handleChange(e.target.value)}
                     onBlur={() => field.handleBlur()}
                     description="Wird nicht öffentlich angezeigt. Eingehende Mails werden hierhin weitergeleitet."
-                    error={field.state.meta.isTouched ? field.state.meta.errors[0] : undefined}
+                    error={
+                      field.state.meta.isTouched
+                        ? field.state.meta.errors[0]
+                        : undefined
+                    }
                   />
                 )}
               </form.Field>
@@ -611,9 +677,14 @@ function MembersPage() {
                           if (!isValidEmail(value)) return undefined;
                           try {
                             const { available } = await checkProxyEmailFn({
-                              data: { proxyEmail: value, excludeMemberId: editingId ?? undefined },
+                              data: {
+                                proxyEmail: value,
+                                excludeMemberId: editingId ?? undefined,
+                              },
                             });
-                            return available ? undefined : "Alias bereits vergeben";
+                            return available
+                              ? undefined
+                              : "Alias bereits vergeben";
                           } catch {
                             return undefined;
                           }
@@ -623,10 +694,11 @@ function MembersPage() {
                     >
                       {(field) =>
                         (() => {
-                          const { domain, baseLocalPart, branchName } = getProxyAliasInputParts(
-                            field.state.value,
-                          );
-                          const aliasSuffix = branchName ? `+${branchName}` : "";
+                          const { domain, baseLocalPart, branchName } =
+                            getProxyAliasInputParts(field.state.value);
+                          const aliasSuffix = branchName
+                            ? `+${branchName}`
+                            : "";
 
                           return (
                             <TextInput
@@ -638,7 +710,10 @@ function MembersPage() {
                                   size="sm"
                                   c="dimmed"
                                   pr="xs"
-                                  style={{ textWrap: "nowrap", pointerEvents: "none" }}
+                                  style={{
+                                    textWrap: "nowrap",
+                                    pointerEvents: "none",
+                                  }}
                                 >
                                   {aliasSuffix}@{domain}
                                 </Text>
@@ -647,13 +722,21 @@ function MembersPage() {
                               onChange={(e) => {
                                 const local = e.target.value;
                                 field.handleChange(
-                                  local ? formatProxyAlias(local, domain, branchName) : "",
+                                  local
+                                    ? formatProxyAlias(
+                                        local,
+                                        domain,
+                                        branchName,
+                                      )
+                                    : "",
                                 );
                               }}
                               onBlur={() => field.handleBlur()}
                               description="Öffentliche Weiterleitung. Erscheint in Kontaktlinks auf der Website."
                               error={
-                                field.state.meta.isTouched ? field.state.meta.errors[0] : undefined
+                                field.state.meta.isTouched
+                                  ? field.state.meta.errors[0]
+                                  : undefined
                               }
                             />
                           );
@@ -692,7 +775,9 @@ function MembersPage() {
                     <Checkbox
                       label="Board Member"
                       checked={field.state.value}
-                      onChange={(e) => field.handleChange(e.currentTarget.checked)}
+                      onChange={(e) =>
+                        field.handleChange(e.currentTarget.checked)
+                      }
                     />
                   )}
                 </form.Field>
@@ -701,7 +786,9 @@ function MembersPage() {
                     <Checkbox
                       label="Trainer"
                       checked={field.state.value}
-                      onChange={(e) => field.handleChange(e.currentTarget.checked)}
+                      onChange={(e) =>
+                        field.handleChange(e.currentTarget.checked)
+                      }
                     />
                   )}
                 </form.Field>
@@ -720,7 +807,9 @@ function MembersPage() {
                     ]}
                     value={field.state.value || null}
                     onChange={(val) =>
-                      field.handleChange((val ?? "") as "" | "Admin" | "Moderator")
+                      field.handleChange(
+                        (val ?? "") as "" | "Admin" | "Moderator",
+                      )
                     }
                   />
                 )}
@@ -831,8 +920,11 @@ function MemberCard({
     queryFn: () => resolveFileUrl(member.avatarS3Key),
     enabled: !!member.avatarS3Key,
   });
-  const hasDetails = Boolean(member.roleTitle || member.proxyEmail || member.phone);
-  const hasBadges = member.isBoardMember || member.isTrainer || Boolean(member.authRole);
+  const hasDetails = Boolean(
+    member.roleTitle || member.proxyEmail || member.phone,
+  );
+  const hasBadges =
+    member.isBoardMember || member.isTrainer || Boolean(member.authRole);
 
   return (
     <Card
@@ -849,7 +941,11 @@ function MemberCard({
             bg="gray.2"
             w={72}
             h={72}
-            style={{ flexShrink: 0, overflow: "hidden", borderRadius: "var(--mantine-radius-sm)" }}
+            style={{
+              flexShrink: 0,
+              overflow: "hidden",
+              borderRadius: "var(--mantine-radius-sm)",
+            }}
           >
             {avatarUrl ? (
               <Box
@@ -862,12 +958,20 @@ function MemberCard({
               />
             ) : (
               <Flex justify="center" align="center" bg="gray.2" h="100%">
-                <User size={36} style={{ color: "var(--mantine-color-gray-5)" }} />
+                <User
+                  size={36}
+                  style={{ color: "var(--mantine-color-gray-5)" }}
+                />
               </Flex>
             )}
           </Box>
           <Flex direction="column" gap="xs" style={{ flex: 1, minWidth: 0 }}>
-            <Group justify="space-between" align="flex-start" wrap="nowrap" gap="xs">
+            <Group
+              justify="space-between"
+              align="flex-start"
+              wrap="nowrap"
+              gap="xs"
+            >
               <Title order={4} lineClamp={2} style={{ flex: 1, minWidth: 0 }}>
                 {member.name}
               </Title>
@@ -894,7 +998,11 @@ function MemberCard({
                   </Text>
                 )}
                 {member.proxyEmail && (
-                  <Text size="sm" c="dimmed" style={{ overflowWrap: "anywhere" }}>
+                  <Text
+                    size="sm"
+                    c="dimmed"
+                    style={{ overflowWrap: "anywhere" }}
+                  >
                     {member.proxyEmail}
                   </Text>
                 )}
@@ -938,7 +1046,12 @@ function MemberCard({
           <Box
             bg="gray.2"
             h="100%"
-            style={{ flex: "0 0 34%", minWidth: 96, maxWidth: 136, overflow: "hidden" }}
+            style={{
+              flex: "0 0 34%",
+              minWidth: 96,
+              maxWidth: 136,
+              overflow: "hidden",
+            }}
           >
             {avatarUrl ? (
               <Box
@@ -951,11 +1064,20 @@ function MemberCard({
               />
             ) : (
               <Flex justify="center" align="center" bg="gray.2" h="100%">
-                <User size={60} style={{ color: "var(--mantine-color-gray-5)" }} />
+                <User
+                  size={60}
+                  style={{ color: "var(--mantine-color-gray-5)" }}
+                />
               </Flex>
             )}
           </Box>
-          <Flex direction="column" gap="sm" p="md" h="100%" style={{ flex: 1, minWidth: 0 }}>
+          <Flex
+            direction="column"
+            gap="sm"
+            p="md"
+            h="100%"
+            style={{ flex: 1, minWidth: 0 }}
+          >
             <Group justify="space-between" align="flex-start" wrap="nowrap">
               <Title order={4} lineClamp={2} style={{ flex: 1, minWidth: 0 }}>
                 {member.name}
@@ -981,7 +1103,12 @@ function MemberCard({
                   </Text>
                 )}
                 {member.proxyEmail && (
-                  <Text size="sm" c="dimmed" lineClamp={1} style={{ overflowWrap: "anywhere" }}>
+                  <Text
+                    size="sm"
+                    c="dimmed"
+                    lineClamp={1}
+                    style={{ overflowWrap: "anywhere" }}
+                  >
                     {member.proxyEmail}
                   </Text>
                 )}

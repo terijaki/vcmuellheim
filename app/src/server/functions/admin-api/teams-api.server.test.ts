@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const {
   mockAuthenticate,
@@ -37,7 +37,12 @@ vi.mock("../upload.server", () => ({
 const teamId = "55555555-5555-4555-8555-555555555555";
 const locationId = "66666666-6666-4666-8666-666666666666";
 
-function request(path: string, method: string, body?: unknown, authorization?: string) {
+function request(
+  path: string,
+  method: string,
+  body?: unknown,
+  authorization?: string,
+) {
   return new Request(`https://vcmuellheim.de${path}`, {
     method,
     headers: {
@@ -76,7 +81,11 @@ describe("teams CMS HTTP API", () => {
       request("/api/admin/teams", "GET", undefined, "Bearer token"),
     );
     expect(response.status).toBe(200);
-    expect(mockAuthenticate).toHaveBeenCalledWith("Bearer token", "teams", undefined);
+    expect(mockAuthenticate).toHaveBeenCalledWith(
+      "Bearer token",
+      "teams",
+      undefined,
+    );
     await expect(response.json()).resolves.toEqual({
       items: [{ id: teamId, name: "Herren 1", pictureUrls: [] }],
     });
@@ -102,7 +111,8 @@ describe("teams CMS HTTP API", () => {
       status: 403,
       code: "forbidden",
       reason: "wrong_scope",
-      message: 'API key scopes [events] do not allow this action (required: "teams")',
+      message:
+        'API key scopes [events] do not allow this action (required: "teams")',
     });
     const { listTeamsApi } = await import("./teams.server");
     const response = await listTeamsApi(
@@ -129,7 +139,10 @@ describe("teams CMS HTTP API", () => {
       teamId,
     );
     expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toEqual({ ...team, pictureUrls: [] });
+    await expect(response.json()).resolves.toEqual({
+      ...team,
+      pictureUrls: [],
+    });
   });
 
   it("includes pictureUrls when pictureS3Keys are set", async () => {
@@ -257,7 +270,10 @@ describe("teams CMS HTTP API", () => {
       },
     ];
     mockGetTeam.mockResolvedValue({ id: teamId, name: "Old", gender: "mixed" });
-    mockUpdateTeam.mockResolvedValue({ id: teamId, trainingSchedules: schedules });
+    mockUpdateTeam.mockResolvedValue({
+      id: teamId,
+      trainingSchedules: schedules,
+    });
     const { updateTeamApi } = await import("./teams.server");
     const response = await updateTeamApi(
       request(
@@ -269,7 +285,9 @@ describe("teams CMS HTTP API", () => {
       teamId,
     );
     expect(response.status).toBe(200);
-    expect(mockUpdateTeam).toHaveBeenCalledWith(teamId, { trainingSchedules: schedules });
+    expect(mockUpdateTeam).toHaveBeenCalledWith(teamId, {
+      trainingSchedules: schedules,
+    });
   });
 
   it("rejects empty team updates", async () => {
@@ -287,7 +305,12 @@ describe("teams CMS HTTP API", () => {
     mockDeleteTeam.mockResolvedValue({ success: true });
     const { deleteTeamApi } = await import("./teams.server");
     const response = await deleteTeamApi(
-      request(`/api/admin/teams/${teamId}`, "DELETE", undefined, "Bearer token"),
+      request(
+        `/api/admin/teams/${teamId}`,
+        "DELETE",
+        undefined,
+        "Bearer token",
+      ),
       teamId,
     );
     expect(response.status).toBe(200);

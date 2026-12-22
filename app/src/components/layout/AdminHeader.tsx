@@ -119,12 +119,23 @@ export default function AdminHeader({ user }: AdminHeaderProps) {
                   </Menu.Item>
                 </Menu.Dropdown>
               </Menu>
-              <Burger opened={opened} onClick={toggle} hiddenFrom="md" color="white" />
+              <Burger
+                opened={opened}
+                onClick={toggle}
+                hiddenFrom="md"
+                color="white"
+              />
             </Group>
           </Group>
         </Group>
       </Container>
-      <Collapse expanded={opened} hiddenFrom="md" bg="onyx" p="md" style={{ marginTop: "-2px" }}>
+      <Collapse
+        expanded={opened}
+        hiddenFrom="md"
+        bg="onyx"
+        p="md"
+        style={{ marginTop: "-2px" }}
+      >
         <Stack gap="xs">
           {navLinks.map(({ to, label, icon }) => {
             const isActive = location.pathname.startsWith(to);

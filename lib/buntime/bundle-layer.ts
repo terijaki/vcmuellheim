@@ -41,16 +41,23 @@ export async function bundleBunTimeLayer(outputDir: string): Promise<void> {
 
     const unzip = spawnSync(
       "python3",
-      ["-c", `import zipfile; zipfile.ZipFile(r"${zipPath}").extractall(r"${downloadDir}")`],
+      [
+        "-c",
+        `import zipfile; zipfile.ZipFile(r"${zipPath}").extractall(r"${downloadDir}")`,
+      ],
       { stdio: "inherit" },
     );
     if (unzip.status !== 0) {
-      throw new Error(`Failed to unzip Bun ${BUN_VERSION} (exit ${unzip.status})`);
+      throw new Error(
+        `Failed to unzip Bun ${BUN_VERSION} (exit ${unzip.status})`,
+      );
     }
 
     const bunBinary = findBunBinary(downloadDir);
     if (!bunBinary) {
-      throw new Error(`Did not find a bun binary in the ${BUN_VERSION} Linux x64 zip`);
+      throw new Error(
+        `Did not find a bun binary in the ${BUN_VERSION} Linux x64 zip`,
+      );
     }
     copyFileSync(bunBinary, join(outputDir, "bun"));
     chmodSync(join(outputDir, "bun"), 0o755);
@@ -67,7 +74,9 @@ export async function bundleBunTimeLayer(outputDir: string): Promise<void> {
       { stdio: "inherit" },
     );
     if (build.status !== 0) {
-      throw new Error(`Failed to bundle Bun Lambda runtime (exit ${build.status})`);
+      throw new Error(
+        `Failed to bundle Bun Lambda runtime (exit ${build.status})`,
+      );
     }
 
     copyFileSync(join(runtimeDir, "bootstrap"), join(outputDir, "bootstrap"));

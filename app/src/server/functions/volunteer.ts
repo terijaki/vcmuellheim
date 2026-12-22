@@ -6,7 +6,10 @@
 
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { volunteerEventWritableSchema, volunteerSignupDataSchema } from "@/lib/db/schemas";
+import {
+  volunteerEventWritableSchema,
+  volunteerSignupDataSchema,
+} from "@/lib/db/schemas";
 import { requireAdminMiddleware } from "../../middleware";
 import {
   cancelVolunteerSignupByAdmin,
@@ -50,7 +53,9 @@ export const updateVolunteerEventFn = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ data: { id, data: updates } }) =>
-    handleUpdateVolunteerEvent(id, updates, { registrationPolicy: "clearAssignedRole" }),
+    handleUpdateVolunteerEvent(id, updates, {
+      registrationPolicy: "clearAssignedRole",
+    }),
   );
 
 export const deleteVolunteerEventFn = createServerFn({ method: "POST" })
@@ -84,7 +89,9 @@ export const updateVolunteerSignupFn = createServerFn({ method: "POST" })
       }),
     }),
   )
-  .handler(async ({ data: { id, data: updates } }) => handleUpdateVolunteerSignup(id, updates));
+  .handler(async ({ data: { id, data: updates } }) =>
+    handleUpdateVolunteerSignup(id, updates),
+  );
 
 export const cancelVolunteerSignupFn = createServerFn({ method: "POST" })
   .middleware([requireAdminMiddleware])

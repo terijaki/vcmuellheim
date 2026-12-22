@@ -19,11 +19,17 @@ import {
 } from "@/lib/db/schemas";
 import { parseWithSchema } from "@/lib/sams/repository-utils";
 import type { News } from "@/lib/db/types";
-import { LATEST_NEWS_SNAPSHOT_COUNT, mergeKnownArticleIntoLatestNews } from "./merge-latest-news";
+import {
+  LATEST_NEWS_SNAPSHOT_COUNT,
+  mergeKnownArticleIntoLatestNews,
+} from "./merge-latest-news";
 
 export { LATEST_NEWS_SNAPSHOT_COUNT } from "./merge-latest-news";
 
-const publicMemberSchema = memberSchema.omit({ privateEmail: true, authRole: true });
+const publicMemberSchema = memberSchema.omit({
+  privateEmail: true,
+  authRole: true,
+});
 
 export type PublicMemberCard = ReturnType<typeof toPublicMember>;
 
@@ -50,7 +56,10 @@ export type PublicSponsorsPayload = {
   items: Array<ReturnType<typeof sponsorSchema.parse>>;
 };
 
-async function putSnapshot(section: PublicSnapshotSection, payload: unknown): Promise<void> {
+async function putSnapshot(
+  section: PublicSnapshotSection,
+  payload: unknown,
+): Promise<void> {
   const item = parseWithSchema(
     publicSnapshotSchema,
     {
@@ -64,14 +73,19 @@ async function putSnapshot(section: PublicSnapshotSection, payload: unknown): Pr
   await publicSnapshotRepository.put(section, item.payload);
 }
 
-export async function readPublicSnapshot(section: PublicSnapshotSection): Promise<unknown | null> {
+export async function readPublicSnapshot(
+  section: PublicSnapshotSection,
+): Promise<unknown | null> {
   const result = await publicSnapshotRepository.get(section);
   if (!result) return null;
   return result.payload;
 }
 
 export async function rebuildUpcomingEvents(): Promise<PublicEventsPayload> {
-  const [events, teams] = await Promise.all([eventRepository.listAll(), teamRepository.listAll()]);
+  const [events, teams] = await Promise.all([
+    eventRepository.listAll(),
+    teamRepository.listAll(),
+  ]);
   const teamsById = new Map(teams.map((team) => [team.id, team]));
   const now = dayjs().toISOString();
   const items = events
@@ -95,18 +109,25 @@ export async function rebuildUpcomingEvents(): Promise<PublicEventsPayload> {
   return payload;
 }
 
-function parseKnownNewsArticle(knownArticle?: News | null): News | null | undefined {
+function parseKnownNewsArticle(
+  knownArticle?: News | null,
+): News | null | undefined {
   if (knownArticle == null) return knownArticle;
   const parsed = newsSchema.safeParse(knownArticle);
   return parsed.success ? parsed.data : null;
 }
 
-export async function rebuildLatestNews(knownArticle?: News | null): Promise<PublicNewsPayload> {
+export async function rebuildLatestNews(
+  knownArticle?: News | null,
+): Promise<PublicNewsPayload> {
   const result = await newsRepository.listPublished(LATEST_NEWS_SNAPSHOT_COUNT);
   const gsiItems = result.items
     .map((article) => newsSchema.safeParse(article))
     .flatMap((parsed) => (parsed.success ? [parsed.data] : []));
-  const items = mergeKnownArticleIntoLatestNews(gsiItems, parseKnownNewsArticle(knownArticle));
+  const items = mergeKnownArticleIntoLatestNews(
+    gsiItems,
+    parseKnownNewsArticle(knownArticle),
+  );
   const payload: PublicNewsPayload = { items };
   await putSnapshot("news", payload);
   return payload;
@@ -122,7 +143,9 @@ export async function rebuildSponsors(): Promise<PublicSponsorsPayload> {
   return payload;
 }
 
-export function buildPublicMembersPayload(members: readonly unknown[]): PublicMembersPayload {
+export function buildPublicMembersPayload(
+  members: readonly unknown[],
+): PublicMembersPayload {
   const items = members
     .map((member) => {
       const parsed = publicMemberSchema.safeParse(member);
@@ -134,7 +157,9 @@ export function buildPublicMembersPayload(members: readonly unknown[]): PublicMe
     items,
     board: items.filter((member) => member.isBoardMember),
     trainers: items.filter((member) => member.isTrainer),
-    officials: items.filter((member) => !member.isBoardMember && Boolean(member.roleTitle)),
+    officials: items.filter(
+      (member) => !member.isBoardMember && Boolean(member.roleTitle),
+    ),
   };
 }
 

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import { formatSamsMatchLocationLine } from "./format-sams-match-location";
 
 describe("formatSamsMatchLocationLine", () => {
@@ -7,7 +7,9 @@ describe("formatSamsMatchLocationLine", () => {
   });
 
   it("formats name only when no address parts", () => {
-    expect(formatSamsMatchLocationLine({ name: "Sporthalle Nord" })).toBe("Sporthalle Nord");
+    expect(formatSamsMatchLocationLine({ name: "Sporthalle Nord" })).toBe(
+      "Sporthalle Nord",
+    );
   });
 
   it("formats full address aligned with MapsLink composition", () => {

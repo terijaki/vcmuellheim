@@ -1,5 +1,19 @@
-import { Alert, Anchor, Button, Card, Center, Container, Group, Stack, Table } from "@mantine/core";
-import { Calendar, type CalendarProps, type DateStringValue } from "@mantine/dates";
+import {
+  Alert,
+  Anchor,
+  Button,
+  Card,
+  Center,
+  Container,
+  Group,
+  Stack,
+  Table,
+} from "@mantine/core";
+import {
+  Calendar,
+  type CalendarProps,
+  type DateStringValue,
+} from "@mantine/dates";
 import { Club } from "@project.config";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import CardTitle from "@webapp/components/CardTitle";
@@ -20,7 +34,8 @@ export const Route = createFileRoute("/_layout/bus")({
   head: () =>
     buildRouteHead({
       title: "Vereinsbus",
-      description: "Verfügbarkeit und Buchung des Vereinsbusses des Volleyballclub Müllheim e.V.",
+      description:
+        "Verfügbarkeit und Buchung des Vereinsbusses des Volleyballclub Müllheim e.V.",
       path: "/bus",
     }),
   component: RouteComponent,
@@ -68,7 +83,9 @@ function RouteComponent() {
         onClick: () => {
           if (hasDate) {
             if (selectedDates.includes(date)) {
-              setSelectedDates((current) => current.filter((d) => !dayjs(d).isSame(date, "date")));
+              setSelectedDates((current) =>
+                current.filter((d) => !dayjs(d).isSame(date, "date")),
+              );
             } else {
               setSelectedDates((current) => [...current, date]);
             }
@@ -83,8 +100,8 @@ function RouteComponent() {
       <Container size="md">
         <Stack>
           <Alert variant="white">
-            Die Verfügbarkeit des Vereinsbusses wird von mehreren Funktionären gemeinsam verwaltet.
-            Bei Fragen wende dich bitte an{" "}
+            Die Verfügbarkeit des Vereinsbusses wird von mehreren Funktionären
+            gemeinsam verwaltet. Bei Fragen wende dich bitte an{" "}
             <Anchor size="sm" href={`mailto:${Club.email}`} underline="never">
               {Club.email}
             </Anchor>
@@ -92,9 +109,22 @@ function RouteComponent() {
           </Alert>
           <Card>
             <Center>
-              <Calendar {...CalendarConfig} numberOfColumns={1} hiddenFrom="sm" />
-              <Calendar {...CalendarConfig} numberOfColumns={2} visibleFrom="sm" hiddenFrom="md" />
-              <Calendar {...CalendarConfig} numberOfColumns={3} visibleFrom="md" />
+              <Calendar
+                {...CalendarConfig}
+                numberOfColumns={1}
+                hiddenFrom="sm"
+              />
+              <Calendar
+                {...CalendarConfig}
+                numberOfColumns={2}
+                visibleFrom="sm"
+                hiddenFrom="md"
+              />
+              <Calendar
+                {...CalendarConfig}
+                numberOfColumns={3}
+                visibleFrom="md"
+              />
             </Center>
           </Card>
           {bookingsFuture.length > 0 && (
@@ -114,8 +144,10 @@ function RouteComponent() {
                       const isSelected = selectedDates.some((d) => {
                         const selected = dayjs(d);
                         return (
-                          (selected.isSame(start, "date") || selected.isAfter(start, "date")) &&
-                          (selected.isSame(end, "date") || selected.isBefore(end, "date"))
+                          (selected.isSame(start, "date") ||
+                            selected.isAfter(start, "date")) &&
+                          (selected.isSame(end, "date") ||
+                            selected.isBefore(end, "date"))
                         );
                       });
                       return (
@@ -139,7 +171,12 @@ function RouteComponent() {
           )}
 
           <Group justify="right">
-            <Button component={Link} to="/admin/bus" target="_blank" variant="light">
+            <Button
+              component={Link}
+              to="/admin/bus"
+              target="_blank"
+              variant="light"
+            >
               Bearbeiten
             </Button>
           </Group>

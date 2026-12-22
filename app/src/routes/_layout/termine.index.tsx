@@ -1,4 +1,14 @@
-import { Anchor, Card, Group, Loader, SimpleGrid, Stack, Switch, Text, Title } from "@mantine/core";
+import {
+  Anchor,
+  Card,
+  Group,
+  Loader,
+  SimpleGrid,
+  Stack,
+  Switch,
+  Text,
+  Title,
+} from "@mantine/core";
 import { createFileRoute } from "@tanstack/react-router";
 import CardTitle from "@webapp/components/CardTitle";
 import EventCard from "@webapp/components/EventCard";
@@ -14,7 +24,11 @@ import { Fragment, useState } from "react";
 import { FaBullhorn as IconSubscribe } from "@webapp/components/icons";
 import type { SamsMatchesHookOptions } from "@webapp/utils/sams-ssr";
 import { leagueMatchToSportsEventJsonLd } from "@webapp/utils/match-json-ld";
-import { buildCalendarAlternateLink, buildRouteHead, jsonLdScriptPayload } from "@webapp/utils/seo";
+import {
+  buildCalendarAlternateLink,
+  buildRouteHead,
+  jsonLdScriptPayload,
+} from "@webapp/utils/seo";
 
 export const Route = createFileRoute("/_layout/termine/")({
   loader: async () => {
@@ -23,13 +37,18 @@ export const Route = createFileRoute("/_layout/termine/")({
       getCurrentTermineFn({ data: { range: "future" } }),
     ]);
 
-    const events = eventsResult.status === "fulfilled" ? eventsResult.value.items : [];
-    const termine = termineResult.status === "fulfilled" ? termineResult.value : null;
+    const events =
+      eventsResult.status === "fulfilled" ? eventsResult.value.items : [];
+    const termine =
+      termineResult.status === "fulfilled" ? termineResult.value : null;
     const cached =
       termine && termine.matches.length > 0
         ? { matches: termine.matches, timestamp: termine.timestamp }
         : null;
-    const matchesQueryOptions = buildSamsMatchesHookOptions({ range: "future" }, cached);
+    const matchesQueryOptions = buildSamsMatchesHookOptions(
+      { range: "future" },
+      cached,
+    );
     const ownedTeamUuids = termine?.ownedTeamUuids ?? [];
     const leagueNameByUuid: Record<string, string> = {};
     for (const match of termine?.matchesWithMeta ?? []) {
@@ -76,9 +95,12 @@ export const Route = createFileRoute("/_layout/termine/")({
 });
 
 function RouteComponent() {
-  const { events, matchesQueryOptions, ownedTeamUuids, leagueNameByUuid } = Route.useLoaderData();
+  const { events, matchesQueryOptions, ownedTeamUuids, leagueNameByUuid } =
+    Route.useLoaderData();
   const [homeGamesOnly, setHomeGamesOnly] = useState(false);
-  const webcalLink = createWebcalLink(homeGamesOnly ? "/ics/home.ics" : "/ics/all.ics");
+  const webcalLink = createWebcalLink(
+    homeGamesOnly ? "/ics/home.ics" : "/ics/all.ics",
+  );
   const subscribeLabel = homeGamesOnly
     ? "Abboniere unsere Heimspiele"
     : "Abboniere unseren Vereinskalender";
@@ -93,11 +115,16 @@ function RouteComponent() {
               <Switch
                 label="Nur Heimspiele"
                 checked={homeGamesOnly}
-                onChange={(event) => setHomeGamesOnly(event.currentTarget.checked)}
+                onChange={(event) =>
+                  setHomeGamesOnly(event.currentTarget.checked)
+                }
               />
             </Group>
             <Text>
-              <Anchor href={webcalLink} style={{ display: "inline-flex", gap: 4 }}>
+              <Anchor
+                href={webcalLink}
+                style={{ display: "inline-flex", gap: 4 }}
+              >
                 <IconSubscribe /> {subscribeLabel}
               </Anchor>
               , um neue Termine saisonübergreifend automatisch in deiner{" "}
@@ -166,7 +193,9 @@ function MatchesContent({
     ...(matchesQueryOptions ?? { range: "future" }),
     homeOnly: homeGamesOnly || undefined,
     // Loader seed is for the unfiltered future list; don't reuse it for home-only.
-    ...(homeGamesOnly ? { initialData: undefined, initialDataUpdatedAt: undefined } : {}),
+    ...(homeGamesOnly
+      ? { initialData: undefined, initialDataUpdatedAt: undefined }
+      : {}),
   });
 
   const currentMonth = dayjs().month() + 1;
@@ -191,13 +220,18 @@ function MatchesContent({
     return (
       <Card>
         <CardTitle>Fehler beim Laden der SBVV Ligaspiele</CardTitle>
-        <Text>Die Spieltermine konnten nicht geladen werden. Bitte versuche es später erneut.</Text>
+        <Text>
+          Die Spieltermine konnten nicht geladen werden. Bitte versuche es
+          später erneut.
+        </Text>
       </Card>
     );
   }
 
   if (matches.length > 0 || homeGamesOnly) {
-    const timestampDate = matchesData?.timestamp ? new Date(matchesData.timestamp) : undefined;
+    const timestampDate = matchesData?.timestamp
+      ? new Date(matchesData.timestamp)
+      : undefined;
     return (
       <Card>
         <Group justify="space-between" align="center" mb="sm" wrap="wrap">
@@ -207,7 +241,9 @@ function MatchesContent({
           <Switch
             label="Nur Heimspiele"
             checked={homeGamesOnly}
-            onChange={(event) => onHomeGamesOnlyChange(event.currentTarget.checked)}
+            onChange={(event) =>
+              onHomeGamesOnlyChange(event.currentTarget.checked)
+            }
           />
         </Group>
         {matches.length > 0 ? (

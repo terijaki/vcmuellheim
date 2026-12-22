@@ -1,5 +1,5 @@
 {
-  "window.title": "VC Müllheim - ${activeEditorShort}",
+  "window.title": "VC M\u00fcllheim - ${activeEditorShort}",
   "editor.defaultFormatter": "oxc.oxc-vscode",
   "[json]": {
     "editor.defaultFormatter": "oxc.oxc-vscode"
@@ -31,7 +31,6 @@
   "js/ts.tsdk.path": "node_modules/typescript",
   "chat.useNestedAgentsMdFiles": true,
   "chat.tools.terminal.autoApprove": {
-    "/^(vp (run )?|vpr )(test|check(--fix)?|lint|verify(:all)?|cdk:synth(:all)?|deps-check)(\\s+[\\w./\\-:*=]+)*(\\s+2>&1)?(\\s*\\|\\s*(head|tail|cat|grep|wc)(\\s+[\\w./\\-*=]+)*)?$/": true,
     "/\\.agents\\/skills\\/sams-api\\/sams\\.ts/": true,
     "/^bun \\.agents\\/skills\\/lambda-logs\\/check-logs\\.ts .*$/": {
       "approve": true,
@@ -57,12 +56,15 @@
       "approve": true,
       "matchCommandLine": true
     },
-    "/^vpr sams-api(?: --help| -h| [a-z][a-z-]*(?: [0-9a-fA-F-]{36})?(?: [a-z][a-z-]*)?(?: --query [a-zA-Z][\\w-]*=[^\\s|;&`$<>]+)*)?(?: 2>\\/dev\\/null)?(?: \\| jq(?: -[a-zA-Z]+)*(?: '[^']*')?)?$/": {
+    "/^(bun (lint|fmt|check)|bun run (test|verify(:all)?|check:fix|cdk:synth(:all)?|cdk:diff(:all)?|dev(:app)?|build|db:seed(:sams)?)|bunx (cdk|vite|vitest|playwright))(\\s+[\\w./\\-:*=]+)*(\\s+2>&1)?(\\s*\\|\\s*(head|tail|cat|grep|wc)(\\s+[\\w./\\-*=]+)*)?$/": true,
+    "/^bun \\.agents\\/skills\\/sams-api\\/sams\\.ts(?: .*)?$/": {
       "approve": true,
       "matchCommandLine": true
     }
   },
-  "github-actions.workflows.pinned.workflows": [".github/workflows/cdk-deploy.yml"],
+  "github-actions.workflows.pinned.workflows": [
+    ".github/workflows/cdk-deploy.yml"
+  ],
   "window.autoDetectColorScheme": true,
   "chat.mcp.serverSampling": {
     "vcmuellheim/.vscode/mcp.json: Sentry.io": {

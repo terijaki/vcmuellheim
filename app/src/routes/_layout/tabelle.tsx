@@ -1,14 +1,27 @@
-import { Card, CardSection, Loader, SimpleGrid, Stack, Text } from "@mantine/core";
+import {
+  Card,
+  CardSection,
+  Loader,
+  SimpleGrid,
+  Stack,
+  Text,
+} from "@mantine/core";
 import { createFileRoute } from "@tanstack/react-router";
 import CardTitle from "@webapp/components/CardTitle";
 import PageWithHeading from "@webapp/components/layout/PageWithHeading";
 import Matches from "@webapp/components/Matches";
 import RankingTable from "@webapp/components/RankingTable";
 import { useSamsMatches } from "@webapp/hooks/dataQueries";
-import { getCurrentTabelleFn, getCurrentTermineFn } from "@webapp/server/functions/sams";
+import {
+  getCurrentTabelleFn,
+  getCurrentTermineFn,
+} from "@webapp/server/functions/sams";
 import { listTeamsFn } from "@webapp/server/functions/teams";
 import { buildSamsMatchesHookOptions } from "@webapp/utils/sams-ssr";
-import { selectRankingLogoUrls, warmImageUrls } from "@webapp/utils/warm-images";
+import {
+  selectRankingLogoUrls,
+  warmImageUrls,
+} from "@webapp/utils/warm-images";
 import dayjs from "dayjs";
 import { numberToGermanWord } from "@webapp/utils/numberToGermanWord";
 import type { RankingResponse } from "@/lambda/sams/types";
@@ -27,14 +40,17 @@ export const Route = createFileRoute("/_layout/tabelle")({
       getCurrentTermineFn({ data: { range: "past", limit: 20 } }),
     ]);
 
-    const matchesInput = { range: "past" as const, limit: tabelle.lastResultCap };
+    const matchesInput = {
+      range: "past" as const,
+      limit: tabelle.lastResultCap,
+    };
     const pastMatches = pastTermine.matches.slice(0, tabelle.lastResultCap);
     const cached =
-      pastMatches.length > 0 ? { matches: pastMatches, timestamp: pastTermine.timestamp } : null;
-    const matchesQueryOptions: SamsMatchesHookOptions = buildSamsMatchesHookOptions(
-      matchesInput,
-      cached,
-    );
+      pastMatches.length > 0
+        ? { matches: pastMatches, timestamp: pastTermine.timestamp }
+        : null;
+    const matchesQueryOptions: SamsMatchesHookOptions =
+      buildSamsMatchesHookOptions(matchesInput, cached);
 
     const rankingsByLeagueUuid = tabelle.rankingsByLeagueUuid satisfies Record<
       string,
@@ -59,7 +75,8 @@ export const Route = createFileRoute("/_layout/tabelle")({
   head: () =>
     buildRouteHead({
       title: "Tabelle",
-      description: "Aktuelle Ligatabellen und letzte Ergebnisse der VC Müllheim Mannschaften.",
+      description:
+        "Aktuelle Ligatabellen und letzte Ergebnisse der VC Müllheim Mannschaften.",
       path: "/tabelle",
     }),
   component: RouteComponent,
@@ -79,10 +96,13 @@ function RouteComponent() {
     data: matchesData,
     isLoading: isLoadingMatches,
     isError: isMatchesError,
-  } = useSamsMatches(matchesQueryOptions ?? { range: "past", limit: lastResultCap });
+  } = useSamsMatches(
+    matchesQueryOptions ?? { range: "past", limit: lastResultCap },
+  );
   const recentMatches = matchesData?.matches ?? [];
   const lastResultWord =
-    recentMatches.length > 1 && numberToGermanWord(recentMatches.length, { uppercase: false });
+    recentMatches.length > 1 &&
+    numberToGermanWord(recentMatches.length, { uppercase: false });
 
   return (
     <PageWithHeading title={"Tabelle"}>
@@ -146,8 +166,8 @@ function MatchesErrorState() {
     <Card>
       <CardTitle>Fehler beim Laden der letzten Spiele</CardTitle>
       <Text>
-        Die letzten Spielresultate konnten derzeit nicht geladen werden. Bitte versuche es später
-        erneut.
+        Die letzten Spielresultate konnten derzeit nicht geladen werden. Bitte
+        versuche es später erneut.
       </Text>
     </Card>
   );
@@ -160,17 +180,19 @@ function NoRankingsData() {
       <Card>
         <CardTitle>Keine Daten gefunden</CardTitle>
         <Text>
-          Tablleninformationen stehen aktuell nicht zur Verfügung. Eventuell liegt ein technisches
-          Problem vor, oder es ist einfach der falsche Zeitpunkt.
+          Tablleninformationen stehen aktuell nicht zur Verfügung. Eventuell
+          liegt ein technisches Problem vor, oder es ist einfach der falsche
+          Zeitpunkt.
         </Text>
       </Card>
       {currentMonth >= 4 && currentMonth <= 9 && (
         <Card>
           <CardTitle>Außerhalb der Saison?</CardTitle>
           <Text>
-            Die Saison im Hallenvolleyball findet in der Regel in den Monaten von September bis
-            April statt. Dazwischen und kurz vor Saisonbeginn, wurden die neusten Informationen vom
-            Südbadischen Volleyballverband ggf. noch nicht veröffentlicht.
+            Die Saison im Hallenvolleyball findet in der Regel in den Monaten
+            von September bis April statt. Dazwischen und kurz vor Saisonbeginn,
+            wurden die neusten Informationen vom Südbadischen Volleyballverband
+            ggf. noch nicht veröffentlicht.
           </Text>
         </Card>
       )}

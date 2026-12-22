@@ -94,7 +94,9 @@ export async function seedNewsData(ctx: SeedContext): Promise<void> {
     },
   ];
 
-  const validatedArticles = articles.map((article) => newsSchema.parse(article));
+  const validatedArticles = articles.map((article) =>
+    newsSchema.parse(article),
+  );
 
   const imageCountsPerArticle = [2, 1, 3, 0, 1, 2];
 

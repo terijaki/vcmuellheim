@@ -1,4 +1,7 @@
-import { compareTeamsByLeagueLevel, type TeamLeagueSortable } from "./team-league-order";
+import {
+  compareTeamsByLeagueLevel,
+  type TeamLeagueSortable,
+} from "./team-league-order";
 
 /** Public listing bands for the grouped Mannschaften layout. */
 export const TEAM_BAND_IDS = ["liga", "youth", "freizeit"] as const;
@@ -49,7 +52,9 @@ export type TeamBandGroup<T extends TeamBandable> = {
   teams: T[];
 };
 
-export function groupTeamsByBand<T extends TeamBandable>(teams: readonly T[]): TeamBandGroup<T>[] {
+export function groupTeamsByBand<T extends TeamBandable>(
+  teams: readonly T[],
+): TeamBandGroup<T>[] {
   const buckets: Record<TeamBandId, T[]> = {
     liga: [],
     youth: [],
@@ -79,6 +84,9 @@ export function bandFilterOptions<T extends TeamBandable>(
 ): Array<{ value: TeamBandFilter; label: string }> {
   return [
     { value: "all", label: "Alle" },
-    ...groups.map((group) => ({ value: group.id as TeamBandFilter, label: group.label })),
+    ...groups.map((group) => ({
+      value: group.id as TeamBandFilter,
+      label: group.label,
+    })),
   ];
 }

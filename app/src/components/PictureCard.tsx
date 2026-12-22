@@ -1,11 +1,21 @@
 import { AspectRatio, Card, Image } from "@mantine/core";
 
-export default function PictureCard({ url, fixedHeight }: { url: string; fixedHeight?: number }) {
+export default function PictureCard({
+  url,
+  fixedHeight,
+}: {
+  url: string;
+  fixedHeight?: number;
+}) {
   return (
     <AspectRatio
       ratio={16 / 9}
       w={fixedHeight ? { base: "100%", xs: fixedHeight } : undefined}
-      h={fixedHeight ? { base: undefined, xs: (fixedHeight / 16) * 9 } : undefined}
+      h={
+        fixedHeight
+          ? { base: undefined, xs: (fixedHeight / 16) * 9 }
+          : undefined
+      }
     >
       <Card
         shadow="sm"

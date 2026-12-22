@@ -5,7 +5,9 @@ import {
   type SamsProjectionRankingEntryInput,
 } from "@/lib/db/schemas";
 
-export function mapProviderMatchToProjection(match: Match): SamsProjectionMatchInput {
+export function mapProviderMatchToProjection(
+  match: Match,
+): SamsProjectionMatchInput {
   return samsProjectionMatchSchema.parse(match);
 }
 

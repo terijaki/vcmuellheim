@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import type { AdminSessionUser } from "../server/functions/session-utils";
 import { adminLayoutGuard } from "./auth-guards";
 import { resolveBrowserRootSession } from "./root-session";
@@ -14,7 +14,9 @@ describe("resolveBrowserRootSession", () => {
   it("lets a just-signed-in admin open /admin/members when document.cookie is empty", async () => {
     // Session cookies are httpOnly, so the document cookie string stays empty
     // after email OTP. The server function still receives them.
-    const { session } = await resolveBrowserRootSession(async () => adminSession);
+    const { session } = await resolveBrowserRootSession(
+      async () => adminSession,
+    );
 
     expect(adminLayoutGuard(session, "/admin/members").user.id).toBe("u1");
   });

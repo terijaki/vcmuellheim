@@ -20,7 +20,11 @@ import dayjs from "dayjs";
 import "dayjs/locale/de";
 import type { Event } from "@/lib/db/types";
 import type { HeimspielCard } from "@/lib/db/schemas";
-import { useEvents, useHomeHeimspiele, useLiveTicker } from "../../hooks/dataQueries";
+import {
+  useEvents,
+  useHomeHeimspiele,
+  useLiveTicker,
+} from "../../hooks/dataQueries";
 import EventCard from "../EventCard";
 import MapsLink from "../MapsLink";
 import { StaticBackgroundImage } from "../StaticBackgroundImage";
@@ -43,11 +47,13 @@ export default function HomeHeimspiele({
   );
   const events = eventsData?.items || [];
 
-  const { data: heimspieleData, isPending: heimspielePending } = useHomeHeimspiele(
-    initialHeimspiele ? { initialData: initialHeimspiele } : undefined,
-  );
+  const { data: heimspieleData, isPending: heimspielePending } =
+    useHomeHeimspiele(
+      initialHeimspiele ? { initialData: initialHeimspiele } : undefined,
+    );
   const homeMatchesToDisplay = heimspieleData?.games ?? [];
-  const isLoading = (eventsPending && !eventsData) || (heimspielePending && !heimspieleData);
+  const isLoading =
+    (eventsPending && !eventsData) || (heimspielePending && !heimspieleData);
 
   return (
     <Box bg="blumine">
@@ -101,7 +107,9 @@ function EventsList({ events }: { events: Event[] }) {
           {isMultiple ? "Termine" : "Termin"}
         </Title>
         <Text c="white">
-          {isMultiple ? "Bevorstehende Vereinstermine" : "Bevorstehender Termin"}
+          {isMultiple
+            ? "Bevorstehende Vereinstermine"
+            : "Bevorstehender Termin"}
         </Text>
       </Stack>
       <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="lg">
@@ -124,7 +132,8 @@ function HomeMatchesList({ homeMatches }: { homeMatches: HeimspielCard[] }) {
     const dateFormatted = dayjs(match.date).format("YYYY-MM-DD");
     const locationUuid = match.locationUuid || "unknown_location";
     const primaryKey = `${dateFormatted}_${locationUuid}`;
-    const secondaryKey = match.competitionUuid || match.leagueUuid || "unknown_league";
+    const secondaryKey =
+      match.competitionUuid || match.leagueUuid || "unknown_league";
     if (!acc[primaryKey]) acc[primaryKey] = {};
     if (!acc[primaryKey][secondaryKey]) acc[primaryKey][secondaryKey] = [];
     acc[primaryKey][secondaryKey].push(match);
@@ -140,94 +149,105 @@ function HomeMatchesList({ homeMatches }: { homeMatches: HeimspielCard[] }) {
             : "bevorstehende Veranstaltungen"}
         </Title>
         <Text c="white">
-          In den kommenden Tagen spielen wir in Müllheim und freuen uns über jeden Zuschauer!
+          In den kommenden Tagen spielen wir in Müllheim und freuen uns über
+          jeden Zuschauer!
         </Text>
       </Stack>
       <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="lg">
-        {Object.entries(groupedMatches).map(([dateLocationKey, leagueGroups]) => {
-          const [date, _locationUuid] = dateLocationKey.split("_");
-          const firstLeagueMatches = Object.values(leagueGroups)[0];
-          const locationName = firstLeagueMatches?.[0]?.locationName;
+        {Object.entries(groupedMatches).map(
+          ([dateLocationKey, leagueGroups]) => {
+            const [date, _locationUuid] = dateLocationKey.split("_");
+            const firstLeagueMatches = Object.values(leagueGroups)[0];
+            const locationName = firstLeagueMatches?.[0]?.locationName;
 
-          // Check if any match in this card group is currently live
-          const allMatchesInCard = Object.values(leagueGroups).flat();
-          const isCardLive = allMatchesInCard.some((match) => {
-            const t1 = match.team1Uuid;
-            const t2 = match.team2Uuid;
-            return tickerData?.liveMatches.some(
-              (lm) =>
-                lm.state.started &&
-                !lm.state.finished &&
-                ((lm.team1Uuid === t1 && lm.team2Uuid === t2) ||
-                  (lm.team1Uuid === t2 && lm.team2Uuid === t1)),
+            // Check if any match in this card group is currently live
+            const allMatchesInCard = Object.values(leagueGroups).flat();
+            const isCardLive = allMatchesInCard.some((match) => {
+              const t1 = match.team1Uuid;
+              const t2 = match.team2Uuid;
+              return tickerData?.liveMatches.some(
+                (lm) =>
+                  lm.state.started &&
+                  !lm.state.finished &&
+                  ((lm.team1Uuid === t1 && lm.team2Uuid === t2) ||
+                    (lm.team1Uuid === t2 && lm.team2Uuid === t1)),
+              );
+            });
+
+            // NEW CARD PER DATE AND LOCATION COMBO
+            return (
+              <Card bg="onyx" c="white" key={dateLocationKey}>
+                <Stack>
+                  <Flex
+                    direction={{ base: "column", sm: "row" }}
+                    justify="space-between"
+                    align={{ base: "flex-start", sm: "center" }}
+                    columnGap="sm"
+                  >
+                    <Group gap="xs">
+                      <time dateTime={date}>
+                        <Text c="lion" fw="bold">
+                          {dayjs(date).format("dddd, D MMMM YY")}
+                        </Text>
+                      </time>
+                      {isCardLive && (
+                        <Badge color="red" variant="filled" size="sm">
+                          LIVE
+                        </Badge>
+                      )}
+                    </Group>
+                    <MapsLink name={locationName} />
+                  </Flex>
+                  {Object.entries(leagueGroups).map(([leagueUuid, matches]) => {
+                    const leagueName =
+                      matches[0]?.competitionName ?? matches[0]?.leagueName;
+                    const matchesArray = matches;
+                    const earliestStartTime = matchesArray.reduce(
+                      (earliest, match) => {
+                        const currentTime = dayjs(match.time, "HH:mm");
+                        return currentTime.isBefore(dayjs(earliest, "HH:mm"))
+                          ? match.time
+                          : earliest;
+                      },
+                      matchesArray[0]?.time,
+                    );
+
+                    // NEW STACK PER LEAGUE (INSIDE THE DATE AND LOCATION CARD)
+                    return (
+                      <Stack key={leagueUuid} gap={0}>
+                        {/* LEAGUE NAME AND TIME */}
+                        <Group gap="xs">
+                          {leagueName && <Text fw="bold">{leagueName}</Text>}
+                          {earliestStartTime &&
+                          earliestStartTime === "00:00" ? (
+                            <Text>(Uhrzeit folgt)</Text>
+                          ) : (
+                            <Text>ab {earliestStartTime} Uhr</Text>
+                          )}
+                        </Group>
+                        {/* GUESTS LIST */}
+                        <List spacing={0} withPadding listStyleType="none">
+                          {matchesArray.map((match) => {
+                            return (
+                              <ListItem key={match.matchUuid} opacity={0.8}>
+                                {match.opponentName}
+                              </ListItem>
+                            );
+                          })}
+                        </List>
+                      </Stack>
+                    );
+                  })}
+                </Stack>
+              </Card>
             );
-          });
-
-          // NEW CARD PER DATE AND LOCATION COMBO
-          return (
-            <Card bg="onyx" c="white" key={dateLocationKey}>
-              <Stack>
-                <Flex
-                  direction={{ base: "column", sm: "row" }}
-                  justify="space-between"
-                  align={{ base: "flex-start", sm: "center" }}
-                  columnGap="sm"
-                >
-                  <Group gap="xs">
-                    <time dateTime={date}>
-                      <Text c="lion" fw="bold">
-                        {dayjs(date).format("dddd, D MMMM YY")}
-                      </Text>
-                    </time>
-                    {isCardLive && (
-                      <Badge color="red" variant="filled" size="sm">
-                        LIVE
-                      </Badge>
-                    )}
-                  </Group>
-                  <MapsLink name={locationName} />
-                </Flex>
-                {Object.entries(leagueGroups).map(([leagueUuid, matches]) => {
-                  const leagueName = matches[0]?.competitionName ?? matches[0]?.leagueName;
-                  const matchesArray = matches;
-                  const earliestStartTime = matchesArray.reduce((earliest, match) => {
-                    const currentTime = dayjs(match.time, "HH:mm");
-                    return currentTime.isBefore(dayjs(earliest, "HH:mm")) ? match.time : earliest;
-                  }, matchesArray[0]?.time);
-
-                  // NEW STACK PER LEAGUE (INSIDE THE DATE AND LOCATION CARD)
-                  return (
-                    <Stack key={leagueUuid} gap={0}>
-                      {/* LEAGUE NAME AND TIME */}
-                      <Group gap="xs">
-                        {leagueName && <Text fw="bold">{leagueName}</Text>}
-                        {earliestStartTime && earliestStartTime === "00:00" ? (
-                          <Text>(Uhrzeit folgt)</Text>
-                        ) : (
-                          <Text>ab {earliestStartTime} Uhr</Text>
-                        )}
-                      </Group>
-                      {/* GUESTS LIST */}
-                      <List spacing={0} withPadding listStyleType="none">
-                        {matchesArray.map((match) => {
-                          return (
-                            <ListItem key={match.matchUuid} opacity={0.8}>
-                              {match.opponentName}
-                            </ListItem>
-                          );
-                        })}
-                      </List>
-                    </Stack>
-                  );
-                })}
-              </Stack>
-            </Card>
-          );
-        })}
+          },
+        )}
       </SimpleGrid>
       <Center my="md">
         <Text c="white">
-          Auswärtsspiele findest du im Spielplan der jeweiligen Mannschaft. <LinkToEventsPage />
+          Auswärtsspiele findest du im Spielplan der jeweiligen Mannschaft.{" "}
+          <LinkToEventsPage />
         </Text>
       </Center>
     </Stack>
@@ -255,7 +275,8 @@ function NoMatchesNoEvents({
   eventCount?: number;
 }) {
   if (matchCount === undefined || eventCount === undefined) return null;
-  if (!shouldShowNoHeimspiele({ isLoading: false, matchCount, eventCount })) return null;
+  if (!shouldShowNoHeimspiele({ isLoading: false, matchCount, eventCount }))
+    return null;
 
   const weeksCount = Math.round((TIME_RANGE * TIME_RANGE_MAX_MULTIPLIER) / 7);
 
@@ -263,7 +284,9 @@ function NoMatchesNoEvents({
     <Container py="md">
       <Stack c="white" gap={0}>
         <Title order={2} c="white">
-          {eventCount >= 1 && matchCount === 0 && "Zunächst keine Veranstaltungen"}
+          {eventCount >= 1 &&
+            matchCount === 0 &&
+            "Zunächst keine Veranstaltungen"}
           {eventCount === 0 && matchCount === 0 && "Zunächst keine Heimspiele"}
         </Title>
         <Text>

@@ -46,7 +46,9 @@ checkAwsSession();
 
 const ENVIRONMENT = process.env.CDK_ENVIRONMENT || "dev";
 if (ENVIRONMENT === "prod") {
-  console.error("❌ db:seed:sams is dev-only — production receives real provider events.");
+  console.error(
+    "❌ db:seed:sams is dev-only — production receives real provider events.",
+  );
   process.exit(1);
 }
 
@@ -86,7 +88,9 @@ function isAwsSqsQueueUrl(url: string): boolean {
     const parsed = new URL(url);
     if (parsed.protocol !== "https:") return false;
     if (!parsed.hostname.endsWith(".amazonaws.com")) return false;
-    const pathSegments = parsed.pathname.split("/").filter((segment) => segment.length > 0);
+    const pathSegments = parsed.pathname
+      .split("/")
+      .filter((segment) => segment.length > 0);
     return pathSegments.length >= 2;
   } catch {
     return false;
@@ -94,9 +98,12 @@ function isAwsSqsQueueUrl(url: string): boolean {
 }
 
 async function resolveQueueUrlFromAws(queueName: string): Promise<string> {
-  const account = execSync("aws sts get-caller-identity --query Account --output text", {
-    encoding: "utf8",
-  }).trim();
+  const account = execSync(
+    "aws sts get-caller-identity --query Account --output text",
+    {
+      encoding: "utf8",
+    },
+  ).trim();
   return `https://sqs.${REGION}.amazonaws.com/${account}/${queueName}`;
 }
 
@@ -125,7 +132,9 @@ async function sendMockEvents(
     }
   }
 
-  console.log(`✅ Sent ${entries.length} mock SAMS provider events to ${queueUrl}`);
+  console.log(
+    `✅ Sent ${entries.length} mock SAMS provider events to ${queueUrl}`,
+  );
 }
 
 async function waitUntilSeedReady(
@@ -146,7 +155,9 @@ async function waitUntilSeedReady(
     const count = scan.Count ?? 0;
 
     const scheduleChecks = await Promise.all(
-      SEED_TARGET_CLUBS.map((club) => schedules.get(club.uuid, SEED_SEASON.uuid)),
+      SEED_TARGET_CLUBS.map((club) =>
+        schedules.get(club.uuid, SEED_SEASON.uuid),
+      ),
     );
     const totalScheduleMatches = scheduleChecks
       .map((schedule) => schedule?.matches.length ?? 0)
@@ -162,7 +173,9 @@ async function waitUntilSeedReady(
     console.log(
       `Waiting for SAMS processor (${count}/${minProjectionItems} items, ${totalScheduleMatches} schedule matches)...`,
     );
-    await new Promise((resolveSleep) => setTimeout(resolveSleep, POLL_INTERVAL_MS));
+    await new Promise((resolveSleep) =>
+      setTimeout(resolveSleep, POLL_INTERVAL_MS),
+    );
   }
 
   console.error("❌ Timed out waiting for SAMS projections after seed");
@@ -175,7 +188,8 @@ async function main() {
   const minProjectionItems = countExpectedProjectionItems(variationSeed);
 
   const queueName = computeSamsProviderEventsQueueName(ENVIRONMENT, BRANCH);
-  const queueUrl = readQueueUrlFromCdkOutputs() ?? (await resolveQueueUrlFromAws(queueName));
+  const queueUrl =
+    readQueueUrlFromCdkOutputs() ?? (await resolveQueueUrlFromAws(queueName));
 
   const tableName = computeSamsDataTableName(ENVIRONMENT, BRANCH);
   console.log("=== Seeding SAMS provider mock events ===");

@@ -78,7 +78,9 @@ export function dedupeSamsRosterOfficials(
   options: DedupeSamsRosterOfficialsOptions = {},
 ): SamsRosterOfficialView[] {
   const cmsTrainerSlugs = new Set(
-    (options.cmsTrainerNames ?? []).map((name) => rosterOfficialNameSlug(name)).filter(Boolean),
+    (options.cmsTrainerNames ?? [])
+      .map((name) => rosterOfficialNameSlug(name))
+      .filter(Boolean),
   );
 
   const roleRows = officials
@@ -86,7 +88,10 @@ export function dedupeSamsRosterOfficials(
       ...official,
       role: official.role?.trim(),
     }))
-    .filter((official) => official.role && official.role.trim() !== SAMS_ROSTER_EXCLUDED_ROLE);
+    .filter(
+      (official) =>
+        official.role && official.role.trim() !== SAMS_ROSTER_EXCLUDED_ROLE,
+    );
 
   const byNameSlug = new Map<
     string,
@@ -132,7 +137,10 @@ export function dedupeSamsRosterOfficials(
   }
 
   merged.sort((a, b) =>
-    rosterOfficialDisplayName(a.name).localeCompare(rosterOfficialDisplayName(b.name), "de"),
+    rosterOfficialDisplayName(a.name).localeCompare(
+      rosterOfficialDisplayName(b.name),
+      "de",
+    ),
   );
 
   return merged;

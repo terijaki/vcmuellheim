@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import {
   MEMBER_AVATAR_ASSETS,
   NEWS_PHOTO_ASSETS,
@@ -15,7 +15,10 @@ describe("seed assets", () => {
   });
 
   it("expects one unique asset per news photo slot", () => {
-    const usedInSeed = [2, 1, 3, 0, 1, 2].reduce((sum, count) => sum + count, 0);
+    const usedInSeed = [2, 1, 3, 0, 1, 2].reduce(
+      (sum, count) => sum + count,
+      0,
+    );
     expect(NEWS_PHOTO_ASSETS.length).toBeGreaterThanOrEqual(usedInSeed);
     expect(new Set(NEWS_PHOTO_ASSETS).size).toBe(NEWS_PHOTO_ASSETS.length);
   });

@@ -42,7 +42,11 @@ export class SamsTeamsRepository {
   }
 
   async getById(uuid: string): Promise<SamsTeamInput | null> {
-    const item = await getItem(this.documentClient, this.table(), samsTeamMainKeys(uuid));
+    const item = await getItem(
+      this.documentClient,
+      this.table(),
+      samsTeamMainKeys(uuid),
+    );
     return item
       ? parseWithSchema(
           samsTeamSchema,
@@ -57,7 +61,9 @@ export class SamsTeamsRepository {
     return matches.find((team) => team.nameSlug === nameSlug) ?? null;
   }
 
-  async queryByNameSlugPrefix(nameSlugPrefix: string): Promise<SamsTeamInput[]> {
+  async queryByNameSlugPrefix(
+    nameSlugPrefix: string,
+  ): Promise<SamsTeamInput[]> {
     const page = await queryGsi1(this.documentClient, this.table(), {
       gsi1pk: "samsTeam",
       beginsWithGsi1sk: nameSlugPrefix,
@@ -82,7 +88,11 @@ export class SamsTeamsRepository {
       },
       "Failed to parse SAMS team upsert input",
     );
-    await putItem(this.documentClient, this.table(), samsTeamItemFromDomain(item));
+    await putItem(
+      this.documentClient,
+      this.table(),
+      samsTeamItemFromDomain(item),
+    );
     return item;
   }
 

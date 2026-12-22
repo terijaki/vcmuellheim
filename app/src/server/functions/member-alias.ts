@@ -38,7 +38,11 @@ export function normalizeAliasLocalPart(name: string): string {
     .replace(/^\.+|\.+$/g, "");
 }
 
-export function formatProxyAlias(localPart: string, domain: string, branchName?: string): string {
+export function formatProxyAlias(
+  localPart: string,
+  domain: string,
+  branchName?: string,
+): string {
   const sanitizedBranchName = branchName ? sanitizeBranchName(branchName) : "";
   const suffix = sanitizedBranchName ? `+${sanitizedBranchName}` : "";
   return `${localPart}${suffix}@${domain}`;
@@ -50,7 +54,10 @@ type ParsedProxyAlias = {
   domain: string;
 };
 
-export function parseProxyAlias(proxyEmail: string, fallbackDomain: string): ParsedProxyAlias {
+export function parseProxyAlias(
+  proxyEmail: string,
+  fallbackDomain: string,
+): ParsedProxyAlias {
   const [localPart = "", domain = fallbackDomain] = proxyEmail.split("@");
   const [baseLocalPart = "", ...branchParts] = localPart.split("+");
   const branchName = branchParts.length > 0 ? branchParts.join("+") : undefined;
@@ -69,7 +76,10 @@ export function canonicalizeProxyAlias(
 ): string {
   const fallbackDomain = getProxyAliasDomain(cdkEnvironment);
   const { baseLocalPart, domain } = parseProxyAlias(proxyEmail, fallbackDomain);
-  const canonicalBranchName = getProxyAliasBranchName(cdkEnvironment, branchName);
+  const canonicalBranchName = getProxyAliasBranchName(
+    cdkEnvironment,
+    branchName,
+  );
 
   return formatProxyAlias(baseLocalPart, domain, canonicalBranchName);
 }
@@ -81,7 +91,8 @@ export function suggestProxyAlias(
   counter?: number,
 ): string {
   const localPart = normalizeAliasLocalPart(name);
-  const localPartWithCounter = counter && counter > 1 ? `${localPart}${counter}` : localPart;
+  const localPartWithCounter =
+    counter && counter > 1 ? `${localPart}${counter}` : localPart;
   return formatProxyAlias(localPartWithCounter, domain, branchName);
 }
 
@@ -89,7 +100,10 @@ export function isProdProxyAliasDomain(domain: string): boolean {
   return domain === Mail.prod.recipientDomain;
 }
 
-export function getProxyAliasDomain(cdkEnvironment?: string, hostname?: string): string {
+export function getProxyAliasDomain(
+  cdkEnvironment?: string,
+  hostname?: string,
+): string {
   if (hostname && isProdProxyAliasHostname(hostname)) {
     return Mail.prod.recipientDomain;
   }
@@ -107,11 +121,17 @@ export function getProxyAliasDomain(cdkEnvironment?: string, hostname?: string):
 }
 
 function isProdProxyAliasHostname(hostname: string): boolean {
-  return hostname === Mail.prod.recipientDomain || hostname === `www.${Mail.prod.recipientDomain}`;
+  return (
+    hostname === Mail.prod.recipientDomain ||
+    hostname === `www.${Mail.prod.recipientDomain}`
+  );
 }
 
 function isDevProxyAliasHostname(hostname: string): boolean {
-  return hostname === Mail.dev.recipientDomain || hostname.endsWith(`.${Mail.dev.recipientDomain}`);
+  return (
+    hostname === Mail.dev.recipientDomain ||
+    hostname.endsWith(`.${Mail.dev.recipientDomain}`)
+  );
 }
 
 export function getProxyAliasBranchName(

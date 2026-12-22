@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it, vi } from "vitest";
 import {
   dedupeSamsMatchesByUuid,
   expandSamsTeamUuidFilter,
@@ -16,7 +16,9 @@ describe("isPrimarySamsClubRankingTeamName", () => {
   it("matches VC Müllheim ranking names only", () => {
     expect(isPrimarySamsClubRankingTeamName("VC Müllheim")).toBe(true);
     expect(isPrimarySamsClubRankingTeamName("VC Müllheim 1")).toBe(true);
-    expect(isPrimarySamsClubRankingTeamName("Markgräfler Volleys 1")).toBe(false);
+    expect(isPrimarySamsClubRankingTeamName("Markgräfler Volleys 1")).toBe(
+      false,
+    );
     expect(isPrimarySamsClubRankingTeamName("Herren 1")).toBe(false);
     expect(isPrimarySamsClubRankingTeamName(undefined)).toBe(false);
   });
@@ -39,15 +41,22 @@ describe("shouldResolveDefaultSamsSportsclubs", () => {
   it("keeps dual-club defaults unless an explicit sportsclub filter replaces them", () => {
     expect(shouldResolveDefaultSamsSportsclubs({})).toBe(true);
     expect(shouldResolveDefaultSamsSportsclubs({ team: "team-a" })).toBe(true);
-    expect(shouldResolveDefaultSamsSportsclubs({ league: "league-a" })).toBe(true);
-    expect(shouldResolveDefaultSamsSportsclubs({ sportsclub: "club-a" })).toBe(false);
+    expect(shouldResolveDefaultSamsSportsclubs({ league: "league-a" })).toBe(
+      true,
+    );
+    expect(shouldResolveDefaultSamsSportsclubs({ sportsclub: "club-a" })).toBe(
+      false,
+    );
   });
 });
 
 describe("resolveSyncedSeasonUuidFromTeams", () => {
   it("returns the unanimous season UUID when all teams agree", () => {
     expect(
-      resolveSyncedSeasonUuidFromTeams([{ seasonUuid: "season-a" }, { seasonUuid: "season-a" }]),
+      resolveSyncedSeasonUuidFromTeams([
+        { seasonUuid: "season-a" },
+        { seasonUuid: "season-a" },
+      ]),
     ).toBe("season-a");
   });
 
@@ -72,14 +81,19 @@ describe("resolveSyncedSeasonUuidFromTeams", () => {
 
   it("calls onDisagreement when multiple seasons are present", () => {
     const onDisagreement = vi.fn();
-    resolveSyncedSeasonUuidFromTeams([{ seasonUuid: "season-a" }, { seasonUuid: "season-b" }], {
-      onDisagreement,
-    });
+    resolveSyncedSeasonUuidFromTeams(
+      [{ seasonUuid: "season-a" }, { seasonUuid: "season-b" }],
+      {
+        onDisagreement,
+      },
+    );
     expect(onDisagreement).toHaveBeenCalledWith(["season-a", "season-b"]);
   });
 
   it("returns undefined when no team has a season UUID", () => {
-    expect(resolveSyncedSeasonUuidFromTeams([{}, { seasonUuid: null }])).toBeUndefined();
+    expect(
+      resolveSyncedSeasonUuidFromTeams([{}, { seasonUuid: null }]),
+    ).toBeUndefined();
   });
 });
 
@@ -91,8 +105,15 @@ describe("owned SAMS UUID helpers", () => {
       { uuid: "team-3", sportsclubUuid: "club-a" },
     ];
 
-    expect([...getOwnedSamsTeamUuids(teams)]).toEqual(["team-1", "team-2", "team-3"]);
-    expect([...getOwnedSamsSportsclubUuids(teams)]).toEqual(["club-a", "club-b"]);
+    expect([...getOwnedSamsTeamUuids(teams)]).toEqual([
+      "team-1",
+      "team-2",
+      "team-3",
+    ]);
+    expect([...getOwnedSamsSportsclubUuids(teams)]).toEqual([
+      "club-a",
+      "club-b",
+    ]);
   });
 
   it("includes seasonal cup alias UUIDs in owned team set", () => {
@@ -102,7 +123,11 @@ describe("owned SAMS UUID helpers", () => {
         sportsclubUuid: "club-a",
         aliases: [
           { uuid: "cup-alias-1", seasonUuid: "season-a" },
-          { uuid: "cup-alias-2", seasonUuid: "season-a", competitionUuid: "comp-1" },
+          {
+            uuid: "cup-alias-2",
+            seasonUuid: "season-a",
+            competitionUuid: "comp-1",
+          },
         ],
       },
       { uuid: "league-team-2", sportsclubUuid: "club-a" },
@@ -145,7 +170,9 @@ describe("expandSamsTeamUuidFilter", () => {
   });
 
   it("keeps an unknown UUID as a single-element set", () => {
-    expect([...expandSamsTeamUuidFilter("unknown", teams)]).toEqual(["unknown"]);
+    expect([...expandSamsTeamUuidFilter("unknown", teams)]).toEqual([
+      "unknown",
+    ]);
   });
 });
 
@@ -200,7 +227,9 @@ describe("resolveSamsMatchSeriesLabel", () => {
   });
 
   it("falls back to leagueName", () => {
-    expect(resolveSamsMatchSeriesLabel({ leagueName: "Bezirksliga" })).toBe("Bezirksliga");
+    expect(resolveSamsMatchSeriesLabel({ leagueName: "Bezirksliga" })).toBe(
+      "Bezirksliga",
+    );
   });
 });
 

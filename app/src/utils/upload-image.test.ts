@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const getPresignedUrlFn = vi.fn();
 const processMediaImageFn = vi.fn();
@@ -36,9 +36,15 @@ describe("uploadImageFile", () => {
 
     expect(key).toBe("news/uuid.jpg");
     expect(getPresignedUrlFn).toHaveBeenCalledWith({
-      data: { filename: "article.jpg", contentType: "image/jpeg", folder: "news" },
+      data: {
+        filename: "article.jpg",
+        contentType: "image/jpeg",
+        folder: "news",
+      },
     });
-    expect(processMediaImageFn).toHaveBeenCalledWith({ data: { s3Key: "news/uuid.jpg" } });
+    expect(processMediaImageFn).toHaveBeenCalledWith({
+      data: { s3Key: "news/uuid.jpg" },
+    });
   });
 
   it("skips processing for SVG uploads", async () => {

@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 
 /** 1×1 PNG (red pixel). */
 const PNG_1X1_B64 =
@@ -22,7 +22,9 @@ function runImageUtilsUnderBun(expression: string): unknown {
   `;
   const spawned = spawnSync("bun", ["-e", script], { encoding: "utf8" });
   if (spawned.status !== 0) {
-    throw new Error(spawned.stderr || spawned.stdout || `bun exited ${spawned.status}`);
+    throw new Error(
+      spawned.stderr || spawned.stdout || `bun exited ${spawned.status}`,
+    );
   }
   return JSON.parse(spawned.stdout);
 }

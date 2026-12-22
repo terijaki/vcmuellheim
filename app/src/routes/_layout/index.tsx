@@ -63,7 +63,11 @@ function HomePage() {
       <HomeIntro
         introBackgroundImageId={data.introBackgroundImageId}
         introContent={
-          <Stack gap={0} align="center" style={{ position: "relative", zIndex: 2 }}>
+          <Stack
+            gap={0}
+            align="center"
+            style={{ position: "relative", zIndex: 2 }}
+          >
             <Text fw="bolder" size="xl" mt="xl">
               Willkommen beim
             </Text>
@@ -74,12 +78,21 @@ function HomePage() {
         showLiveLink={showLiveLink}
       />
       <HomeContentTabs news={data.news} instagramPosts={data.instagramPosts} />
-      <Await promise={data.heimspiele} fallback={<HomeSectionFallback title="Heimspiele" />}>
+      <Await
+        promise={data.heimspiele}
+        fallback={<HomeSectionFallback title="Heimspiele" />}
+      >
         {([events, heimspiele]) => (
-          <HomeHeimspiele initialEvents={events} initialHeimspiele={heimspiele} />
+          <HomeHeimspiele
+            initialEvents={events}
+            initialHeimspiele={heimspiele}
+          />
         )}
       </Await>
-      <Await promise={data.teams} fallback={<HomeSectionFallback title="Mannschaften" />}>
+      <Await
+        promise={data.teams}
+        fallback={<HomeSectionFallback title="Mannschaften" />}
+      >
         {([teams, members]) => (
           <HomeTeams
             initialTeams={teams}
@@ -88,16 +101,28 @@ function HomePage() {
           />
         )}
       </Await>
-      <Await promise={data.sponsors} fallback={<HomeSectionFallback title="Sponsoren" />}>
+      <Await
+        promise={data.sponsors}
+        fallback={<HomeSectionFallback title="Sponsoren" />}
+      >
         {(sponsors) => <HomeSponsors initialSponsors={sponsors} />}
       </Await>
-      <Await promise={data.teams} fallback={<HomeSectionFallback title="Funktionäre" />}>
+      <Await
+        promise={data.teams}
+        fallback={<HomeSectionFallback title="Funktionäre" />}
+      >
         {([, members]) => (
-          <HomeMembers initialMembers={members} shuffleSeed={data.dailyShuffleSeed} />
+          <HomeMembers
+            initialMembers={members}
+            shuffleSeed={data.dailyShuffleSeed}
+          />
         )}
       </Await>
       <HomeFotos />
-      <Await promise={data.teams} fallback={<HomeSectionFallback title="Kontakt" />}>
+      <Await
+        promise={data.teams}
+        fallback={<HomeSectionFallback title="Kontakt" />}
+      >
         {([, members]) => <HomeKontakt initialMembers={members} />}
       </Await>
     </Stack>

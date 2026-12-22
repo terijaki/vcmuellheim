@@ -1,4 +1,8 @@
-import { BUN_DOCKER_IMAGE, BUN_TIME_LAYER_SSM_NAME, BUN_VERSION } from "@utils/buntime";
+import {
+  BUN_DOCKER_IMAGE,
+  BUN_TIME_LAYER_SSM_NAME,
+  BUN_VERSION,
+} from "@utils/buntime";
 import * as cdk from "aws-cdk-lib";
 import * as lambda from "aws-cdk-lib/aws-lambda";
 import * as ssm from "aws-cdk-lib/aws-ssm";
@@ -42,7 +46,9 @@ export class BunTimeStack extends cdk.Stack {
           local: {
             tryBundle(outputDir: string) {
               try {
-                execFileSync("bun", ["run", bundleScript, outputDir], { stdio: "inherit" });
+                execFileSync("bun", ["run", bundleScript, outputDir], {
+                  stdio: "inherit",
+                });
                 return true;
               } catch (error) {
                 throw new Error(

@@ -87,7 +87,10 @@ export function buildFunktionaereTabs(
   const boardIds = new Set(groups.board.map((member) => member.id));
   const officialIds = new Set(groups.officials.map((member) => member.id));
 
-  const shuffledAlle = seededShuffle(unionFunktionaereMembers(groups), shuffleSeed);
+  const shuffledAlle = seededShuffle(
+    unionFunktionaereMembers(groups),
+    shuffleSeed,
+  );
 
   const tabs: FunktionaereTab[] = [
     {

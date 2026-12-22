@@ -15,7 +15,10 @@ export const SPONSOR_LOGO_ASSETS = [
   "sponsor-logo-04.jpg",
 ] as const;
 
-export const TEAM_PHOTO_ASSETS = ["team-photo-01.jpg", "team-photo-02.jpg"] as const;
+export const TEAM_PHOTO_ASSETS = [
+  "team-photo-01.jpg",
+  "team-photo-02.jpg",
+] as const;
 
 export const NEWS_PHOTO_ASSETS = [
   "news-photo-01.jpg",
@@ -49,7 +52,12 @@ const ALL_KNOWN_ASSETS = [
   ...SPONSOR_LOGO_ASSETS,
   ...TEAM_PHOTO_ASSETS,
   ...NEWS_PHOTO_ASSETS,
-  ...INSTAGRAM_POST_ASSETS.flatMap((post) => [post.full, post.large, post.medium, post.small]),
+  ...INSTAGRAM_POST_ASSETS.flatMap((post) => [
+    post.full,
+    post.large,
+    post.medium,
+    post.small,
+  ]),
 ] as const;
 
 export type SeedAssetFileName = (typeof ALL_KNOWN_ASSETS)[number];
@@ -59,10 +67,14 @@ export function fixtureSeedPublicUrl(fileName: SeedAssetFileName): string {
   return `${base}/fixture-seed/${fileName}`;
 }
 
-export async function readSeedAssetBytes(fileName: SeedAssetFileName): Promise<Buffer> {
+export async function readSeedAssetBytes(
+  fileName: SeedAssetFileName,
+): Promise<Buffer> {
   try {
-    const { useStorage } = await import("nitro/storage");
-    const raw = await useStorage("assets:fixture-seed").getItemRaw(fileName);
+    const { useStorage: getFixtureSeedStorage } = await import("nitro/storage");
+    const raw = await getFixtureSeedStorage("assets:fixture-seed").getItemRaw(
+      fileName,
+    );
     if (raw instanceof Uint8Array) {
       return Buffer.from(raw);
     }

@@ -15,7 +15,11 @@ import {
 import { memberRepository } from "@/lib/db/repositories/member-repository";
 import { newsRepository } from "@/lib/db/repositories/news-repository";
 import { teamRepository } from "@/lib/db/repositories/team-repository";
-import { type LocationInput, type MemberInput, type TeamInput } from "@/lib/db/schemas";
+import {
+  type LocationInput,
+  type MemberInput,
+  type TeamInput,
+} from "@/lib/db/schemas";
 import { invokeImageProcessorAsync } from "@/lib/media/image-processing";
 import { type SeedAssetFileName, readSeedAssetBytes } from "./seed-assets";
 
@@ -69,11 +73,13 @@ export async function cleanupDatabase(ctx: SeedContext): Promise<void> {
         break;
       }
 
-      const deleteRequests = result.Items.map((item: Record<string, unknown>) => ({
-        DeleteRequest: {
-          Key: { pk: item.pk, sk: item.sk },
-        },
-      }));
+      const deleteRequests = result.Items.map(
+        (item: Record<string, unknown>) => ({
+          DeleteRequest: {
+            Key: { pk: item.pk, sk: item.sk },
+          },
+        }),
+      );
 
       const batchSize = 25;
       for (let i = 0; i < deleteRequests.length; i += batchSize) {
@@ -94,7 +100,9 @@ export async function cleanupDatabase(ctx: SeedContext): Promise<void> {
     }
 
     if (scannedItems > 0) {
-      console.log(`  ✓ Deleted ${scannedItems} items from ${ctx.contentTableName}`);
+      console.log(
+        `  ✓ Deleted ${scannedItems} items from ${ctx.contentTableName}`,
+      );
     } else {
       console.log(`  • ${ctx.contentTableName}: empty`);
     }
@@ -133,7 +141,9 @@ export async function uploadSeedAssetToS3(
   });
 
   await ctx.s3Client.send(command);
-  console.log(`  ✓ Uploaded image to s3://${ctx.s3Bucket}/${s3Key} (${imageBuffer.length} bytes)`);
+  console.log(
+    `  ✓ Uploaded image to s3://${ctx.s3Bucket}/${s3Key} (${imageBuffer.length} bytes)`,
+  );
   await invokeImageProcessorAsync(ctx.s3Bucket, s3Key);
   return s3Key;
 }

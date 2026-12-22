@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import { buildLlmsFullTxt } from "./llms-full-txt";
 
 describe("buildLlmsFullTxt", () => {
@@ -31,7 +31,9 @@ describe("buildLlmsFullTxt", () => {
           city: "Müllheim",
         },
       ],
-      coaches: [{ id: "coach-1", name: "Coach A", proxyEmail: "coach-a@example.com" }],
+      coaches: [
+        { id: "coach-1", name: "Coach A", proxyEmail: "coach-a@example.com" },
+      ],
       events: [
         {
           id: "22222222-2222-2222-2222-222222222222",

@@ -1,9 +1,15 @@
-import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { Match, Template } from "aws-cdk-lib/assertions";
 import * as acm from "aws-cdk-lib/aws-certificatemanager";
 import * as route53 from "aws-cdk-lib/aws-route53";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CONTENT_TABLE_ENV_VAR, SOCIAL_TABLE_ENV_VAR } from "./db/env";
 import { createTestApp } from "./test-helpers";
 
@@ -17,7 +23,10 @@ const testEnv = {
 let cleanupOutputFixtures = () => {};
 
 vi.mock("node:child_process", async () => {
-  const actual = await vi.importActual<typeof import("node:child_process")>("node:child_process");
+  const actual =
+    await vi.importActual<typeof import("node:child_process")>(
+      "node:child_process",
+    );
   return {
     ...actual,
     execFileSync: buildMock,
@@ -103,8 +112,8 @@ describe("WebAppStack", () => {
     expect(buildMock).toHaveBeenCalledTimes(2);
     expect(buildMock).toHaveBeenNthCalledWith(
       1,
-      "vp",
-      ["build"],
+      "bun",
+      ["run", "build"],
       expect.objectContaining({
         cwd: process.cwd(),
         stdio: "inherit",
@@ -175,7 +184,15 @@ describe("WebAppStack", () => {
     template.hasResourceProperties("AWS::CloudFront::Distribution", {
       DistributionConfig: {
         DefaultCacheBehavior: {
-          AllowedMethods: ["GET", "HEAD", "OPTIONS", "PUT", "PATCH", "POST", "DELETE"],
+          AllowedMethods: [
+            "GET",
+            "HEAD",
+            "OPTIONS",
+            "PUT",
+            "PATCH",
+            "POST",
+            "DELETE",
+          ],
           Compress: true,
           ViewerProtocolPolicy: "redirect-to-https",
         },
@@ -262,7 +279,9 @@ describe("WebAppStack", () => {
             Resource: Match.arrayWith([
               Match.objectLike({
                 "Fn::Join": Match.arrayWith([
-                  Match.arrayWith([Match.stringLikeRegexp("vcm-bun-image-processor-dev")]),
+                  Match.arrayWith([
+                    Match.stringLikeRegexp("vcm-bun-image-processor-dev"),
+                  ]),
                 ]),
               }),
             ]),
@@ -298,7 +317,9 @@ describe("WebAppStack", () => {
       try {
         template.hasResourceProperties("AWS::CloudFront::Distribution", {
           DistributionConfig: {
-            CacheBehaviors: Match.arrayWith([Match.objectLike({ PathPattern: `/${folder}/*` })]),
+            CacheBehaviors: Match.arrayWith([
+              Match.objectLike({ PathPattern: `/${folder}/*` }),
+            ]),
           },
         });
       } catch {
@@ -342,10 +363,14 @@ describe("WebAppStack", () => {
         environment: "prod",
         branch: "",
       },
-      hostedZone: route53.HostedZone.fromHostedZoneAttributes(app, "HostedZone", {
-        hostedZoneId: "Z1111111111111",
-        zoneName: "vcmuellheim.de",
-      }),
+      hostedZone: route53.HostedZone.fromHostedZoneAttributes(
+        app,
+        "HostedZone",
+        {
+          hostedZoneId: "Z1111111111111",
+          zoneName: "vcmuellheim.de",
+        },
+      ),
       cloudFrontCertificate: acm.Certificate.fromCertificateArn(
         app,
         "CloudFrontCertificate",
@@ -359,7 +384,8 @@ describe("WebAppStack", () => {
     template.resourceCountIs("AWS::CloudFront::CachePolicy", 4);
     template.hasResourceProperties("AWS::CloudFront::CachePolicy", {
       CachePolicyConfig: {
-        Comment: "Honor origin Cache-Control for public HTML; default TTL 0 so API stays uncached",
+        Comment:
+          "Honor origin Cache-Control for public HTML; default TTL 0 so API stays uncached",
         DefaultTTL: 0,
         MinTTL: 0,
         MaxTTL: 86400,
@@ -401,7 +427,15 @@ describe("WebAppStack", () => {
         CacheBehaviors: Match.arrayWith([
           Match.objectLike({
             PathPattern: "/api/admin/*",
-            AllowedMethods: ["GET", "HEAD", "OPTIONS", "PUT", "PATCH", "POST", "DELETE"],
+            AllowedMethods: [
+              "GET",
+              "HEAD",
+              "OPTIONS",
+              "PUT",
+              "PATCH",
+              "POST",
+              "DELETE",
+            ],
             FunctionAssociations: Match.arrayWith([
               Match.objectLike({
                 EventType: "viewer-request",
@@ -410,7 +444,15 @@ describe("WebAppStack", () => {
           }),
           Match.objectLike({
             PathPattern: "/api/dev/seed",
-            AllowedMethods: ["GET", "HEAD", "OPTIONS", "PUT", "PATCH", "POST", "DELETE"],
+            AllowedMethods: [
+              "GET",
+              "HEAD",
+              "OPTIONS",
+              "PUT",
+              "PATCH",
+              "POST",
+              "DELETE",
+            ],
             FunctionAssociations: Match.arrayWith([
               Match.objectLike({
                 EventType: "viewer-request",

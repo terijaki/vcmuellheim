@@ -5,7 +5,9 @@ export function encodeDynamoCursor(key: Record<string, unknown>): string {
 
 /** Decode a pagination cursor back to ExclusiveStartKey. */
 export function decodeDynamoCursor(cursor: string): Record<string, unknown> {
-  const parsed: unknown = JSON.parse(Buffer.from(cursor, "base64").toString("utf8"));
+  const parsed: unknown = JSON.parse(
+    Buffer.from(cursor, "base64").toString("utf8"),
+  );
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
     throw new Error("Invalid pagination cursor");
   }

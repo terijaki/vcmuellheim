@@ -45,7 +45,10 @@ export default function HomeSponsors({
       >
         <Container size="xl" py="md" c="white">
           <Stack gap="xs">
-            <SectionHeading text={sponsors.length === 1 ? "Sponsor" : "Sponsoren"} color="white" />
+            <SectionHeading
+              text={sponsors.length === 1 ? "Sponsor" : "Sponsoren"}
+              color="white"
+            />
             {isLoading ? (
               <Center>
                 <Loader type="dots" color="white" />
@@ -66,15 +69,21 @@ export default function HomeSponsors({
   );
 }
 
-function Sponsors({ sponsors, showFallback }: { sponsors: Sponsor[]; showFallback?: boolean }) {
+function Sponsors({
+  sponsors,
+  showFallback,
+}: {
+  sponsors: Sponsor[];
+  showFallback?: boolean;
+}) {
   if (showFallback && (!sponsors || sponsors.length === 0))
     return (
       <Container size="sm">
         <Stack justify="center" align="center">
           <Text style={{ textWrap: "balance" }}>
-            Um möglichst viele gemeinnützige Aktivitäten für alle Altersbereiche durchführen zu
-            können, suchen wir Sponsoring Partnerschaften. Informieren Sie sich über unsere
-            Werbemöglichkeiten.
+            Um möglichst viele gemeinnützige Aktivitäten für alle Altersbereiche
+            durchführen zu können, suchen wir Sponsoring Partnerschaften.
+            Informieren Sie sich über unsere Werbemöglichkeiten.
           </Text>
           <Box>
             <Button

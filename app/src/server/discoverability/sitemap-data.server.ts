@@ -2,9 +2,14 @@ import type { PaginationCursor } from "@/lib/db/types";
 import { handleGetPublishedNews } from "../functions/news.server";
 import { handleGetUpcomingEvents } from "../functions/events.server";
 import { handleListTeams } from "../functions/teams.server";
-import { STATIC_SITEMAP_PATHS, type SitemapUrlEntry } from "@webapp/utils/sitemap-xml";
+import {
+  STATIC_SITEMAP_PATHS,
+  type SitemapUrlEntry,
+} from "@webapp/utils/sitemap-xml";
 
-async function listAllPublishedNewsIds(): Promise<Array<{ id: string; updatedAt: string }>> {
+async function listAllPublishedNewsIds(): Promise<
+  Array<{ id: string; updatedAt: string }>
+> {
   const results: Array<{ id: string; updatedAt: string }> = [];
   let cursor: PaginationCursor | undefined;
   do {
@@ -20,7 +25,9 @@ async function listAllPublishedNewsIds(): Promise<Array<{ id: string; updatedAt:
 }
 
 export async function collectSitemapEntries(): Promise<SitemapUrlEntry[]> {
-  const entries: SitemapUrlEntry[] = STATIC_SITEMAP_PATHS.map((path) => ({ path }));
+  const entries: SitemapUrlEntry[] = STATIC_SITEMAP_PATHS.map((path) => ({
+    path,
+  }));
 
   try {
     const teams = await handleListTeams();

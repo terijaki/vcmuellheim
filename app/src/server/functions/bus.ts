@@ -26,7 +26,9 @@ export const listPublicBusAvailabilityFn = createServerFn().handler(async () =>
 
 export const createBusFn = createServerFn({ method: "POST" })
   .middleware([requireAuthMiddleware])
-  .validator(busSchema.omit({ id: true, createdAt: true, updatedAt: true, ttl: true }))
+  .validator(
+    busSchema.omit({ id: true, createdAt: true, updatedAt: true, ttl: true }),
+  )
   .handler(async ({ data }) => handleCreateBus(data));
 
 export const updateBusFn = createServerFn({ method: "POST" })
@@ -34,10 +36,14 @@ export const updateBusFn = createServerFn({ method: "POST" })
   .validator(
     z.object({
       id: z.uuid(),
-      data: busSchema.omit({ id: true, createdAt: true, updatedAt: true, ttl: true }).partial(),
+      data: busSchema
+        .omit({ id: true, createdAt: true, updatedAt: true, ttl: true })
+        .partial(),
     }),
   )
-  .handler(async ({ data: { id, data: updates } }) => handleUpdateBus(id, updates));
+  .handler(async ({ data: { id, data: updates } }) =>
+    handleUpdateBus(id, updates),
+  );
 
 export const deleteBusFn = createServerFn({ method: "POST" })
   .middleware([requireAuthMiddleware])

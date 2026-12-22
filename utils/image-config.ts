@@ -35,7 +35,9 @@ export type ImageVariantKey = keyof typeof IMAGE_VARIANTS;
 export const getImageSizes = (): readonly ImageSize[] => IMAGE_SIZES;
 
 /** Build srcSet string from base URL and variant URLs. Example: "`url-480w.jpg 480w, url-800w.jpg 800w, url-1200w.jpg 1200w`" */
-export const buildSrcSet = (variants: Record<ImageVariantKey, string>): string => {
+export const buildSrcSet = (
+  variants: Record<ImageVariantKey, string>,
+): string => {
   return `
 		${variants.sm} 480w,
         ${variants.md} 800w,
@@ -44,7 +46,9 @@ export const buildSrcSet = (variants: Record<ImageVariantKey, string>): string =
 };
 
 /** Build sizes attribute for responsive images. Example: "`(max-width: 480px) 100vw, (max-width: 800px) 100vw, 1200px`" */
-export const buildSizesAttribute = (mobileView: "full" | "half" | "quarter" = "full"): string => {
+export const buildSizesAttribute = (
+  mobileView: "full" | "half" | "quarter" = "full",
+): string => {
   const baseSize = {
     full: "100vw",
     half: "50vw",

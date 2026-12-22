@@ -1,11 +1,13 @@
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mergeEntityPatch } from "@/lib/db/repositories/dynamo-helpers";
 
-const { mockGetById, mockUpdate, mockRebuildUpcomingEvents } = vi.hoisted(() => ({
-  mockGetById: vi.fn(),
-  mockUpdate: vi.fn(),
-  mockRebuildUpcomingEvents: vi.fn(),
-}));
+const { mockGetById, mockUpdate, mockRebuildUpcomingEvents } = vi.hoisted(
+  () => ({
+    mockGetById: vi.fn(),
+    mockUpdate: vi.fn(),
+    mockRebuildUpcomingEvents: vi.fn(),
+  }),
+);
 
 vi.mock("@/lib/db/repositories/team-repository", () => ({
   teamRepository: {
@@ -44,8 +46,9 @@ describe("handleUpdateTeam experienceLevels", () => {
     mockRebuildUpcomingEvents.mockReset();
     mockGetById.mockResolvedValue(storedTeam);
     mockRebuildUpcomingEvents.mockResolvedValue({ items: [] });
-    mockUpdate.mockImplementation(async (_id: string, patch: Record<string, unknown>) =>
-      mergeEntityPatch(storedTeam, patch, teamId),
+    mockUpdate.mockImplementation(
+      async (_id: string, patch: Record<string, unknown>) =>
+        mergeEntityPatch(storedTeam, patch, teamId),
     );
   });
 
@@ -68,8 +71,9 @@ describe("handleUpdateTeam experienceLevels", () => {
       ageGroup: "U18",
     };
     mockGetById.mockResolvedValue(withOptional);
-    mockUpdate.mockImplementation(async (_id: string, patch: Record<string, unknown>) =>
-      mergeEntityPatch(withOptional, patch, teamId),
+    mockUpdate.mockImplementation(
+      async (_id: string, patch: Record<string, unknown>) =>
+        mergeEntityPatch(withOptional, patch, teamId),
     );
     const { handleUpdateTeam } = await import("./teams.server");
     const updated = await handleUpdateTeam(teamId, {

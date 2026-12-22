@@ -1,7 +1,7 @@
 import * as cdk from "aws-cdk-lib";
 import { Match, Template } from "aws-cdk-lib/assertions";
 import * as lambda from "aws-cdk-lib/aws-lambda";
-import { describe, it } from "vite-plus/test";
+import { describe, it } from "vitest";
 import { MonitoringStack } from "./monitoring-stack";
 import { createTestApp } from "./test-helpers";
 

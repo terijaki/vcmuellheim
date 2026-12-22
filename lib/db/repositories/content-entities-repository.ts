@@ -70,8 +70,14 @@ export class EventRepository {
   }
 
   async getById(id: string): Promise<Event | null> {
-    const item = await getItem(this.documentClient, this.table(), eventMainKeys(id));
-    return item ? parseDomain(eventSchema, item, "Failed to parse event") : null;
+    const item = await getItem(
+      this.documentClient,
+      this.table(),
+      eventMainKeys(id),
+    );
+    return item
+      ? parseDomain(eventSchema, item, "Failed to parse event")
+      : null;
   }
 
   async listAll(): Promise<Event[]> {
@@ -79,12 +85,18 @@ export class EventRepository {
       gsi1pk: "event",
       scanIndexForward: true,
     });
-    return page.items.map((item) => parseDomain(eventSchema, item, "Failed to parse event"));
+    return page.items.map((item) =>
+      parseDomain(eventSchema, item, "Failed to parse event"),
+    );
   }
 
   async create(event: Event): Promise<Event> {
     const parsed = eventSchema.parse(event);
-    await putItem(this.documentClient, this.table(), eventItemFromDomain(parsed));
+    await putItem(
+      this.documentClient,
+      this.table(),
+      eventItemFromDomain(parsed),
+    );
     return parsed;
   }
 
@@ -92,7 +104,11 @@ export class EventRepository {
     const existing = await this.getById(id);
     if (!existing) return null;
     const merged = eventSchema.parse(mergeEntityPatch(existing, updates, id));
-    await putItem(this.documentClient, this.table(), eventItemFromDomain(merged));
+    await putItem(
+      this.documentClient,
+      this.table(),
+      eventItemFromDomain(merged),
+    );
     return merged;
   }
 
@@ -117,12 +133,20 @@ export class BusRepository {
   }
 
   async listAll(): Promise<Bus[]> {
-    const page = await queryGsi1(this.documentClient, this.table(), { gsi1pk: "bus" });
-    return page.items.map((item) => parseDomain(busSchema, item, "Failed to parse bus"));
+    const page = await queryGsi1(this.documentClient, this.table(), {
+      gsi1pk: "bus",
+    });
+    return page.items.map((item) =>
+      parseDomain(busSchema, item, "Failed to parse bus"),
+    );
   }
 
   async getById(id: string): Promise<Bus | null> {
-    const item = await getItem(this.documentClient, this.table(), busMainKeys(id));
+    const item = await getItem(
+      this.documentClient,
+      this.table(),
+      busMainKeys(id),
+    );
     return item ? parseDomain(busSchema, item, "Failed to parse bus") : null;
   }
 
@@ -156,25 +180,44 @@ export class LocationRepository {
   }
 
   async listAll(): Promise<Location[]> {
-    const page = await queryGsi1(this.documentClient, this.table(), { gsi1pk: "location" });
-    return page.items.map((item) => parseDomain(locationSchema, item, "Failed to parse location"));
+    const page = await queryGsi1(this.documentClient, this.table(), {
+      gsi1pk: "location",
+    });
+    return page.items.map((item) =>
+      parseDomain(locationSchema, item, "Failed to parse location"),
+    );
   }
 
   async create(location: Location): Promise<Location> {
     const parsed = locationSchema.parse(location);
-    await putItem(this.documentClient, this.table(), locationItemFromDomain(parsed));
+    await putItem(
+      this.documentClient,
+      this.table(),
+      locationItemFromDomain(parsed),
+    );
     return parsed;
   }
 
-  async update(id: string, updates: Partial<Location>): Promise<Location | null> {
-    const existing = await getItem(this.documentClient, this.table(), locationMainKeys(id));
+  async update(
+    id: string,
+    updates: Partial<Location>,
+  ): Promise<Location | null> {
+    const existing = await getItem(
+      this.documentClient,
+      this.table(),
+      locationMainKeys(id),
+    );
     if (!existing) return null;
     const merged = locationSchema.parse({
       ...parseDomain(locationSchema, existing, "parse"),
       ...updates,
       id,
     });
-    await putItem(this.documentClient, this.table(), locationItemFromDomain(merged));
+    await putItem(
+      this.documentClient,
+      this.table(),
+      locationItemFromDomain(merged),
+    );
     return merged;
   }
 
@@ -194,30 +237,52 @@ export class SponsorRepository {
   }
 
   async getById(id: string): Promise<Sponsor | null> {
-    const item = await getItem(this.documentClient, this.table(), sponsorMainKeys(id));
-    return item ? parseDomain(sponsorSchema, item, "Failed to parse sponsor") : null;
+    const item = await getItem(
+      this.documentClient,
+      this.table(),
+      sponsorMainKeys(id),
+    );
+    return item
+      ? parseDomain(sponsorSchema, item, "Failed to parse sponsor")
+      : null;
   }
 
   async listAll(): Promise<Sponsor[]> {
-    const page = await queryGsi1(this.documentClient, this.table(), { gsi1pk: "sponsor" });
-    return page.items.map((item) => parseDomain(sponsorSchema, item, "Failed to parse sponsor"));
+    const page = await queryGsi1(this.documentClient, this.table(), {
+      gsi1pk: "sponsor",
+    });
+    return page.items.map((item) =>
+      parseDomain(sponsorSchema, item, "Failed to parse sponsor"),
+    );
   }
 
   async create(sponsor: Sponsor): Promise<Sponsor> {
     const parsed = sponsorSchema.parse(sponsor);
-    await putItem(this.documentClient, this.table(), sponsorItemFromDomain(parsed));
+    await putItem(
+      this.documentClient,
+      this.table(),
+      sponsorItemFromDomain(parsed),
+    );
     return parsed;
   }
 
   async update(id: string, updates: Partial<Sponsor>): Promise<Sponsor | null> {
-    const item = await getItem(this.documentClient, this.table(), sponsorMainKeys(id));
+    const item = await getItem(
+      this.documentClient,
+      this.table(),
+      sponsorMainKeys(id),
+    );
     if (!item) return null;
     const merged = sponsorSchema.parse({
       ...parseDomain(sponsorSchema, item, "parse"),
       ...updates,
       id,
     });
-    await putItem(this.documentClient, this.table(), sponsorItemFromDomain(merged));
+    await putItem(
+      this.documentClient,
+      this.table(),
+      sponsorItemFromDomain(merged),
+    );
     return merged;
   }
 
@@ -237,8 +302,18 @@ export class VolunteerEventRepository {
   }
 
   async getById(id: string): Promise<VolunteerEvent | null> {
-    const item = await getItem(this.documentClient, this.table(), volunteerEventMainKeys(id));
-    return item ? parseDomain(volunteerEventSchema, item, "Failed to parse volunteer event") : null;
+    const item = await getItem(
+      this.documentClient,
+      this.table(),
+      volunteerEventMainKeys(id),
+    );
+    return item
+      ? parseDomain(
+          volunteerEventSchema,
+          item,
+          "Failed to parse volunteer event",
+        )
+      : null;
   }
 
   async listAll(): Promise<VolunteerEvent[]> {
@@ -247,26 +322,45 @@ export class VolunteerEventRepository {
       scanIndexForward: false,
     });
     return page.items.map((item) =>
-      parseDomain(volunteerEventSchema, item, "Failed to parse volunteer event"),
+      parseDomain(
+        volunteerEventSchema,
+        item,
+        "Failed to parse volunteer event",
+      ),
     );
   }
 
   async create(event: VolunteerEvent): Promise<VolunteerEvent> {
     const parsed = volunteerEventSchema.parse(event);
-    await putItem(this.documentClient, this.table(), volunteerEventItemFromDomain(parsed));
+    await putItem(
+      this.documentClient,
+      this.table(),
+      volunteerEventItemFromDomain(parsed),
+    );
     return parsed;
   }
 
-  async update(id: string, updates: Partial<VolunteerEvent>): Promise<VolunteerEvent | null> {
+  async update(
+    id: string,
+    updates: Partial<VolunteerEvent>,
+  ): Promise<VolunteerEvent | null> {
     const existing = await this.getById(id);
     if (!existing) return null;
     const merged = volunteerEventSchema.parse({ ...existing, ...updates, id });
-    await putItem(this.documentClient, this.table(), volunteerEventItemFromDomain(merged));
+    await putItem(
+      this.documentClient,
+      this.table(),
+      volunteerEventItemFromDomain(merged),
+    );
     return merged;
   }
 
   async delete(id: string): Promise<void> {
-    await deleteItem(this.documentClient, this.table(), volunteerEventMainKeys(id));
+    await deleteItem(
+      this.documentClient,
+      this.table(),
+      volunteerEventMainKeys(id),
+    );
   }
 }
 
@@ -286,7 +380,11 @@ export class VolunteerSignupRepository {
       this.table(),
       volunteerSignupIdLookupKeys(id),
     );
-    if (!lookup || typeof lookup.eventId !== "string" || typeof lookup.shiftId !== "string") {
+    if (
+      !lookup ||
+      typeof lookup.eventId !== "string" ||
+      typeof lookup.shiftId !== "string"
+    ) {
       return null;
     }
     const item = await getItem(
@@ -294,7 +392,9 @@ export class VolunteerSignupRepository {
       this.table(),
       volunteerSignupCollectionKeys(lookup.eventId, lookup.shiftId, id),
     );
-    return item ? parseDomain(volunteerSignupSchema, item, "Failed to parse signup") : null;
+    return item
+      ? parseDomain(volunteerSignupSchema, item, "Failed to parse signup")
+      : null;
   }
 
   async listByEvent(eventId: string): Promise<VolunteerSignup[]> {
@@ -309,23 +409,50 @@ export class VolunteerSignupRepository {
   async create(signup: VolunteerSignup): Promise<VolunteerSignup> {
     const parsed = volunteerSignupSchema.parse(signup);
     const table = this.table();
-    await putItem(this.documentClient, table, volunteerSignupCollectionItemFromDomain(parsed));
-    await putItem(this.documentClient, table, volunteerSignupIdLookupFromDomain(parsed));
+    await putItem(
+      this.documentClient,
+      table,
+      volunteerSignupCollectionItemFromDomain(parsed),
+    );
+    await putItem(
+      this.documentClient,
+      table,
+      volunteerSignupIdLookupFromDomain(parsed),
+    );
     return parsed;
   }
 
-  async save(signup: VolunteerSignup, previous?: VolunteerSignup): Promise<VolunteerSignup> {
+  async save(
+    signup: VolunteerSignup,
+    previous?: VolunteerSignup,
+  ): Promise<VolunteerSignup> {
     const parsed = volunteerSignupSchema.parse(signup);
     const table = this.table();
-    if (previous && (previous.eventId !== parsed.eventId || previous.shiftId !== parsed.shiftId)) {
+    if (
+      previous &&
+      (previous.eventId !== parsed.eventId ||
+        previous.shiftId !== parsed.shiftId)
+    ) {
       await deleteItem(
         this.documentClient,
         table,
-        volunteerSignupCollectionKeys(previous.eventId, previous.shiftId, parsed.id),
+        volunteerSignupCollectionKeys(
+          previous.eventId,
+          previous.shiftId,
+          parsed.id,
+        ),
       );
     }
-    await putItem(this.documentClient, table, volunteerSignupCollectionItemFromDomain(parsed));
-    await putItem(this.documentClient, table, volunteerSignupIdLookupFromDomain(parsed));
+    await putItem(
+      this.documentClient,
+      table,
+      volunteerSignupCollectionItemFromDomain(parsed),
+    );
+    await putItem(
+      this.documentClient,
+      table,
+      volunteerSignupIdLookupFromDomain(parsed),
+    );
     return parsed;
   }
 
@@ -355,7 +482,11 @@ export class VolunteerSignupRepository {
       table,
       volunteerSignupCollectionKeys(existing.eventId, existing.shiftId, id),
     );
-    await deleteItem(this.documentClient, table, volunteerSignupIdLookupKeys(id));
+    await deleteItem(
+      this.documentClient,
+      table,
+      volunteerSignupIdLookupKeys(id),
+    );
   }
 }
 
@@ -370,18 +501,32 @@ export class VolunteerTokenRepository {
   }
 
   async getById(id: string): Promise<VolunteerToken | null> {
-    const item = await getItem(this.documentClient, this.table(), volunteerTokenMainKeys(id));
-    return item ? parseDomain(volunteerTokenSchema, item, "Failed to parse token") : null;
+    const item = await getItem(
+      this.documentClient,
+      this.table(),
+      volunteerTokenMainKeys(id),
+    );
+    return item
+      ? parseDomain(volunteerTokenSchema, item, "Failed to parse token")
+      : null;
   }
 
   async create(token: VolunteerToken): Promise<VolunteerToken> {
     const parsed = volunteerTokenSchema.parse(token);
-    await putItem(this.documentClient, this.table(), volunteerTokenItemFromDomain(parsed));
+    await putItem(
+      this.documentClient,
+      this.table(),
+      volunteerTokenItemFromDomain(parsed),
+    );
     return parsed;
   }
 
   async delete(id: string): Promise<void> {
-    await deleteItem(this.documentClient, this.table(), volunteerTokenMainKeys(id));
+    await deleteItem(
+      this.documentClient,
+      this.table(),
+      volunteerTokenMainKeys(id),
+    );
   }
 }
 
@@ -396,8 +541,14 @@ export class ApiKeyRepository {
   }
 
   async getById(id: string): Promise<ApiKey | null> {
-    const item = await getItem(this.documentClient, this.table(), apiKeyMainKeys(id));
-    return item ? parseDomain(apiKeySchema, item, "Failed to parse api key") : null;
+    const item = await getItem(
+      this.documentClient,
+      this.table(),
+      apiKeyMainKeys(id),
+    );
+    return item
+      ? parseDomain(apiKeySchema, item, "Failed to parse api key")
+      : null;
   }
 
   async listAll(): Promise<ApiKey[]> {
@@ -405,12 +556,18 @@ export class ApiKeyRepository {
       gsi1pk: "apiKey",
       scanIndexForward: false,
     });
-    return page.items.map((item) => parseDomain(apiKeySchema, item, "Failed to parse api key"));
+    return page.items.map((item) =>
+      parseDomain(apiKeySchema, item, "Failed to parse api key"),
+    );
   }
 
   async create(record: ApiKey): Promise<ApiKey> {
     const parsed = apiKeySchema.parse(record);
-    await putItem(this.documentClient, this.table(), apiKeyItemFromDomain(parsed));
+    await putItem(
+      this.documentClient,
+      this.table(),
+      apiKeyItemFromDomain(parsed),
+    );
     return parsed;
   }
 
@@ -418,7 +575,11 @@ export class ApiKeyRepository {
     const existing = await this.getById(id);
     if (!existing) return null;
     const merged = apiKeySchema.parse({ ...existing, ...updates, id });
-    await putItem(this.documentClient, this.table(), apiKeyItemFromDomain(merged));
+    await putItem(
+      this.documentClient,
+      this.table(),
+      apiKeyItemFromDomain(merged),
+    );
     return merged;
   }
 
@@ -437,8 +598,14 @@ export class PublicSnapshotRepository {
     return this.tableName ?? getContentTableName();
   }
 
-  async get(section: PublicSnapshotSection): Promise<Record<string, unknown> | null> {
-    const item = await getItem(this.documentClient, this.table(), publicSnapshotKeys(section));
+  async get(
+    section: PublicSnapshotSection,
+  ): Promise<Record<string, unknown> | null> {
+    const item = await getItem(
+      this.documentClient,
+      this.table(),
+      publicSnapshotKeys(section),
+    );
     return item;
   }
 
@@ -449,7 +616,11 @@ export class PublicSnapshotRepository {
       payload,
       updatedAt: new Date().toISOString(),
     });
-    await putItem(this.documentClient, this.table(), publicSnapshotItemFromDomain(item));
+    await putItem(
+      this.documentClient,
+      this.table(),
+      publicSnapshotItemFromDomain(item),
+    );
   }
 }
 
@@ -464,13 +635,23 @@ export class MediaRepository {
   }
 
   async getById(id: string): Promise<Media | null> {
-    const item = await getItem(this.documentClient, this.table(), mediaMainKeys(id));
-    return item ? parseDomain(mediaSchema, item, "Failed to parse media") : null;
+    const item = await getItem(
+      this.documentClient,
+      this.table(),
+      mediaMainKeys(id),
+    );
+    return item
+      ? parseDomain(mediaSchema, item, "Failed to parse media")
+      : null;
   }
 
   async create(media: Media): Promise<Media> {
     const parsed = mediaSchema.parse(media);
-    await putItem(this.documentClient, this.table(), mediaItemFromDomain(parsed));
+    await putItem(
+      this.documentClient,
+      this.table(),
+      mediaItemFromDomain(parsed),
+    );
     return parsed;
   }
 }

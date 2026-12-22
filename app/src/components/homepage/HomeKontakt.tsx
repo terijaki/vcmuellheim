@@ -12,7 +12,12 @@ import {
 } from "@mantine/core";
 import { Link } from "@tanstack/react-router";
 import type { HTMLAttributeAnchorTarget } from "react";
-import { FaArrowUpRightFromSquare, FaBus, FaEnvelope, FaFileExcel } from "@webapp/components/icons";
+import {
+  FaArrowUpRightFromSquare,
+  FaBus,
+  FaEnvelope,
+  FaFileExcel,
+} from "@webapp/components/icons";
 import { useMembers } from "../../hooks/dataQueries";
 import SectionHeading from "../layout/SectionHeading";
 import ScrollAnchor from "./ScrollAnchor";
@@ -28,7 +33,8 @@ export default function HomeKontakt({
 
   const treasurer = members?.items.find(
     (member) =>
-      member.roleTitle?.includes("Kassier") || member.roleTitle?.includes("Schatzmeister:in"),
+      member.roleTitle?.includes("Kassier") ||
+      member.roleTitle?.includes("Schatzmeister:in"),
   );
   const membershipManager = members?.items.find((member) =>
     member.roleTitle?.includes("Mitgliederverwaltung"),
@@ -44,27 +50,36 @@ export default function HomeKontakt({
               <SectionHeading text="Kontakt" color="onyx" />
               <Center>
                 <Text component="div" size="sm" c="dimmed">
-                  Zögere bitte nicht. Solltest du Fragen an uns haben, oder Interesse mit uns zu
-                  trainieren, dann melde dich bei uns!
+                  Zögere bitte nicht. Solltest du Fragen an uns haben, oder
+                  Interesse mit uns zu trainieren, dann melde dich bei uns!
                 </Text>
               </Center>
             </Stack>
-            <SimpleGrid cols={{ base: 1, xs: 2, sm: 3 }} spacing="lg" verticalSpacing="lg">
+            <SimpleGrid
+              cols={{ base: 1, xs: 2, sm: 3 }}
+              spacing="lg"
+              verticalSpacing="lg"
+            >
               <ContactItem title="Jugendschutz">
                 <Text component="div" size="sm">
-                  <ContactRouteLink to="/jugendschutz" label="Hier" /> findest du alle Informationen
-                  zum Jugendschutz.
+                  <ContactRouteLink to="/jugendschutz" label="Hier" /> findest
+                  du alle Informationen zum Jugendschutz.
                 </Text>
               </ContactItem>
               <ContactItem title="Probetraining">
                 <Text component="div" size="sm">
-                  Melde dich bitte beim jeweiligen Trainer oder Ansprechperson der Mannschaft{" "}
+                  Melde dich bitte beim jeweiligen Trainer oder Ansprechperson
+                  der Mannschaft{" "}
                   <ContactLink href="#mannschaften" label="siehe oben" />
                 </Text>
               </ContactItem>
               <ContactItem title="Vereinsbeitritt">
                 <Text component="div" size="sm">
-                  Hier gehts zur <ContactRouteLink to="/beitragsordnung" label="Beitragsordnung" />{" "}
+                  Hier gehts zur{" "}
+                  <ContactRouteLink
+                    to="/beitragsordnung"
+                    label="Beitragsordnung"
+                  />{" "}
                   und hier zum{" "}
                   <ContactLink
                     href="https://vcm.kurabu.com/de/join/"
@@ -98,7 +113,11 @@ export default function HomeKontakt({
           </Stack>
           <Stack gap="md">
             <SectionHeading text="Für Mitglieder" color="onyx" />
-            <SimpleGrid cols={{ base: 1, xs: 2, sm: 3 }} spacing="lg" verticalSpacing="lg">
+            <SimpleGrid
+              cols={{ base: 1, xs: 2, sm: 3 }}
+              spacing="lg"
+              verticalSpacing="lg"
+            >
               <ContactItem title="Mitgliedschaft">
                 <Text component="div" size="sm">
                   Deine Mitgliedschaft verwaltest du selbst in{" "}
@@ -150,7 +169,11 @@ export default function HomeKontakt({
               <ContactItem title="Vereinsbus">
                 <Text component="div" size="sm">
                   Hier findest du die{" "}
-                  <ContactLink href="/bus" label="Busverfügbarkeit" icon={<FaBus />} />
+                  <ContactLink
+                    href="/bus"
+                    label="Busverfügbarkeit"
+                    icon={<FaBus />}
+                  />
                 </Text>
               </ContactItem>
             </SimpleGrid>
@@ -161,7 +184,13 @@ export default function HomeKontakt({
   );
 }
 
-function ContactItem({ title, children }: { title: string; children: React.ReactNode }) {
+function ContactItem({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
   return (
     <Card>
       <Stack gap={0}>

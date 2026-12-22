@@ -1,6 +1,10 @@
-import { DynamoDBDocumentClient, GetCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
+import {
+  DynamoDBDocumentClient,
+  GetCommand,
+  QueryCommand,
+} from "@aws-sdk/lib-dynamodb";
 import { mockClient } from "aws-sdk-client-mock";
-import { beforeAll, beforeEach, describe, expect, it } from "vite-plus/test";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { News } from "@/lib/db/types";
 
 const ddbMock = mockClient(DynamoDBDocumentClient);
@@ -58,10 +62,15 @@ describe("server/queries", () => {
       const calls = ddbMock.commandCalls(QueryCommand);
       expect(calls.length).toBeGreaterThanOrEqual(3);
       const gsi1Pks = calls.map(
-        (call) => call.args[0].input.ExpressionAttributeValues?.[":pk"] as string,
+        (call) =>
+          call.args[0].input.ExpressionAttributeValues?.[":pk"] as string,
       );
       expect(gsi1Pks).toEqual(
-        expect.arrayContaining(["news#draft", "news#published", "news#archived"]),
+        expect.arrayContaining([
+          "news#draft",
+          "news#published",
+          "news#archived",
+        ]),
       );
       expect(calls[0].args[0].input).toMatchObject({
         TableName: "test-content-table",
@@ -104,7 +113,12 @@ describe("server/queries", () => {
       ddbMock
         .on(GetCommand)
         .resolvesOnce({
-          Item: { pk: "news#slug#hello", sk: "news", id: domainItem.id, slug: "hello" },
+          Item: {
+            pk: "news#slug#hello",
+            sk: "news",
+            id: domainItem.id,
+            slug: "hello",
+          },
         })
         .resolvesOnce({
           Item: {
@@ -208,7 +222,14 @@ describe("server/queries", () => {
         sk: "samsRoster",
         teamUuid: "t1",
         type: "roster",
-        players: [{ uuid: "p1", name: "Jane Doe", jerseyNumber: 7, position: "Zuspiel" }],
+        players: [
+          {
+            uuid: "p1",
+            name: "Jane Doe",
+            jerseyNumber: 7,
+            position: "Zuspiel",
+          },
+        ],
         officials: [{ uuid: "o1", name: "Coach Smith", role: "Trainer" }],
         updatedAt: "2024-01-01T00:00:00Z",
         ttl: 123,

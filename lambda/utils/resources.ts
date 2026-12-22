@@ -2,7 +2,9 @@ import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
 import { type LambdaLogger, createLambdaLogger } from "./logger";
 
-export function createLambdaResources(serviceName: string): { logger: LambdaLogger } {
+export function createLambdaResources(serviceName: string): {
+  logger: LambdaLogger;
+} {
   return { logger: createLambdaLogger(serviceName) };
 }
 

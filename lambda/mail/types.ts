@@ -17,7 +17,9 @@ export const MailForwardLambdaEnvironmentSchema = z.object({
   RECIPIENT_DOMAIN: requiredEnvString,
 });
 
-export type MailForwardLambdaEnvironment = z.infer<typeof MailForwardLambdaEnvironmentSchema>;
+export type MailForwardLambdaEnvironment = z.infer<
+  typeof MailForwardLambdaEnvironmentSchema
+>;
 
 // ============================================================================
 // EventBridge S3 event shape

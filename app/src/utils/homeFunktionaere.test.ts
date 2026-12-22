@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import {
   buildFunktionaereTabs,
   formatAlleRoleLine,
@@ -30,7 +30,9 @@ describe("unionFunktionaereMembers", () => {
 
 describe("formatAlleRoleLine", () => {
   it("joins roleTitle and Trainer with a middle dot", () => {
-    expect(formatAlleRoleLine({ roleTitle: "Jugendwart" }, true)).toBe("Jugendwart · Trainer");
+    expect(formatAlleRoleLine({ roleTitle: "Jugendwart" }, true)).toBe(
+      "Jugendwart · Trainer",
+    );
   });
 
   it("does not duplicate Trainer when roleTitle is already Trainer", () => {
@@ -50,16 +52,24 @@ describe("formatAlleRoleLine", () => {
 
 describe("roleLineForTab", () => {
   it("omits the role line on the Trainer & Betreuer tab", () => {
-    expect(roleLineForTab("trainer", { roleTitle: "Jugendwart" }, true)).toBeUndefined();
+    expect(
+      roleLineForTab("trainer", { roleTitle: "Jugendwart" }, true),
+    ).toBeUndefined();
   });
 
   it("uses plain roleTitle on Vorstand and Sonstige", () => {
-    expect(roleLineForTab("vorstand", { roleTitle: "Vorsitz" }, false)).toBe("Vorsitz");
-    expect(roleLineForTab("sonstige", { roleTitle: "Presse" }, false)).toBe("Presse");
+    expect(roleLineForTab("vorstand", { roleTitle: "Vorsitz" }, false)).toBe(
+      "Vorsitz",
+    );
+    expect(roleLineForTab("sonstige", { roleTitle: "Presse" }, false)).toBe(
+      "Presse",
+    );
   });
 
   it("formats the Alle role line with joined roles", () => {
-    expect(roleLineForTab("alle", { roleTitle: "Jugendwart" }, true)).toBe("Jugendwart · Trainer");
+    expect(roleLineForTab("alle", { roleTitle: "Jugendwart" }, true)).toBe(
+      "Jugendwart · Trainer",
+    );
   });
 });
 
@@ -72,13 +82,24 @@ describe("buildFunktionaereTabs", () => {
   const officials = [member("3", "Official 1", { roleTitle: "Presse" })];
 
   it("puts Alle first and keeps the fixed tab order", () => {
-    const tabs = buildFunktionaereTabs({ board, trainers, officials }, "2026-12-18");
-    expect(tabs.map((tab) => tab.id)).toEqual(["alle", "vorstand", "trainer", "sonstige"]);
+    const tabs = buildFunktionaereTabs(
+      { board, trainers, officials },
+      "2026-12-18",
+    );
+    expect(tabs.map((tab) => tab.id)).toEqual([
+      "alle",
+      "vorstand",
+      "trainer",
+      "sonstige",
+    ]);
     expect(tabs[0]?.id).toBe("alle");
   });
 
   it("exposes member counts per tab including the Alle union", () => {
-    const tabs = buildFunktionaereTabs({ board, trainers, officials }, "2026-12-18");
+    const tabs = buildFunktionaereTabs(
+      { board, trainers, officials },
+      "2026-12-18",
+    );
     expect(tabs.find((tab) => tab.id === "alle")?.members).toHaveLength(3);
     expect(tabs.find((tab) => tab.id === "vorstand")?.members).toHaveLength(1);
     expect(tabs.find((tab) => tab.id === "trainer")?.members).toHaveLength(2);
@@ -98,7 +119,10 @@ describe("buildFunktionaereTabs", () => {
   });
 
   it("keeps Alle even when every group is empty", () => {
-    const tabs = buildFunktionaereTabs({ board: [], trainers: [], officials: [] }, "2026-12-18");
+    const tabs = buildFunktionaereTabs(
+      { board: [], trainers: [], officials: [] },
+      "2026-12-18",
+    );
     expect(tabs).toEqual([
       {
         id: "alle",
@@ -110,7 +134,10 @@ describe("buildFunktionaereTabs", () => {
   });
 
   it("shortens Trainer & Betreuer on narrow screens via shortLabel", () => {
-    const tabs = buildFunktionaereTabs({ board, trainers, officials }, "2026-12-18");
+    const tabs = buildFunktionaereTabs(
+      { board, trainers, officials },
+      "2026-12-18",
+    );
     const trainerTab = tabs.find((tab) => tab.id === "trainer");
     expect(trainerTab?.label).toBe("Trainer & Betreuer");
     expect(trainerTab?.shortLabel).toBe("Trainer");

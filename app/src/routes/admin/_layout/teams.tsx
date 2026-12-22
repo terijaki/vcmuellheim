@@ -1,4 +1,8 @@
-import type { ExperienceLevel, TeamInput, TrainingScheduleInput } from "@lib/db/schemas";
+import type {
+  ExperienceLevel,
+  TeamInput,
+  TrainingScheduleInput,
+} from "@lib/db/schemas";
 import { EXPERIENCE_CMS_LABELS, EXPERIENCE_LEVELS } from "@utils/team-finder";
 import {
   ActionIcon,
@@ -49,11 +53,22 @@ import { uploadImageFile } from "@webapp/utils/upload-image";
 import dayjs from "dayjs";
 import de from "dayjs/locale/de";
 import weekday from "dayjs/plugin/weekday";
-import { Check, Mars, Plus, SquarePen, Trash2, Upload, Venus, VenusAndMars, X } from "lucide-react";
+import {
+  Check,
+  Mars,
+  Plus,
+  SquarePen,
+  Trash2,
+  Upload,
+  Venus,
+  VenusAndMars,
+  X,
+} from "lucide-react";
 import { useState } from "react";
 import type { Member } from "@/lib/db/types";
 
-const bytesToMB = (bytes: number, decimals = 1) => (bytes / (1024 * 1024)).toFixed(decimals);
+const bytesToMB = (bytes: number, decimals = 1) =>
+  (bytes / (1024 * 1024)).toFixed(decimals);
 
 dayjs.locale(de);
 dayjs.extend(weekday);
@@ -75,7 +90,13 @@ const defaultFormValues = {
   trainingSchedules: [] as TrainingScheduleInput[],
 };
 
-function PersonAvatar({ avatarS3Key, name }: { avatarS3Key?: string; name: string }) {
+function PersonAvatar({
+  avatarS3Key,
+  name,
+}: {
+  avatarS3Key?: string;
+  name: string;
+}) {
   const { data: avatarUrl } = useQuery({
     queryKey: ["upload", "fileUrl", avatarS3Key],
     queryFn: () => getFileUrlFn({ data: { s3Key: avatarS3Key || "" } }),
@@ -132,7 +153,12 @@ function TeamPicturesManager({
           {pictureFiles.map((file, index) => {
             const previewUrl = URL.createObjectURL(file);
             return (
-              <Card key={`${file.name}-${index}`} withBorder p="xs" pos="relative">
+              <Card
+                key={`${file.name}-${index}`}
+                withBorder
+                p="xs"
+                pos="relative"
+              >
                 <ActionIcon
                   pos="absolute"
                   top={4}
@@ -145,7 +171,13 @@ function TeamPicturesManager({
                 >
                   <X size={14} />
                 </ActionIcon>
-                <Image src={previewUrl} height={100} fit="cover" alt={file.name} radius="sm" />
+                <Image
+                  src={previewUrl}
+                  height={100}
+                  fit="cover"
+                  alt={file.name}
+                  radius="sm"
+                />
                 <Text size="xs" c="dimmed" mt="xs" lineClamp={1} ta="center">
                   {file.name}
                 </Text>
@@ -184,13 +216,19 @@ function TeamPicturesManager({
           style={{ pointerEvents: "none" }}
         >
           <Dropzone.Accept>
-            <Upload size={50} style={{ color: "var(--mantine-color-blue-6)" }} />
+            <Upload
+              size={50}
+              style={{ color: "var(--mantine-color-blue-6)" }}
+            />
           </Dropzone.Accept>
           <Dropzone.Reject>
             <X size={50} style={{ color: "var(--mantine-color-red-6)" }} />
           </Dropzone.Reject>
           <Dropzone.Idle>
-            <Upload size={50} style={{ color: "var(--mantine-color-dimmed)" }} />
+            <Upload
+              size={50}
+              style={{ color: "var(--mantine-color-dimmed)" }}
+            />
           </Dropzone.Idle>
 
           <Stack gap="xs" align="center">
@@ -198,7 +236,8 @@ function TeamPicturesManager({
               Bilder hierher ziehen oder klicken zum Auswählen
             </Text>
             <Text size="sm" c="dimmed" inline mt={7}>
-              Mehrere Bilder möglich, max. {bytesToMB(MAX_UPLOAD_SIZE, 0)}MB pro Bild
+              Mehrere Bilder möglich, max. {bytesToMB(MAX_UPLOAD_SIZE, 0)}MB pro
+              Bild
             </Text>
           </Stack>
         </Flex>
@@ -225,7 +264,14 @@ function TeamPictureCard({
   if (isDeleted) {
     return (
       <Card withBorder p="xs" bg="red.0" pos="relative">
-        <Box h={100} style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <Box
+          h={100}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
           <Stack gap="xs" align="center">
             <Trash2 size={24} style={{ color: "var(--mantine-color-red-6)" }} />
             <Text size="xs" c="red" fw={500}>
@@ -233,7 +279,13 @@ function TeamPictureCard({
             </Text>
           </Stack>
         </Box>
-        <Button size="xs" variant="subtle" fullWidth mt="xs" onClick={onDeleteToggle}>
+        <Button
+          size="xs"
+          variant="subtle"
+          fullWidth
+          mt="xs"
+          onClick={onDeleteToggle}
+        >
           Rückgängig
         </Button>
       </Card>
@@ -255,12 +307,22 @@ function TeamPictureCard({
         <Trash2 size={14} />
       </ActionIcon>
       {pictureUrl ? (
-        <Image src={pictureUrl} height={100} fit="cover" alt="Team Bild" radius="sm" />
+        <Image
+          src={pictureUrl}
+          height={100}
+          fit="cover"
+          alt="Team Bild"
+          radius="sm"
+        />
       ) : (
         <Box
           h={100}
           bg="gray.1"
-          style={{ display: "flex", alignItems: "center", justifyContent: "center" }}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
         />
       )}
     </Card>
@@ -297,7 +359,10 @@ function TrainingScheduleManager({
     onSchedulesChange(schedules.filter((_, i) => i !== index));
   };
 
-  const updateSchedule = (index: number, updates: Partial<TrainingScheduleInput>) => {
+  const updateSchedule = (
+    index: number,
+    updates: Partial<TrainingScheduleInput>,
+  ) => {
     const updated = [...schedules];
     updated[index] = { ...updated[index], ...updates };
     onSchedulesChange(updated);
@@ -309,7 +374,12 @@ function TrainingScheduleManager({
         <Text size="sm" fw={500}>
           Trainingszeiten
         </Text>
-        <Button size="xs" variant="subtle" leftSection={<Plus size={16} />} onClick={addSchedule}>
+        <Button
+          size="xs"
+          variant="subtle"
+          leftSection={<Plus size={16} />}
+          onClick={addSchedule}
+        >
           Training hinzufügen
         </Button>
       </Group>
@@ -337,7 +407,9 @@ function TrainingScheduleManager({
                 label="Wochentage"
                 placeholder="Tage auswählen..."
                 value={schedule.days.map(String)}
-                onChange={(value) => updateSchedule(index, { days: value.map(Number) })}
+                onChange={(value) =>
+                  updateSchedule(index, { days: value.map(Number) })
+                }
                 data={weekdays}
                 required
               />{" "}
@@ -345,13 +417,17 @@ function TrainingScheduleManager({
                 <TimeInput
                   label="Startzeit"
                   value={schedule.startTime}
-                  onChange={(e) => updateSchedule(index, { startTime: e.target.value })}
+                  onChange={(e) =>
+                    updateSchedule(index, { startTime: e.target.value })
+                  }
                   required
                 />
                 <TimeInput
                   label="Endzeit"
                   value={schedule.endTime}
-                  onChange={(e) => updateSchedule(index, { endTime: e.target.value })}
+                  onChange={(e) =>
+                    updateSchedule(index, { endTime: e.target.value })
+                  }
                   required
                 />
               </Group>
@@ -359,8 +435,13 @@ function TrainingScheduleManager({
                 label="Ort"
                 placeholder="Ort auswählen..."
                 value={schedule.locationId}
-                onChange={(value) => updateSchedule(index, { locationId: value || "" })}
-                data={locations.map((loc) => ({ value: loc.id, label: loc.name }))}
+                onChange={(value) =>
+                  updateSchedule(index, { locationId: value || "" })
+                }
+                data={locations.map((loc) => ({
+                  value: loc.id,
+                  label: loc.name,
+                }))}
                 required
                 searchable
               />
@@ -407,7 +488,8 @@ function TeamsPage() {
   });
 
   const createMutation = useMutation({
-    mutationFn: (data: Parameters<typeof createTeamFn>[0]["data"]) => createTeamFn({ data }),
+    mutationFn: (data: Parameters<typeof createTeamFn>[0]["data"]) =>
+      createTeamFn({ data }),
     onSuccess: () => {
       refetch();
       close();
@@ -417,13 +499,17 @@ function TeamsPage() {
     },
     onError: (error: unknown) => {
       notification.error({
-        message: error instanceof Error ? error.message : "Mannschaft konnte nicht erstellt werden",
+        message:
+          error instanceof Error
+            ? error.message
+            : "Mannschaft konnte nicht erstellt werden",
       });
     },
   });
 
   const updateMutation = useMutation({
-    mutationFn: (data: Parameters<typeof updateTeamFn>[0]["data"]) => updateTeamFn({ data }),
+    mutationFn: (data: Parameters<typeof updateTeamFn>[0]["data"]) =>
+      updateTeamFn({ data }),
     onSuccess: () => {
       refetch();
       close();
@@ -434,13 +520,16 @@ function TeamsPage() {
     onError: (error: unknown) => {
       notification.error({
         message:
-          error instanceof Error ? error.message : "Mannschaft konnte nicht aktualisiert werden",
+          error instanceof Error
+            ? error.message
+            : "Mannschaft konnte nicht aktualisiert werden",
       });
     },
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (data: Parameters<typeof deleteTeamFn>[0]["data"]) => deleteTeamFn({ data }),
+    mutationFn: (data: Parameters<typeof deleteTeamFn>[0]["data"]) =>
+      deleteTeamFn({ data }),
     onSuccess: () => {
       refetch();
       close();
@@ -449,7 +538,10 @@ function TeamsPage() {
     },
     onError: (error: unknown) => {
       notification.error({
-        message: error instanceof Error ? error.message : "Mannschaft konnte nicht gelöscht werden",
+        message:
+          error instanceof Error
+            ? error.message
+            : "Mannschaft konnte nicht gelöscht werden",
       });
     },
   });
@@ -469,7 +561,9 @@ function TeamsPage() {
       let pictureS3Keys = formData.pictureS3Keys || [];
 
       // Remove deleted pictures
-      pictureS3Keys = pictureS3Keys.filter((key) => !deletePictureKeys.includes(key));
+      pictureS3Keys = pictureS3Keys.filter(
+        (key) => !deletePictureKeys.includes(key),
+      );
 
       // Upload new pictures
       for (const file of pictureFiles) {
@@ -477,7 +571,12 @@ function TeamsPage() {
         pictureS3Keys.push(key);
       }
 
-      const clearableOptionalFields = new Set(["league", "description", "sbvvTeamId", "ageGroup"]);
+      const clearableOptionalFields = new Set([
+        "league",
+        "description",
+        "sbvvTeamId",
+        "ageGroup",
+      ]);
       const cleanedData: Record<string, unknown> = {};
       for (const [key, value] of Object.entries({
         ...formFields,
@@ -493,7 +592,11 @@ function TeamsPage() {
             ? pictureS3Keys
             : undefined,
       })) {
-        if (currentEditingId && clearableOptionalFields.has(key) && value === "") {
+        if (
+          currentEditingId &&
+          clearableOptionalFields.has(key) &&
+          value === ""
+        ) {
           cleanedData[key] = null; // null signals the server to remove this attribute
         } else if (value !== "" && value !== undefined) {
           cleanedData[key] = value;
@@ -510,7 +613,8 @@ function TeamsPage() {
       }
     } catch (error) {
       notification.error({
-        message: error instanceof Error ? error.message : "Ein Fehler ist aufgetreten",
+        message:
+          error instanceof Error ? error.message : "Ein Fehler ist aufgetreten",
       });
       setUploading(false);
     }
@@ -553,7 +657,12 @@ function TeamsPage() {
         <Button onClick={handleOpenNew} leftSection={<Plus />} visibleFrom="sm">
           Neue Mannschaft
         </Button>
-        <ActionIcon onClick={handleOpenNew} hiddenFrom="sm" variant="filled" radius="xl">
+        <ActionIcon
+          onClick={handleOpenNew}
+          hiddenFrom="sm"
+          variant="filled"
+          radius="xl"
+        >
           <Plus size={20} />
         </ActionIcon>
       </Group>{" "}
@@ -626,7 +735,10 @@ function TeamsPage() {
                     ]}
                     value={formData.gender || ""}
                     onChange={(value: string) =>
-                      form.setFieldValue("gender", value as "male" | "female" | "mixed")
+                      form.setFieldValue(
+                        "gender",
+                        value as "male" | "female" | "mixed",
+                      )
                     }
                     aria-label="Geschlecht"
                   />
@@ -655,19 +767,28 @@ function TeamsPage() {
                   <Switch
                     label="Jugendmannschaft"
                     checked={Boolean(formData.isYouth)}
-                    onChange={(event) => form.setFieldValue("isYouth", event.currentTarget.checked)}
+                    onChange={(event) =>
+                      form.setFieldValue("isYouth", event.currentTarget.checked)
+                    }
                   />
                   <Checkbox.Group
                     label="Erfahrungsniveau"
                     description="Für den Team-Finder — mehrere Stufen möglich"
                     value={formData.experienceLevels || []}
                     onChange={(value) =>
-                      form.setFieldValue("experienceLevels", value as ExperienceLevel[])
+                      form.setFieldValue(
+                        "experienceLevels",
+                        value as ExperienceLevel[],
+                      )
                     }
                   >
                     <Group mt="xs">
                       {EXPERIENCE_LEVELS.map((level) => (
-                        <Checkbox key={level} value={level} label={EXPERIENCE_CMS_LABELS[level]} />
+                        <Checkbox
+                          key={level}
+                          value={level}
+                          label={EXPERIENCE_CMS_LABELS[level]}
+                        />
                       ))}
                     </Group>
                   </Checkbox.Group>
@@ -675,7 +796,9 @@ function TeamsPage() {
                     label="SBVV Team"
                     placeholder="Wählen..."
                     value={formData.sbvvTeamId}
-                    onChange={(value) => form.setFieldValue("sbvvTeamId", value || "")}
+                    onChange={(value) =>
+                      form.setFieldValue("sbvvTeamId", value || "")
+                    }
                     data={
                       samsTeams?.items.map((team) => ({
                         value: team.uuid,
@@ -718,7 +841,9 @@ function TeamsPage() {
                 label="Ansprechpersonen"
                 placeholder="Personen auswählen..."
                 value={formData.pointOfContactIds || []}
-                onChange={(value) => form.setFieldValue("pointOfContactIds", value)}
+                onChange={(value) =>
+                  form.setFieldValue("pointOfContactIds", value)
+                }
                 data={
                   members?.items.map((member) => ({
                     value: member.id,
@@ -741,13 +866,17 @@ function TeamsPage() {
                 pictureS3Keys={formData.pictureS3Keys || []}
                 pictureFiles={pictureFiles}
                 deletePictureKeys={deletePictureKeys}
-                onFilesAdd={(files) => setPictureFiles([...pictureFiles, ...files])}
+                onFilesAdd={(files) =>
+                  setPictureFiles([...pictureFiles, ...files])
+                }
                 onFileRemove={(index) =>
                   setPictureFiles(pictureFiles.filter((_, i) => i !== index))
                 }
                 onDeleteToggle={(key) => {
                   if (deletePictureKeys.includes(key)) {
-                    setDeletePictureKeys(deletePictureKeys.filter((k) => k !== key));
+                    setDeletePictureKeys(
+                      deletePictureKeys.filter((k) => k !== key),
+                    );
                   } else {
                     setDeletePictureKeys([...deletePictureKeys, key]);
                   }
@@ -788,7 +917,11 @@ function TeamsPage() {
                     variant="filled"
                     type="button"
                     onClick={() => void handleSubmit(formData)}
-                    loading={uploading || createMutation.isPending || updateMutation.isPending}
+                    loading={
+                      uploading ||
+                      createMutation.isPending ||
+                      updateMutation.isPending
+                    }
                     disabled={!formData.name || !formData.gender}
                   >
                     {editingId ? "Aktualisieren" : "Erstellen"}
@@ -824,7 +957,9 @@ function TeamsPage() {
               </Table.Thead>
               <Table.Tbody>
                 {teams.items.map((team) => {
-                  const samsTeam = samsTeams?.items.find((st) => st.uuid === team.sbvvTeamId);
+                  const samsTeam = samsTeams?.items.find(
+                    (st) => st.uuid === team.sbvvTeamId,
+                  );
                   const pictureCount = team.pictureS3Keys?.length || 0;
                   const teamPeople = new Set<Member>();
                   members?.items.forEach((member) => {
@@ -883,23 +1018,26 @@ function TeamsPage() {
                           <Tooltip
                             label={
                               <Stack gap={4}>
-                                {team.trainingSchedules?.map((schedule, idx) => {
-                                  const location = locations?.items.find(
-                                    (loc) => loc.id === schedule.locationId,
-                                  );
-                                  const dayLabels = schedule.days
-                                    .map((d) => weekdays[d]?.label)
-                                    .join(", ");
-                                  return (
-                                    <Text
-                                      key={`${schedule.locationId}-${schedule.startTime}-${idx}`}
-                                      size="xs"
-                                    >
-                                      {dayLabels}: {schedule.startTime}-{schedule.endTime} (
-                                      {location?.name || "Unbekannt"})
-                                    </Text>
-                                  );
-                                })}
+                                {team.trainingSchedules?.map(
+                                  (schedule, idx) => {
+                                    const location = locations?.items.find(
+                                      (loc) => loc.id === schedule.locationId,
+                                    );
+                                    const dayLabels = schedule.days
+                                      .map((d) => weekdays[d]?.label)
+                                      .join(", ");
+                                    return (
+                                      <Text
+                                        key={`${schedule.locationId}-${schedule.startTime}-${idx}`}
+                                        size="xs"
+                                      >
+                                        {dayLabels}: {schedule.startTime}-
+                                        {schedule.endTime} (
+                                        {location?.name || "Unbekannt"})
+                                      </Text>
+                                    );
+                                  },
+                                )}
                               </Stack>
                             }
                             withArrow
@@ -938,7 +1076,11 @@ function TeamsPage() {
                       </Table.Td>
 
                       <Table.Td>
-                        <Button visibleFrom="sm" size="xs" onClick={() => handleEdit(team)}>
+                        <Button
+                          visibleFrom="sm"
+                          size="xs"
+                          onClick={() => handleEdit(team)}
+                        >
                           Bearbeiten
                         </Button>
                         <ActionIcon
@@ -959,7 +1101,9 @@ function TeamsPage() {
 
           <SimpleGrid cols={{ base: 1, sm: 1 }} spacing="md" hiddenFrom="sm">
             {teams.items.map((team) => {
-              const samsTeam = samsTeams?.items.find((st) => st.uuid === team.sbvvTeamId);
+              const samsTeam = samsTeams?.items.find(
+                (st) => st.uuid === team.sbvvTeamId,
+              );
               const teamPeople = new Set<Member>();
               members?.items.forEach((member) => {
                 if (
@@ -1057,7 +1201,8 @@ function TeamsPage() {
                                 key={`${schedule.locationId}-${schedule.startTime}-${idx}`}
                                 size="xs"
                               >
-                                {dayLabels}: {schedule.startTime}-{schedule.endTime}
+                                {dayLabels}: {schedule.startTime}-
+                                {schedule.endTime}
                                 <br />
                                 <Text component="span" size="xs" c="dimmed">
                                   {location?.name || "Unbekannt"}

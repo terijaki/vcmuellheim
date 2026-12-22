@@ -10,7 +10,10 @@ import {
 
 const ASSETS_ROOT = join(import.meta.dirname, "../app/public/assets");
 
-async function encodeWebp(input: ArrayBuffer, quality: number): Promise<Buffer> {
+async function encodeWebp(
+  input: ArrayBuffer,
+  quality: number,
+): Promise<Buffer> {
   return Buffer.from(await new Bun.Image(input).webp({ quality }).buffer());
 }
 

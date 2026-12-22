@@ -5,8 +5,15 @@
  * Server function wrappers live in `sams.ts`; tests import helpers from here.
  */
 
-import { createCacheKey, createExpiringCache, getOrSetExpiringCacheValue } from "@utils/cache";
-import { isBerlinCalendarDay, normalizeTickerMatchDate } from "@webapp/utils/berlinCalendarDay";
+import {
+  createCacheKey,
+  createExpiringCache,
+  getOrSetExpiringCacheValue,
+} from "@utils/cache";
+import {
+  isBerlinCalendarDay,
+  normalizeTickerMatchDate,
+} from "@webapp/utils/berlinCalendarDay";
 import dayjs from "dayjs";
 import { SAMS_API_TIMEOUT_MS } from "@utils/sams-api";
 
@@ -43,7 +50,11 @@ import {
   shouldResolveDefaultSamsSportsclubs,
 } from "@utils/sams";
 import { sortTeamsByLeagueLevel } from "@utils/team-league-order";
-import { getAllSamsClubs, getAllSamsTeams, getSamsRosterByTeamUuid } from "../queries";
+import {
+  getAllSamsClubs,
+  getAllSamsTeams,
+  getSamsRosterByTeamUuid,
+} from "../queries";
 import { parseServerData } from "../schema-parse";
 import { buildSamsMatchesHookOptions } from "@webapp/utils/sams-ssr";
 
@@ -60,11 +71,16 @@ export type SamsMatchesInput = {
   homeOnly?: boolean;
 };
 
-async function resolveConfiguredSamsSportsclubUuidsFromStorage(): Promise<string[]> {
+async function resolveConfiguredSamsSportsclubUuidsFromStorage(): Promise<
+  string[]
+> {
   const { items } = await getAllSamsClubs();
-  const { sportsclubUuids, missingClubSlugs } = resolveConfiguredSamsClubsFromRecords(items);
+  const { sportsclubUuids, missingClubSlugs } =
+    resolveConfiguredSamsClubsFromRecords(items);
   if (missingClubSlugs.length > 0)
-    console.warn("Failed to resolve configured SAMS clubs", { missingClubSlugs });
+    console.warn("Failed to resolve configured SAMS clubs", {
+      missingClubSlugs,
+    });
   return sportsclubUuids;
 }
 
@@ -99,13 +115,18 @@ async function resolveSyncedSeasonUuid(): Promise<string | undefined> {
     const syncedTeams = await getAllSamsTeams();
     return resolveSyncedSeasonUuidFromTeams(syncedTeams.items, {
       onDisagreement: (seasonUuids) => {
-        console.warn("Synced SAMS teams disagree on season UUID", { seasonUuids });
+        console.warn("Synced SAMS teams disagree on season UUID", {
+          seasonUuids,
+        });
       },
     });
   } catch (error) {
-    console.warn("Failed to resolve synced SAMS season UUID; continuing without season filter", {
-      error: error instanceof Error ? error.message : String(error),
-    });
+    console.warn(
+      "Failed to resolve synced SAMS season UUID; continuing without season filter",
+      {
+        error: error instanceof Error ? error.message : String(error),
+      },
+    );
     return undefined;
   }
 }
@@ -126,7 +147,9 @@ export async function resolveSamsMatchesQuery(
   });
   const defaultSportsclubUuids =
     options?.defaultSportsclubUuids ??
-    (shouldUseDefaultSportsclubs ? await resolveConfiguredSamsSportsclubUuidsFromStorage() : []);
+    (shouldUseDefaultSportsclubs
+      ? await resolveConfiguredSamsSportsclubUuidsFromStorage()
+      : []);
   if (shouldUseDefaultSportsclubs && defaultSportsclubUuids.length === 0) {
     return null;
   }
@@ -202,10 +225,11 @@ async function loadMatchesFromProjections({
 }): Promise<LeagueMatch[]> {
   if (!season || sportsclubUuids.length === 0) return [];
 
-  const projectionMatches = await samsScheduleProjectionRepository.listMatchesForSportsclubs(
-    sportsclubUuids,
-    season,
-  );
+  const projectionMatches =
+    await samsScheduleProjectionRepository.listMatchesForSportsclubs(
+      sportsclubUuids,
+      season,
+    );
 
   let matches = projectionMatches;
 
@@ -216,7 +240,8 @@ async function loadMatchesFromProjections({
     const { items: samsTeams } = await getAllSamsTeams();
     const teamUuidSet = expandSamsTeamUuidFilter(team, samsTeams);
     matches = matches.filter(
-      (match) => teamUuidSet.has(match.team1.uuid) || teamUuidSet.has(match.team2.uuid),
+      (match) =>
+        teamUuidSet.has(match.team1.uuid) || teamUuidSet.has(match.team2.uuid),
     );
   }
 
@@ -245,11 +270,14 @@ export async function loadScheduleMatchesForSamsTeamUuids(
 ): Promise<LeagueMatch[]> {
   if (teamUuids.length === 0) return [];
 
-  const sportsclubUuids = await resolveConfiguredSamsSportsclubUuidsFromStorage();
+  const sportsclubUuids =
+    await resolveConfiguredSamsSportsclubUuidsFromStorage();
   const { items: samsTeams } = await getAllSamsTeams();
   const seasonUuid = resolveSyncedSeasonUuidFromTeams(samsTeams, {
     onDisagreement: (seasonUuids) => {
-      console.warn("Synced SAMS teams disagree on season UUID", { seasonUuids });
+      console.warn("Synced SAMS teams disagree on season UUID", {
+        seasonUuids,
+      });
     },
   });
   if (!seasonUuid || sportsclubUuids.length === 0) return [];
@@ -260,13 +288,15 @@ export async function loadScheduleMatchesForSamsTeamUuids(
       teamUuidSet.add(expanded);
     }
   }
-  const projectionMatches = await samsScheduleProjectionRepository.listMatchesForSportsclubs(
-    sportsclubUuids,
-    seasonUuid,
-  );
+  const projectionMatches =
+    await samsScheduleProjectionRepository.listMatchesForSportsclubs(
+      sportsclubUuids,
+      seasonUuid,
+    );
 
   const filtered = projectionMatches.filter(
-    (match) => teamUuidSet.has(match.team1.uuid) || teamUuidSet.has(match.team2.uuid),
+    (match) =>
+      teamUuidSet.has(match.team1.uuid) || teamUuidSet.has(match.team2.uuid),
   );
 
   return dedupeSamsMatchesByUuid(filtered);
@@ -290,14 +320,30 @@ async function buildMatchesResponse(
 
   let filteredMatches = allMatches;
   if (data?.range === "future") {
-    filteredMatches = allMatches.filter((match) => !isPastProjectionMatch(match));
+    filteredMatches = allMatches.filter(
+      (match) => !isPastProjectionMatch(match),
+    );
     filteredMatches.sort((a, b) =>
-      !a.date ? 1 : !b.date ? -1 : dayjs(a.date).isBefore(dayjs(b.date)) ? -1 : 1,
+      !a.date
+        ? 1
+        : !b.date
+          ? -1
+          : dayjs(a.date).isBefore(dayjs(b.date))
+            ? -1
+            : 1,
     );
   } else if (data?.range === "past") {
-    filteredMatches = allMatches.filter((match) => isPastProjectionMatch(match));
+    filteredMatches = allMatches.filter((match) =>
+      isPastProjectionMatch(match),
+    );
     filteredMatches.sort((a, b) =>
-      !a.date ? 1 : !b.date ? -1 : dayjs(a.date).isAfter(dayjs(b.date)) ? -1 : 1,
+      !a.date
+        ? 1
+        : !b.date
+          ? -1
+          : dayjs(a.date).isAfter(dayjs(b.date))
+            ? -1
+            : 1,
     );
   }
 
@@ -320,15 +366,21 @@ function emptyRankingResponse(leagueUuid: string): RankingResponse {
   };
 }
 
-function mapAppTermineMatchToLeagueMatch(match: AppTermineMatchInput): LeagueMatch {
+function mapAppTermineMatchToLeagueMatch(
+  match: AppTermineMatchInput,
+): LeagueMatch {
   return {
     uuid: match.matchUuid,
     ...(match.date ? { date: match.date } : {}),
     ...(match.time ? { time: match.time } : {}),
     ...(match.series ? { series: match.series } : {}),
     ...(match.leagueUuid ? { leagueUuid: match.leagueUuid } : {}),
-    ...(match.competitionUuid ? { competitionUuid: match.competitionUuid } : {}),
-    ...(match.competitionName ? { competitionName: match.competitionName } : {}),
+    ...(match.competitionUuid
+      ? { competitionUuid: match.competitionUuid }
+      : {}),
+    ...(match.competitionName
+      ? { competitionName: match.competitionName }
+      : {}),
     ...(match.seasonUuid ? { seasonUuid: match.seasonUuid } : {}),
     team1: match.team1,
     team2: match.team2,
@@ -371,9 +423,9 @@ export async function handleGetCurrentTabelle() {
     GAMES_PER_TEAM_FOR_LAST_RESULTS,
   );
   // Expand with seasonal cup/tournament aliases so Matches can bold and win-highlight cup sides.
-  const ownedTeamUuids = [...(await resolveExpandedSamsTeamUuidSet(leagueOwnedTeamUuids))].sort(
-    (a, b) => a.localeCompare(b),
-  );
+  const ownedTeamUuids = [
+    ...(await resolveExpandedSamsTeamUuidSet(leagueOwnedTeamUuids)),
+  ].sort((a, b) => a.localeCompare(b));
 
   const rankingsByLeagueUuid: Record<string, RankingResponse> = {};
   for (const ranking of rankings) {
@@ -420,9 +472,9 @@ export async function handleGetCurrentTermine(input?: {
     teamUuids,
   });
 
-  const ownedTeamUuids = [...new Set(matches.flatMap((match) => match.ownedTeamUuids))].sort(
-    (a, b) => a.localeCompare(b),
-  );
+  const ownedTeamUuids = [
+    ...new Set(matches.flatMap((match) => match.ownedTeamUuids)),
+  ].sort((a, b) => a.localeCompare(b));
 
   const response = parseServerData(
     LeagueMatchesResponseSchema,
@@ -465,9 +517,13 @@ async function loadLeagueMatchesFromAppTermine(
   );
 }
 
-async function fetchSamsRankingsByLeagueUuid(leagueUuid: string): Promise<RankingResponse> {
+async function fetchSamsRankingsByLeagueUuid(
+  leagueUuid: string,
+): Promise<RankingResponse> {
   const appLeagues = await appTabelleRepository.listByDataset();
-  const appLeague = appLeagues.find((league) => league.leagueUuid === leagueUuid);
+  const appLeague = appLeagues.find(
+    (league) => league.leagueUuid === leagueUuid,
+  );
   if (appLeague) {
     return rankingResponseFromAppTabelle(appLeague);
   }
@@ -477,7 +533,10 @@ async function fetchSamsRankingsByLeagueUuid(leagueUuid: string): Promise<Rankin
     return emptyRankingResponse(leagueUuid);
   }
 
-  const projection = await samsRankingProjectionRepository.get(leagueUuid, seasonUuid);
+  const projection = await samsRankingProjectionRepository.get(
+    leagueUuid,
+    seasonUuid,
+  );
   if (!projection) {
     return emptyRankingResponse(leagueUuid);
   }
@@ -499,7 +558,10 @@ async function peekRankingProjectionForSeason(
   leagueUuid: string,
   seasonUuid: string,
 ): Promise<RankingResponse | null> {
-  const projection = await samsRankingProjectionRepository.get(leagueUuid, seasonUuid);
+  const projection = await samsRankingProjectionRepository.get(
+    leagueUuid,
+    seasonUuid,
+  );
   if (!projection) return null;
 
   return parseServerData(
@@ -524,10 +586,13 @@ export async function handleGetSamsMatches(data?: SamsMatchesInput) {
 
   const resolvedQuery = await resolveSamsMatchesQuery(data);
   if (!resolvedQuery) {
-    console.warn("No configured SAMS sportsclub UUIDs resolved; returning empty matches", {
-      league: data?.league,
-      season: data?.season,
-    });
+    console.warn(
+      "No configured SAMS sportsclub UUIDs resolved; returning empty matches",
+      {
+        league: data?.league,
+        season: data?.season,
+      },
+    );
     return parseServerData(
       LeagueMatchesResponseSchema,
       { matches: [], timestamp: new Date().toISOString() },
@@ -537,7 +602,10 @@ export async function handleGetSamsMatches(data?: SamsMatchesInput) {
 
   let activeQuery = resolvedQuery;
   if (!activeQuery.season) {
-    const seasonScopedQuery = await resolveSeasonScopedSamsMatchesQuery(data, resolvedQuery);
+    const seasonScopedQuery = await resolveSeasonScopedSamsMatchesQuery(
+      data,
+      resolvedQuery,
+    );
     if (!seasonScopedQuery) {
       return parseServerData(
         LeagueMatchesResponseSchema,
@@ -553,8 +621,12 @@ export async function handleGetSamsMatches(data?: SamsMatchesInput) {
 
 // ── SAMS projections — Rankings ──────────────────────────────────────────────
 
-export async function handleGetSamsRankingsByLeagueUuids(leagueUuids: string[]) {
-  return Promise.all(leagueUuids.map((leagueUuid) => fetchSamsRankingsByLeagueUuid(leagueUuid)));
+export async function handleGetSamsRankingsByLeagueUuids(
+  leagueUuids: string[],
+) {
+  return Promise.all(
+    leagueUuids.map((leagueUuid) => fetchSamsRankingsByLeagueUuid(leagueUuid)),
+  );
 }
 
 export async function handleGetSamsRankingByLeagueUuid(leagueUuid: string) {
@@ -577,7 +649,9 @@ export async function handlePeekSamsRankingsCache(
   if (!seasonUuid) return [];
 
   const results = await Promise.all(
-    leagueUuids.map((leagueUuid) => peekRankingProjectionForSeason(leagueUuid, seasonUuid)),
+    leagueUuids.map((leagueUuid) =>
+      peekRankingProjectionForSeason(leagueUuid, seasonUuid),
+    ),
   );
   return results.filter((result): result is RankingResponse => result !== null);
 }
@@ -642,7 +716,10 @@ const CLUB_LOGO_ERROR_CACHE_CONTROL = "public, max-age=60";
 function logoErrorResponse(status: number, message: string): Response {
   return new Response(message, {
     status,
-    headers: { "Content-Type": "text/plain", "Cache-Control": CLUB_LOGO_ERROR_CACHE_CONTROL },
+    headers: {
+      "Content-Type": "text/plain",
+      "Cache-Control": CLUB_LOGO_ERROR_CACHE_CONTROL,
+    },
   });
 }
 
@@ -663,7 +740,8 @@ function responseFromDataUri(uri: string): Response {
   const body = isBase64
     ? Buffer.from(data, "base64")
     : Buffer.from(decodeURIComponent(data), "utf8");
-  if (body.byteLength > CLUB_LOGO_MAX_BYTES) return logoErrorResponse(502, "Logo too large");
+  if (body.byteLength > CLUB_LOGO_MAX_BYTES)
+    return logoErrorResponse(502, "Logo too large");
   const contentType = charset
     ? `${mime || "application/octet-stream"};${charset}`
     : mime || "application/octet-stream";
@@ -676,10 +754,13 @@ function responseFromDataUri(uri: string): Response {
   });
 }
 
-async function serveStoredLogoUrl(source: string | undefined): Promise<Response> {
+async function serveStoredLogoUrl(
+  source: string | undefined,
+): Promise<Response> {
   if (!source) return logoErrorResponse(404, "Not found");
   if (source.startsWith("data:")) return responseFromDataUri(source);
-  if (!source.startsWith("https://")) return logoErrorResponse(404, "Unsupported logo URL");
+  if (!source.startsWith("https://"))
+    return logoErrorResponse(404, "Unsupported logo URL");
 
   try {
     const upstream = await fetch(source, {
@@ -688,11 +769,15 @@ async function serveStoredLogoUrl(source: string | undefined): Promise<Response>
       headers: { Accept: "image/*,*/*;q=0.8" },
     });
     if (!upstream.ok) return logoErrorResponse(502, "Logo fetch failed");
-    const contentType = upstream.headers.get("content-type") ?? "application/octet-stream";
-    if (!isImageContentType(contentType)) return logoErrorResponse(502, "Logo fetch failed");
+    const contentType =
+      upstream.headers.get("content-type") ?? "application/octet-stream";
+    if (!isImageContentType(contentType))
+      return logoErrorResponse(502, "Logo fetch failed");
     const body = Buffer.from(await upstream.arrayBuffer());
-    if (body.byteLength > CLUB_LOGO_MAX_BYTES) return logoErrorResponse(502, "Logo too large");
-    const mime = contentType.split(";")[0]?.trim() || "application/octet-stream";
+    if (body.byteLength > CLUB_LOGO_MAX_BYTES)
+      return logoErrorResponse(502, "Logo too large");
+    const mime =
+      contentType.split(";")[0]?.trim() || "application/octet-stream";
     return new Response(body, {
       status: 200,
       headers: {
@@ -726,7 +811,9 @@ export async function handleServeTeamLogo(teamUuid: string): Promise<Response> {
     if (parentLogo?.logoUrl) {
       return serveStoredLogoUrl(parentLogo.logoUrl);
     }
-    const clubLogo = await samsClubLogoRepository.get(parentTeam.sportsclubUuid);
+    const clubLogo = await samsClubLogoRepository.get(
+      parentTeam.sportsclubUuid,
+    );
     if (clubLogo?.logoUrl) {
       return serveStoredLogoUrl(clubLogo.logoUrl);
     }
@@ -786,11 +873,16 @@ const RawTickerMatchStateSchema = z
 const RawTickerResponseSchema = z
   .object({
     matchDays: z.array(RawTickerMatchDaySchema).optional().default([]),
-    matchStates: z.record(z.string(), RawTickerMatchStateSchema).optional().default({}),
+    matchStates: z
+      .record(z.string(), RawTickerMatchStateSchema)
+      .optional()
+      .default({}),
   })
   .loose();
 
-export function buildLiveMatchesFromRaw(raw: z.infer<typeof RawTickerResponseSchema>): LiveMatch[] {
+export function buildLiveMatchesFromRaw(
+  raw: z.infer<typeof RawTickerResponseSchema>,
+): LiveMatch[] {
   // Build matchUuid → team metadata map from matchDays
   const matchTeamMap = new Map<
     string,
@@ -863,7 +955,8 @@ export async function handleGetSamsTicker() {
         },
       });
 
-      if (!response.ok) throw new Error(`SAMS ticker returned ${response.status}`);
+      if (!response.ok)
+        throw new Error(`SAMS ticker returned ${response.status}`);
 
       const raw = parseServerData(
         RawTickerResponseSchema,
@@ -919,21 +1012,29 @@ export async function handleLoadSamsMatchesForSsr(input?: SamsMatchesInput) {
       ...(input?.team ? { team: input.team } : {}),
       ...(input?.homeOnly !== undefined ? { homeOnly: input.homeOnly } : {}),
     };
-    return { cached, hookOptions: buildSamsMatchesHookOptions(effectiveInput, cached ?? null) };
+    return {
+      cached,
+      hookOptions: buildSamsMatchesHookOptions(effectiveInput, cached ?? null),
+    };
   }
 
   let cached: LeagueMatchesResponse | undefined;
   let effectiveInput: SamsMatchesInput;
   try {
     cached = (await handlePeekSamsMatchesCache(input)) ?? undefined;
-    effectiveInput = (await resolveSamsMatchesEffectiveInput(input)) ?? input ?? {};
+    effectiveInput =
+      (await resolveSamsMatchesEffectiveInput(input)) ?? input ?? {};
   } catch (error) {
     console.warn("SAMS SSR match load failed", {
       error: error instanceof Error ? error.message : String(error),
     });
-    effectiveInput = (await resolveSamsMatchesEffectiveInput(input)) ?? input ?? {};
+    effectiveInput =
+      (await resolveSamsMatchesEffectiveInput(input)) ?? input ?? {};
   }
-  return { cached, hookOptions: buildSamsMatchesHookOptions(effectiveInput, cached ?? null) };
+  return {
+    cached,
+    hookOptions: buildSamsMatchesHookOptions(effectiveInput, cached ?? null),
+  };
 }
 
 export async function handleGetSamsProjectionFreshness() {
@@ -946,16 +1047,29 @@ export async function handleGetSamsProjectionFreshness() {
     ...termine.map((match) => match.updatedAt),
   ].filter((value): value is string => !!value);
   if (updatedAts.length > 0) {
-    return { maxUpdatedAt: updatedAts.reduce((max, value) => (value > max ? value : max)) };
+    return {
+      maxUpdatedAt: updatedAts.reduce((max, value) =>
+        value > max ? value : max,
+      ),
+    };
   }
 
-  const sportsclubUuids = await resolveConfiguredSamsSportsclubUuidsFromStorage();
+  const sportsclubUuids =
+    await resolveConfiguredSamsSportsclubUuidsFromStorage();
   const seasonUuid = await resolveSyncedSeasonUuid();
-  if (!seasonUuid || sportsclubUuids.length === 0) return { maxUpdatedAt: null as string | null };
+  if (!seasonUuid || sportsclubUuids.length === 0)
+    return { maxUpdatedAt: null as string | null };
   const schedules = await Promise.all(
-    sportsclubUuids.map((id) => samsScheduleProjectionRepository.get(id, seasonUuid)),
+    sportsclubUuids.map((id) =>
+      samsScheduleProjectionRepository.get(id, seasonUuid),
+    ),
   );
-  const scheduleUpdatedAts = schedules.map((s) => s?.updatedAt).filter((v): v is string => !!v);
-  if (!scheduleUpdatedAts.length) return { maxUpdatedAt: null as string | null };
-  return { maxUpdatedAt: scheduleUpdatedAts.reduce((max, v) => (v > max ? v : max)) };
+  const scheduleUpdatedAts = schedules
+    .map((s) => s?.updatedAt)
+    .filter((v): v is string => !!v);
+  if (!scheduleUpdatedAts.length)
+    return { maxUpdatedAt: null as string | null };
+  return {
+    maxUpdatedAt: scheduleUpdatedAts.reduce((max, v) => (v > max ? v : max)),
+  };
 }

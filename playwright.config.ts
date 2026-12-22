@@ -14,7 +14,7 @@ export default defineConfig({
   use: { baseURL },
   webServer: !process.env.WEBAPP_URL
     ? {
-        command: "vp dev",
+        command: "bun run dev:app",
         url: baseURL,
         reuseExistingServer: true,
       }

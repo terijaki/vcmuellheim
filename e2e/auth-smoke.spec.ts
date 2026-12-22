@@ -2,17 +2,25 @@ import { expect, test } from "@playwright/test";
 
 test.describe("auth smoke", () => {
   test("admin login renders for anonymous user", async ({ page }) => {
-    const response = await page.goto("/admin/login", { waitUntil: "domcontentloaded" });
+    const response = await page.goto("/admin/login", {
+      waitUntil: "domcontentloaded",
+    });
 
     expect(response?.ok()).toBeTruthy();
-    await expect(page.getByRole("heading", { name: "VC Müllheim Anmeldung" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "VC Müllheim Anmeldung" }),
+    ).toBeVisible();
     await expect(page.getByLabel("E-Mail-Adresse")).toBeVisible();
   });
 
   test("admin login allows requesting an OTP code", async ({ page }) => {
-    const response = await page.goto("/admin/login", { waitUntil: "domcontentloaded" });
+    const response = await page.goto("/admin/login", {
+      waitUntil: "domcontentloaded",
+    });
     const emailInput = page.getByLabel("E-Mail-Adresse");
-    const requestCodeButton = page.getByRole("button", { name: "Anmeldecode senden" });
+    const requestCodeButton = page.getByRole("button", {
+      name: "Anmeldecode senden",
+    });
 
     expect(response?.ok()).toBeTruthy();
     await expect
@@ -29,7 +37,9 @@ test.describe("auth smoke", () => {
       ),
     ).toBeVisible();
     await expect(
-      page.getByText("Bitte gib den 6-stelligen Code ein, der dir zugeschickt wurde."),
+      page.getByText(
+        "Bitte gib den 6-stelligen Code ein, der dir zugeschickt wurde.",
+      ),
     ).toBeVisible();
     await expect(page.getByRole("button", { name: "Anmelden" })).toBeVisible();
   });
@@ -40,7 +50,9 @@ test.describe("auth smoke", () => {
     const finalUrl = new URL(page.url());
     expect(finalUrl.pathname).toBe("/admin/login");
     expect(finalUrl.searchParams.get("redirect")).toMatch(/^\/admin\/?$/);
-    await expect(page.getByRole("heading", { name: "VC Müllheim Anmeldung" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "VC Müllheim Anmeldung" }),
+    ).toBeVisible();
   });
 
   test("/admin/events redirects anonymous users to login and preserves destination", async ({
@@ -50,15 +62,27 @@ test.describe("auth smoke", () => {
 
     const finalUrl = new URL(page.url());
     expect(finalUrl.pathname).toBe("/admin/login");
-    expect(finalUrl.searchParams.get("redirect")).toMatch(/^\/admin\/events\/?$/);
-    await expect(page.getByRole("heading", { name: "VC Müllheim Anmeldung" })).toBeVisible();
+    expect(finalUrl.searchParams.get("redirect")).toMatch(
+      /^\/admin\/events\/?$/,
+    );
+    await expect(
+      page.getByRole("heading", { name: "VC Müllheim Anmeldung" }),
+    ).toBeVisible();
   });
 
-  test("otp login route renders error state without parameters", async ({ page }) => {
-    const response = await page.goto("/admin/otp-login", { waitUntil: "domcontentloaded" });
+  test("otp login route renders error state without parameters", async ({
+    page,
+  }) => {
+    const response = await page.goto("/admin/otp-login", {
+      waitUntil: "domcontentloaded",
+    });
 
     expect(response?.ok()).toBeTruthy();
-    await expect(page.getByRole("heading", { name: "Anmeldung" })).toBeVisible();
-    await expect(page.getByText("Der Anmeldelink ist unvollständig.")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Anmeldung" }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("Der Anmeldelink ist unvollständig."),
+    ).toBeVisible();
   });
 });

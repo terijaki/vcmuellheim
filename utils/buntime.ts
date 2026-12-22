@@ -8,7 +8,8 @@ export const BUN_VERSION = readCanonicalBunVersion(
 );
 
 /** Account-scoped SSM parameter holding the Bun Lambda runtime layer ARN. */
-export const BUN_TIME_LAYER_SSM_NAME = "/vcmuellheim/lambda/buntime-arn" as const;
+export const BUN_TIME_LAYER_SSM_NAME =
+  "/vcmuellheim/lambda/buntime-arn" as const;
 
 /** CDK bundling image. Local `tryBundle` must succeed so Docker is never started. */
 export const BUN_DOCKER_IMAGE = `oven/bun:${BUN_VERSION}` as const;

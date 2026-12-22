@@ -15,7 +15,12 @@ import {
   Text,
 } from "@mantine/core";
 import * as Sentry from "@sentry/tanstackstart-react";
-import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  Link,
+  Outlet,
+  type ErrorComponentProps,
+} from "@tanstack/react-router";
 import { useEffect } from "react";
 import CenteredLoader from "../components/CenteredLoader";
 import Footer from "../components/layout/Footer";
@@ -30,10 +35,12 @@ export const Route = createFileRoute("/_layout")({
         <Stack gap="xl">
           <Card>
             <Text>
-              Die angeforderte Seite konnte nicht gefunden werden. Bitte überprüfe die URL auf
-              Tippfehler.
+              Die angeforderte Seite konnte nicht gefunden werden. Bitte
+              überprüfe die URL auf Tippfehler.
             </Text>
-            <Text>Falls du denkst, dass dies ein Fehler ist, kontaktiere uns gerne.</Text>
+            <Text>
+              Falls du denkst, dass dies ein Fehler ist, kontaktiere uns gerne.
+            </Text>
           </Card>
           <Center>
             <Button component={Link} to="/">
@@ -51,38 +58,42 @@ export const Route = createFileRoute("/_layout")({
       </PageWithHeading>
     </MainLayout>
   ),
-  errorComponent: ({ error }) => {
-    useEffect(() => {
-      Sentry.captureException(error);
-    }, [error]);
-
-    console.error(error);
-    return (
-      <MainLayout>
-        <PageWithHeading title="Hoppala! 🫢">
-          <Container size="sm">
-            <Stack gap="xl">
-              <Card>
-                <Text>
-                  Etwas ist schief gelaufen. Der Server konnte dir diesen Bereich nicht fehlerfrei
-                  darstellen.
-                </Text>
-                <Text>Bitte versuche es zu einem späteren Zeitpunkt noch einmal.</Text>
-              </Card>
-              <Center>
-                <Group>
-                  <Button component={Link} to="/">
-                    Zurück zur Startseite
-                  </Button>
-                </Group>
-              </Center>
-            </Stack>
-          </Container>
-        </PageWithHeading>
-      </MainLayout>
-    );
-  },
+  errorComponent: PublicErrorComponent,
 });
+
+function PublicErrorComponent({ error }: ErrorComponentProps) {
+  useEffect(() => {
+    Sentry.captureException(error);
+  }, [error]);
+
+  console.error(error);
+  return (
+    <MainLayout>
+      <PageWithHeading title="Hoppala! 🫢">
+        <Container size="sm">
+          <Stack gap="xl">
+            <Card>
+              <Text>
+                Etwas ist schief gelaufen. Der Server konnte dir diesen Bereich
+                nicht fehlerfrei darstellen.
+              </Text>
+              <Text>
+                Bitte versuche es zu einem späteren Zeitpunkt noch einmal.
+              </Text>
+            </Card>
+            <Center>
+              <Group>
+                <Button component={Link} to="/">
+                  Zurück zur Startseite
+                </Button>
+              </Group>
+            </Center>
+          </Stack>
+        </Container>
+      </PageWithHeading>
+    </MainLayout>
+  );
+}
 
 function PublicLayout() {
   return (
@@ -94,10 +105,17 @@ function PublicLayout() {
 
 function MainLayout({ children }: { children: React.ReactNode }) {
   return (
-    <AppShell header={{ height: HEADER_HEIGHT, offset: true }} withBorder={false} bg="onyx">
+    <AppShell
+      header={{ height: HEADER_HEIGHT, offset: true }}
+      withBorder={false}
+      bg="onyx"
+    >
       <Header />
       <AppShellMain bg="aquahaze">
-        <Stack justify="space-between" style={{ minHeight: `calc(100vh - ${HEADER_HEIGHT}px)` }}>
+        <Stack
+          justify="space-between"
+          style={{ minHeight: `calc(100vh - ${HEADER_HEIGHT}px)` }}
+        >
           {children}
           <Footer />
         </Stack>

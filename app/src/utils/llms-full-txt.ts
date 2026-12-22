@@ -83,15 +83,25 @@ function formatLocationLine(location: LlmsFullLocation | undefined): string {
 }
 
 export function buildLlmsFullTxt(input: LlmsFullInput): string {
-  const locationById = new Map(input.locations.map((location) => [location.id, location]));
+  const locationById = new Map(
+    input.locations.map((location) => [location.id, location]),
+  );
   const coachById = new Map(input.coaches.map((coach) => [coach.id, coach]));
 
-  const sortedTeams = [...input.teams].sort((a, b) => a.name.localeCompare(b.name, "de"));
+  const sortedTeams = [...input.teams].sort((a, b) =>
+    a.name.localeCompare(b.name, "de"),
+  );
   const teamSections = sortedTeams.flatMap((team) => {
     const metaParts = [team.league, team.ageGroup].filter(Boolean);
     const header =
-      metaParts.length > 0 ? `### ${team.name} (${metaParts.join(", ")})` : `### ${team.name}`;
-    const lines = [header, "", `- Seite: ${canonicalUrl(`/teams/${team.slug}`)}`];
+      metaParts.length > 0
+        ? `### ${team.name} (${metaParts.join(", ")})`
+        : `### ${team.name}`;
+    const lines = [
+      header,
+      "",
+      `- Seite: ${canonicalUrl(`/teams/${team.slug}`)}`,
+    ];
 
     const schedules = team.trainingSchedules ?? [];
     if (schedules.length > 0) {

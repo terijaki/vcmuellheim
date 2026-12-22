@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import {
   compareTeamsByLeagueLevel,
   leagueRankFromName,
@@ -38,14 +38,18 @@ describe("leagueRankFromName", () => {
   });
 
   it("recognizes common abbreviations and spacing variants", () => {
-    expect(leagueRankFromName("2.BL")).toBe(leagueRankFromName("2. Bundesliga"));
+    expect(leagueRankFromName("2.BL")).toBe(
+      leagueRankFromName("2. Bundesliga"),
+    );
     expect(leagueRankFromName("VL")).toBe(leagueRankFromName("Verbandsliga"));
     expect(leagueRankFromName("3.Liga")).toBe(leagueRankFromName("3. Liga"));
   });
 
   it("places unknown league names after known leagues and before no league", () => {
     expect(leagueRankFromName("Hobby Cup")).toBe(UNKNOWN_LEAGUE_RANK);
-    expect(UNKNOWN_LEAGUE_RANK).toBeGreaterThan(leagueRankFromName("Kreisklasse"));
+    expect(UNKNOWN_LEAGUE_RANK).toBeGreaterThan(
+      leagueRankFromName("Kreisklasse"),
+    );
     expect(leagueRankFromName(undefined)).toBe(NO_LEAGUE_RANK);
     expect(leagueRankFromName("")).toBe(NO_LEAGUE_RANK);
     expect(leagueRankFromName("   ")).toBe(NO_LEAGUE_RANK);
@@ -88,7 +92,12 @@ describe("sortTeamsByLeagueLevel", () => {
       { name: "Mix", gender: "mixed", league: "Verbandsliga" },
     ]);
 
-    expect(sorted.map((team) => team.name)).toEqual(["Damen 1", "Damen 2", "Herren 1", "Mix"]);
+    expect(sorted.map((team) => team.name)).toEqual([
+      "Damen 1",
+      "Damen 2",
+      "Herren 1",
+      "Mix",
+    ]);
   });
 
   it("does not mutate the input array", () => {

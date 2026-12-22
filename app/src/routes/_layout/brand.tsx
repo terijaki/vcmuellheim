@@ -20,7 +20,8 @@ export const Route = createFileRoute("/_layout/brand")({
   head: () =>
     buildRouteHead({
       title: "Branding",
-      description: "Logos und Branding-Richtlinien des Volleyballclub Müllheim e.V.",
+      description:
+        "Logos und Branding-Richtlinien des Volleyballclub Müllheim e.V.",
       path: "/brand",
     }),
   component: RouteComponent,
@@ -34,8 +35,8 @@ function RouteComponent() {
         <Card>
           <Stack>
             <Text>
-              Unsere Vereinsfarben werden hier auf der Webseite verwendet und sollten wenn möglich
-              auch in anderem Kontext verwendet werden.
+              Unsere Vereinsfarben werden hier auf der Webseite verwendet und
+              sollten wenn möglich auch in anderem Kontext verwendet werden.
             </Text>
             <SimpleGrid cols={3} c="white" spacing={{ base: 4, xs: "xs" }}>
               <Text p="xs" bg="blumine" fw="bold">
@@ -74,37 +75,59 @@ function RouteComponent() {
             <Stack>
               <CardTitle>Vektorgrafik</CardTitle>
               <Text>
-                Vektorgrafiken skalieren dynamisch und eigenen sich daher perfekt für den Druck oder
-                die Beflockung von Trikots.
+                Vektorgrafiken skalieren dynamisch und eigenen sich daher
+                perfekt für den Druck oder die Beflockung von Trikots.
               </Text>
               <Stack align="center">
-                <Box pos="relative" w="100%" maw={505} style={{ aspectRatio: "505 / 288" }}>
+                <Box
+                  pos="relative"
+                  w="100%"
+                  maw={505}
+                  style={{ aspectRatio: "505 / 288" }}
+                >
                   <Image src="/assets/logos/logo.svg" alt="Logo" />
                 </Box>
                 <Group>
-                  <DownloadButton href="/assets/logos/logo.svg">Download SVG</DownloadButton>
-                  <DownloadButton href="/assets/logos/logo.pdf">Download PDF</DownloadButton>
+                  <DownloadButton href="/assets/logos/logo.svg">
+                    Download SVG
+                  </DownloadButton>
+                  <DownloadButton href="/assets/logos/logo.pdf">
+                    Download PDF
+                  </DownloadButton>
                 </Group>
               </Stack>
             </Stack>
             <Stack>
               <CardTitle>Rastergrafik</CardTitle>
               <Text>
-                Rastergrafiken haben eine feste Auflösung und das Dateiformat PNG hat eine hohe
-                Kompatibilität. Diese Dateien eignen sich daher für die meisten digitalen Zwecke.
-                Die Auflösung beträgt 5050x2880 Pixel.
+                Rastergrafiken haben eine feste Auflösung und das Dateiformat
+                PNG hat eine hohe Kompatibilität. Diese Dateien eignen sich
+                daher für die meisten digitalen Zwecke. Die Auflösung beträgt
+                5050x2880 Pixel.
               </Text>
               <SimpleGrid cols={{ base: 1, sm: 2, lg: 4 }} spacing="lg">
                 <Stack>
-                  <Box pos="relative" w="100%" style={{ aspectRatio: "505 / 288" }}>
-                    <Image src="/assets/logos/logo-schwarz.png" alt="Logo Schwarz" />
+                  <Box
+                    pos="relative"
+                    w="100%"
+                    style={{ aspectRatio: "505 / 288" }}
+                  >
+                    <Image
+                      src="/assets/logos/logo-schwarz.png"
+                      alt="Logo Schwarz"
+                    />
                   </Box>
                   <DownloadButton href="/assets/logos/logo-schwarz.png">
                     Download (Schwarz)
                   </DownloadButton>
                 </Stack>
                 <Stack>
-                  <Box pos="relative" w="100%" bg="gray" style={{ aspectRatio: "505 / 288" }}>
+                  <Box
+                    pos="relative"
+                    w="100%"
+                    bg="gray"
+                    style={{ aspectRatio: "505 / 288" }}
+                  >
                     <Image src="/assets/logos/logo-weiss.png" alt="Logo Weiß" />
                   </Box>
                   <DownloadButton href="/assets/logos/logo-weiss.png">
@@ -112,16 +135,30 @@ function RouteComponent() {
                   </DownloadButton>
                 </Stack>
                 <Stack>
-                  <Box pos="relative" w="100%" style={{ aspectRatio: "505 / 288" }}>
-                    <Image src="/assets/logos/logo-363B40-01A29A.png" alt="Logo Türkis" />
+                  <Box
+                    pos="relative"
+                    w="100%"
+                    style={{ aspectRatio: "505 / 288" }}
+                  >
+                    <Image
+                      src="/assets/logos/logo-363B40-01A29A.png"
+                      alt="Logo Türkis"
+                    />
                   </Box>
                   <DownloadButton href="/assets/logos/logo-363B40-01A29A.png">
                     Download (Türkis)
                   </DownloadButton>
                 </Stack>
                 <Stack>
-                  <Box pos="relative" w="100%" style={{ aspectRatio: "505 / 288" }}>
-                    <Image src="/assets/logos/logo-363B40-366273.png" alt="Logo Blumine" />
+                  <Box
+                    pos="relative"
+                    w="100%"
+                    style={{ aspectRatio: "505 / 288" }}
+                  >
+                    <Image
+                      src="/assets/logos/logo-363B40-366273.png"
+                      alt="Logo Blumine"
+                    />
                   </Box>
                   <DownloadButton href="/assets/logos/logo-363B40-366273.png">
                     Download (Blumine)
@@ -131,11 +168,16 @@ function RouteComponent() {
             </Stack>
             <Stack>
               <CardTitle>Rastergrafik mit Hintergrund</CardTitle>
-              <Text>Fertige Bilddateien mit weißem Logo auf farbigem Hintergrund.</Text>
+              <Text>
+                Fertige Bilddateien mit weißem Logo auf farbigem Hintergrund.
+              </Text>
               <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="lg">
                 <Stack>
                   <Box pos="relative" w="100%" style={{ aspectRatio: "1 / 1" }}>
-                    <Image src="/assets/logos/logo-366273.png" alt="Logo Blumine" />
+                    <Image
+                      src="/assets/logos/logo-366273.png"
+                      alt="Logo Blumine"
+                    />
                   </Box>
                   <DownloadButton href="/assets/logos/logo-366273.png">
                     Download (Blumine)
@@ -143,7 +185,10 @@ function RouteComponent() {
                 </Stack>
                 <Stack>
                   <Box pos="relative" w="100%" style={{ aspectRatio: "1 / 1" }}>
-                    <Image src="/assets/logos/logo-363B40.png" alt="Logo Onyx" />
+                    <Image
+                      src="/assets/logos/logo-363B40.png"
+                      alt="Logo Onyx"
+                    />
                   </Box>
                   <DownloadButton href="/assets/logos/logo-363B40.png">
                     Download (Onyx)
@@ -151,7 +196,10 @@ function RouteComponent() {
                 </Stack>
                 <Stack>
                   <Box pos="relative" w="100%" style={{ aspectRatio: "1 / 1" }}>
-                    <Image src="/assets/logos/logo-01A29A.png" alt="Logo Türkis" />
+                    <Image
+                      src="/assets/logos/logo-01A29A.png"
+                      alt="Logo Türkis"
+                    />
                   </Box>
                   <DownloadButton href="/assets/logos/logo-01A29A.png">
                     Download (Türkis)
@@ -169,8 +217,9 @@ function RouteComponent() {
               <Text span fw="bold">
                 Farbe:{" "}
               </Text>
-              Damit wir Mannschafts- und Jahrgangsübergreifend geschlossen als Verein auftreten
-              können, sollten Trikots in einer Farbe bestellt werden, die der Vereinsfarbe{" "}
+              Damit wir Mannschafts- und Jahrgangsübergreifend geschlossen als
+              Verein auftreten können, sollten Trikots in einer Farbe bestellt
+              werden, die der Vereinsfarbe{" "}
               <Text span bg="blumine" c="white">
                 Blumine
               </Text>{" "}
@@ -220,8 +269,9 @@ function RouteComponent() {
               >
                 Vereinsshop
               </Anchor>{" "}
-              bestellt werden. Das richtige Vereinslogo ist dort bereits hinterlegt und muss bei der
-              Bestellung nicht bereitgestellt werden.
+              bestellt werden. Das richtige Vereinslogo ist dort bereits
+              hinterlegt und muss bei der Bestellung nicht bereitgestellt
+              werden.
             </Text>
           </Stack>
         </Card>
@@ -230,7 +280,13 @@ function RouteComponent() {
   );
 }
 
-function DownloadButton({ href, children }: { href: string; children: React.ReactNode }) {
+function DownloadButton({
+  href,
+  children,
+}: {
+  href: string;
+  children: React.ReactNode;
+}) {
   return (
     <Button component="a" href={href} download variant="light">
       {children}

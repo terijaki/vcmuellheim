@@ -45,34 +45,40 @@ export const sessionMiddleware = createMiddleware().server(async ({ next }) => {
  * Requires an authenticated session.
  * Throws a 401 error if no valid session is present.
  */
-export const requireAuthMiddleware = createMiddleware().server(async ({ next }) => {
-  const request = getRequest();
-  const session = await requireValidSession(request);
-  return next({
-    context: session,
-  });
-});
+export const requireAuthMiddleware = createMiddleware().server(
+  async ({ next }) => {
+    const request = getRequest();
+    const session = await requireValidSession(request);
+    return next({
+      context: session,
+    });
+  },
+);
 
 /**
  * Requires an Admin role.
  * Throws a 401/403 error if not authenticated or not an Admin.
  */
-export const requireAdminMiddleware = createMiddleware().server(async ({ next }) => {
-  const request = getRequest();
-  const session = await requireValidSession(request);
-  if (session.userRole !== "Admin") {
-    throw new Error("Forbidden: Admin role required");
-  }
-  return next({
-    context: session,
-  });
-});
+export const requireAdminMiddleware = createMiddleware().server(
+  async ({ next }) => {
+    const request = getRequest();
+    const session = await requireValidSession(request);
+    if (session.userRole !== "Admin") {
+      throw new Error("Forbidden: Admin role required");
+    }
+    return next({
+      context: session,
+    });
+  },
+);
 
 /**
  * Session gate shared by requireAuthMiddleware / requireAdminMiddleware.
  * Exported so tests can assert unauthenticated rejection without RPC harness.
  */
-export async function requireValidSession(request: Request): Promise<SessionContext> {
+export async function requireValidSession(
+  request: Request,
+): Promise<SessionContext> {
   const session = await tryGetSession(request);
   if (!session) {
     throw new Error("Unauthorized: valid session required");
@@ -86,8 +92,10 @@ async function tryGetSession(request: Request): Promise<SessionContext | null> {
     const result = await auth.api.getSession({ headers: request.headers });
     if (!result?.user) return null;
 
-    const userRole = (result.user as { authRole?: string }).authRole as UserRole | undefined;
-    if (!userRole || (userRole !== "Admin" && userRole !== "Moderator")) return null;
+    const userRole = (result.user as { authRole?: string }).authRole as
+      UserRole | undefined;
+    if (!userRole || (userRole !== "Admin" && userRole !== "Moderator"))
+      return null;
 
     return {
       userId: result.user.id,

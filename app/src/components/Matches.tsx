@@ -47,7 +47,10 @@ export default function Matches({
   });
   if (!matches || matches.length === 0) return null;
   // define how dates should be displayed
-  const dateFormat = new Intl.DateTimeFormat("de-DE", { dateStyle: "short", timeStyle: "short" });
+  const dateFormat = new Intl.DateTimeFormat("de-DE", {
+    dateStyle: "short",
+    timeStyle: "short",
+  });
   // structure the last update date
   let dateDisplay = "";
   if (timestamp) {
@@ -59,11 +62,16 @@ export default function Matches({
   // Prefer application read-model metadata when provided; fall back to SAMS teams list.
   const ourTeams = samsTeams?.teams;
   const ourTeamUuids =
-    ownedTeamUuids !== undefined ? new Set(ownedTeamUuids) : getOwnedSamsTeamUuids(ourTeams || []);
-  const leagues = new Map<string, string>(leagueNameByUuid ? Object.entries(leagueNameByUuid) : []);
+    ownedTeamUuids !== undefined
+      ? new Set(ownedTeamUuids)
+      : getOwnedSamsTeamUuids(ourTeams || []);
+  const leagues = new Map<string, string>(
+    leagueNameByUuid ? Object.entries(leagueNameByUuid) : [],
+  );
   if (leagues.size === 0) {
     for (const team of ourTeams || []) {
-      if (team.leagueUuid && team.leagueName) leagues.set(team.leagueUuid, team.leagueName);
+      if (team.leagueUuid && team.leagueName)
+        leagues.set(team.leagueUuid, team.leagueName);
     }
   }
 
@@ -72,7 +80,8 @@ export default function Matches({
       <Box>
         {timestamp && (
           <Text c="dimmed" size="xs" ta="right" pr="sm" pb="xs">
-            Stand: <time dateTime={timestamp?.toISOString()}>{dateDisplay}</time>
+            Stand:{" "}
+            <time dateTime={timestamp?.toISOString()}>{dateDisplay}</time>
           </Text>
         )}
         <Stack gap={0}>
@@ -84,7 +93,9 @@ export default function Matches({
               teams: ourTeams || [],
             });
             // determine if the index is odd or even for alternating background colors
-            const oddIndex = Boolean((isOddMatches ? index : index + 1) % 2 === 0);
+            const oddIndex = Boolean(
+              (isOddMatches ? index : index + 1) % 2 === 0,
+            );
             const team1 = match.team1;
             const team2 = match.team2;
             const seriesLabel = matchSeriesLabel(match, leagues, uniqueLeague);
@@ -133,7 +144,11 @@ export default function Matches({
                     <Text lineClamp={2}>
                       <Text
                         span
-                        fw={team1?.uuid && ourTeamUuids.has(team1.uuid) ? "bold" : undefined}
+                        fw={
+                          team1?.uuid && ourTeamUuids.has(team1.uuid)
+                            ? "bold"
+                            : undefined
+                        }
                         data-team1-uuid={team1?.uuid}
                         data-team1-name={team1?.name}
                       >
@@ -142,7 +157,11 @@ export default function Matches({
                       {team1 && team2 && " : "}
                       <Text
                         span
-                        fw={team2?.uuid && ourTeamUuids.has(team2.uuid) ? "bold" : undefined}
+                        fw={
+                          team2?.uuid && ourTeamUuids.has(team2.uuid)
+                            ? "bold"
+                            : undefined
+                        }
                         data-team2-uuid={team2?.uuid}
                         data-team2-name={team2?.name}
                       >
@@ -165,7 +184,10 @@ export default function Matches({
                       direction={{ base: "row", sm: "column" }}
                       align={{ base: "center", sm: "flex-start" }}
                     >
-                      <Group gap={4} c={winForClubOrTeam ? "turquoise" : undefined}>
+                      <Group
+                        gap={4}
+                        c={winForClubOrTeam ? "turquoise" : undefined}
+                      >
                         <IconResult />
                         <Text span size="sm" fw="bold" hiddenFrom="sm">
                           {match.result.setPoints}
@@ -177,7 +199,11 @@ export default function Matches({
                       </Group>
                       {match.result.sets && match.result.sets.length > 0 && (
                         <Text span c="dimmed" size="xs">
-                          ({match.result.sets?.map((set) => set.ballPoints).join(", ")})
+                          (
+                          {match.result.sets
+                            ?.map((set) => set.ballPoints)
+                            .join(", ")}
+                          )
                         </Text>
                       )}
                     </Flex>
@@ -195,12 +221,15 @@ export default function Matches({
       <Box>
         {timestamp && (
           <Text c="dimmed" size="xs" ta="right" pr="sm" pb="xs">
-            Stand: <time dateTime={timestamp?.toISOString()}>{dateDisplay}</time>
+            Stand:{" "}
+            <time dateTime={timestamp?.toISOString()}>{dateDisplay}</time>
           </Text>
         )}
         {matches.map((match, index) => {
           // determine if the index is odd or even for alternating background colors
-          const oddIndex = Boolean((isOddMatches ? index : index + 1) % 2 === 0);
+          const oddIndex = Boolean(
+            (isOddMatches ? index : index + 1) % 2 === 0,
+          );
           const team1 = match.team1;
           const team2 = match.team2;
           const seriesLabel = matchSeriesLabel(match, leagues, uniqueLeague);
@@ -242,7 +271,11 @@ export default function Matches({
                   <Text lineClamp={2}>
                     <Text
                       span
-                      fw={team1?.uuid && ourTeamUuids.has(team1.uuid) ? "bold" : undefined}
+                      fw={
+                        team1?.uuid && ourTeamUuids.has(team1.uuid)
+                          ? "bold"
+                          : undefined
+                      }
                       data-team1-uuid={team1?.uuid}
                       data-team1-name={team1?.name}
                     >
@@ -251,7 +284,11 @@ export default function Matches({
                     {team1 && team2 && " : "}
                     <Text
                       span
-                      fw={team2?.uuid && ourTeamUuids.has(team2.uuid) ? "bold" : undefined}
+                      fw={
+                        team2?.uuid && ourTeamUuids.has(team2.uuid)
+                          ? "bold"
+                          : undefined
+                      }
                       data-team2-uuid={team2?.uuid}
                       data-team2-name={team2?.name}
                     >

@@ -155,7 +155,10 @@ export type BreadcrumbItem = {
   path: string;
 };
 
-export function buildBreadcrumbListJsonLd(items: BreadcrumbItem[], baseUrl?: string) {
+export function buildBreadcrumbListJsonLd(
+  items: BreadcrumbItem[],
+  baseUrl?: string,
+) {
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -269,7 +272,9 @@ export function buildSportsTeamJsonLd(team: SportsTeamJsonLdInput) {
     memberOf,
     parentOrganization: clubOrg,
     ...(team.description ? { description: team.description } : {}),
-    ...(coaches.length > 0 ? { coach: coaches.length === 1 ? coaches[0] : coaches } : {}),
+    ...(coaches.length > 0
+      ? { coach: coaches.length === 1 ? coaches[0] : coaches }
+      : {}),
     ...(locations.length > 0
       ? { location: locations.length === 1 ? locations[0] : locations }
       : {}),
@@ -291,7 +296,9 @@ export type SportsEventJsonLdInput = {
 };
 
 export function buildSportsEventJsonLd(event: SportsEventJsonLdInput) {
-  const hasAddress = Boolean(event.locationStreet || event.locationCity || event.locationPostal);
+  const hasAddress = Boolean(
+    event.locationStreet || event.locationCity || event.locationPostal,
+  );
   const location = event.locationName
     ? {
         "@type": "Place" as const,
@@ -300,9 +307,15 @@ export function buildSportsEventJsonLd(event: SportsEventJsonLdInput) {
           ? {
               address: {
                 "@type": "PostalAddress" as const,
-                ...(event.locationStreet ? { streetAddress: event.locationStreet } : {}),
-                ...(event.locationCity ? { addressLocality: event.locationCity } : {}),
-                ...(event.locationPostal ? { postalCode: event.locationPostal } : {}),
+                ...(event.locationStreet
+                  ? { streetAddress: event.locationStreet }
+                  : {}),
+                ...(event.locationCity
+                  ? { addressLocality: event.locationCity }
+                  : {}),
+                ...(event.locationPostal
+                  ? { postalCode: event.locationPostal }
+                  : {}),
                 addressCountry: "DE",
               },
             }
@@ -324,10 +337,20 @@ export function buildSportsEventJsonLd(event: SportsEventJsonLdInput) {
     eventStatus: "https://schema.org/EventScheduled",
     location,
     ...(event.homeTeamName
-      ? { homeTeam: { "@type": "SportsTeam" as const, name: event.homeTeamName } }
+      ? {
+          homeTeam: {
+            "@type": "SportsTeam" as const,
+            name: event.homeTeamName,
+          },
+        }
       : {}),
     ...(event.awayTeamName
-      ? { awayTeam: { "@type": "SportsTeam" as const, name: event.awayTeamName } }
+      ? {
+          awayTeam: {
+            "@type": "SportsTeam" as const,
+            name: event.awayTeamName,
+          },
+        }
       : {}),
     ...(competitors.length > 0 ? { competitor: competitors } : {}),
     organizer: {
@@ -340,7 +363,9 @@ export function buildSportsEventJsonLd(event: SportsEventJsonLdInput) {
 }
 
 /** Site-wide alternate discovery links for RSS and llms.txt. */
-export function buildSiteDiscoveryLinks(baseUrl: string = Club.url): HeadLink[] {
+export function buildSiteDiscoveryLinks(
+  baseUrl: string = Club.url,
+): HeadLink[] {
   return [
     {
       rel: "alternate",

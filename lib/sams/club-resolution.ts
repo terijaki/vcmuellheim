@@ -12,23 +12,33 @@ export type SamsClubRecord = {
 };
 
 /** Slugs from project config that have no matching club record in storage. */
-export function findMissingConfiguredClubSlugs(clubs: readonly SamsClubRecord[]): string[] {
+export function findMissingConfiguredClubSlugs(
+  clubs: readonly SamsClubRecord[],
+): string[] {
   return SAMS_TARGET_CLUB_SLUGS.filter(
     (clubSlug) =>
-      !clubs.some((club) => resolveSamsClubSlug(club) === clubSlug && !!club.sportsclubUuid),
+      !clubs.some(
+        (club) =>
+          resolveSamsClubSlug(club) === clubSlug && !!club.sportsclubUuid,
+      ),
   );
 }
 
 /** Keeps only clubs that match configured target slugs and have a sportsclub UUID. */
-export function filterConfiguredSamsClubs<T extends SamsClubRecord>(clubs: readonly T[]): T[] {
+export function filterConfiguredSamsClubs<T extends SamsClubRecord>(
+  clubs: readonly T[],
+): T[] {
   const sportsclubUuids = new Set(resolveConfiguredSamsSportsclubUuids(clubs));
   return clubs.filter(
-    (club): club is T => !!club.sportsclubUuid && sportsclubUuids.has(club.sportsclubUuid),
+    (club): club is T =>
+      !!club.sportsclubUuid && sportsclubUuids.has(club.sportsclubUuid),
   );
 }
 
 /** Resolves configured clubs from a storage snapshot (no I/O). */
-export function resolveConfiguredSamsClubsFromRecords(clubs: readonly SamsClubRecord[]): {
+export function resolveConfiguredSamsClubsFromRecords(
+  clubs: readonly SamsClubRecord[],
+): {
   configuredClubs: SamsClubRecord[];
   sportsclubUuids: string[];
   missingClubSlugs: string[];
@@ -42,7 +52,9 @@ export function resolveConfiguredSamsClubsFromRecords(clubs: readonly SamsClubRe
 }
 
 /** Resolves configured sportsclub UUIDs and reports missing target slugs. */
-export function resolveConfiguredSportsclubUuidsFromClubs(clubs: readonly SamsClubRecord[]): {
+export function resolveConfiguredSportsclubUuidsFromClubs(
+  clubs: readonly SamsClubRecord[],
+): {
   sportsclubUuids: string[];
   missingClubSlugs: string[];
 } {

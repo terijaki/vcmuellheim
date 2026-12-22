@@ -31,7 +31,9 @@ export type EventFormInitialData = {
   shifts: ShiftFormValue[];
 };
 
-export function buildTemplateData(source: VolunteerEvent): EventFormInitialData {
+export function buildTemplateData(
+  source: VolunteerEvent,
+): EventFormInitialData {
   return {
     _sourceId: source.id,
     title: source.title,

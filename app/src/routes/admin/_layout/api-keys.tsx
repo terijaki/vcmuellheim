@@ -22,7 +22,11 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { adminKeysGuard } from "@webapp/lib/auth-guards";
 import { useNotification } from "@webapp/hooks/useNotification";
-import { createApiKeyFn, deleteApiKeyFn, listApiKeysFn } from "@webapp/server/functions/api-keys";
+import {
+  createApiKeyFn,
+  deleteApiKeyFn,
+  listApiKeysFn,
+} from "@webapp/server/functions/api-keys";
 import { adminListMembersFn } from "@webapp/server/functions/members";
 import dayjs from "dayjs";
 import { Plus, Trash2 } from "lucide-react";
@@ -41,7 +45,8 @@ function ApiKeysPage() {
   const isMobile = useMediaQuery("(max-width: 48em)");
   const notification = useNotification();
   const queryClient = useQueryClient();
-  const [createOpened, { open: openCreate, close: closeCreate }] = useDisclosure(false);
+  const [createOpened, { open: openCreate, close: closeCreate }] =
+    useDisclosure(false);
   const [label, setLabel] = useState("");
   const [memberId, setMemberId] = useState<string | null>(null);
   const [scopes, setScopes] = useState<string[]>(["news"]);
@@ -64,7 +69,8 @@ function ApiKeysPage() {
   );
 
   const createMutation = useMutation({
-    mutationFn: (data: Parameters<typeof createApiKeyFn>[0]["data"]) => createApiKeyFn({ data }),
+    mutationFn: (data: Parameters<typeof createApiKeyFn>[0]["data"]) =>
+      createApiKeyFn({ data }),
     onSuccess: async (result) => {
       await queryClient.invalidateQueries({ queryKey: ["api-keys"] });
       closeCreate();
@@ -75,7 +81,10 @@ function ApiKeysPage() {
     },
     onError: (error) => {
       notification.error({
-        message: error instanceof Error ? error.message : "Schlüssel konnte nicht erstellt werden",
+        message:
+          error instanceof Error
+            ? error.message
+            : "Schlüssel konnte nicht erstellt werden",
       });
     },
   });
@@ -88,7 +97,10 @@ function ApiKeysPage() {
     },
     onError: (error) => {
       notification.error({
-        message: error instanceof Error ? error.message : "Schlüssel konnte nicht gelöscht werden",
+        message:
+          error instanceof Error
+            ? error.message
+            : "Schlüssel konnte nicht gelöscht werden",
       });
     },
   });
@@ -112,7 +124,11 @@ function ApiKeysPage() {
     <Stack gap="lg">
       <Group justify="space-between">
         <Title order={2}>API-Schlüssel</Title>
-        <Button onClick={openCreate} leftSection={<Plus size={16} />} visibleFrom="sm">
+        <Button
+          onClick={openCreate}
+          leftSection={<Plus size={16} />}
+          visibleFrom="sm"
+        >
           Schlüssel erstellen
         </Button>
         <ActionIcon
@@ -126,10 +142,14 @@ function ApiKeysPage() {
         </ActionIcon>
       </Group>
       <Text c="dimmed" size="sm">
-        Jeder Schlüssel gehört zu einem Mitglied, hat einen oder mehrere feste Bereiche und läuft
-        nach einem Jahr ab. Die Bereiche können nicht geändert werden. Die HTTP-Schnittstelle ist
-        als{" "}
-        <Anchor href="/api/admin/openapi.json" target="_blank" rel="noopener noreferrer">
+        Jeder Schlüssel gehört zu einem Mitglied, hat einen oder mehrere feste
+        Bereiche und läuft nach einem Jahr ab. Die Bereiche können nicht
+        geändert werden. Die HTTP-Schnittstelle ist als{" "}
+        <Anchor
+          href="/api/admin/openapi.json"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           OpenAPI-Spezifikation
         </Anchor>{" "}
         dokumentiert.
@@ -162,7 +182,9 @@ function ApiKeysPage() {
                   <ApiKeyTableRow
                     key={apiKey.id}
                     apiKey={apiKey}
-                    memberName={memberNames.get(apiKey.memberId) ?? apiKey.memberId}
+                    memberName={
+                      memberNames.get(apiKey.memberId) ?? apiKey.memberId
+                    }
                     onDelete={() => confirmDelete(apiKey)}
                   />
                 ))}
@@ -225,7 +247,11 @@ function ApiKeysPage() {
             <Button
               onClick={submitCreate}
               loading={createMutation.isPending}
-              disabled={!label.trim() || !memberId || scopes.filter(isApiKeyScope).length === 0}
+              disabled={
+                !label.trim() ||
+                !memberId ||
+                scopes.filter(isApiKeyScope).length === 0
+              }
             >
               Erstellen
             </Button>
@@ -245,14 +271,16 @@ function ApiKeysPage() {
       >
         <Stack>
           <Text>
-            Dieser Schlüssel wird nur einmal angezeigt. Speichere ihn jetzt. Er kann später nicht
-            wieder angezeigt werden.
+            Dieser Schlüssel wird nur einmal angezeigt. Speichere ihn jetzt. Er
+            kann später nicht wieder angezeigt werden.
           </Text>
           <TextInput readOnly value={createdToken ?? ""} ff="monospace" />
           <Group justify="flex-end">
             <CopyButton value={createdToken ?? ""}>
               {({ copied, copy }) => (
-                <Button onClick={copy}>{copied ? "Kopiert" : "Kopieren"}</Button>
+                <Button onClick={copy}>
+                  {copied ? "Kopiert" : "Kopieren"}
+                </Button>
               )}
             </CopyButton>
           </Group>
@@ -275,7 +303,10 @@ function isApiKeyScope(value: string): value is ApiKeyScope {
 }
 
 function scopeLabel(scope: ApiKeyScope): string {
-  return API_KEY_SCOPE_OPTIONS.find((option) => option.value === scope)?.label ?? scope;
+  return (
+    API_KEY_SCOPE_OPTIONS.find((option) => option.value === scope)?.label ??
+    scope
+  );
 }
 
 function ScopeBadges({ scopes }: { scopes: PublicApiKey["scope"] }) {
@@ -324,7 +355,9 @@ function ApiKeyTableRow({
         </Group>
       </Table.Td>
       <Table.Td>
-        {apiKey.lastUsedAt ? dayjs(apiKey.lastUsedAt).format("DD.MM.YYYY HH:mm") : "—"}
+        {apiKey.lastUsedAt
+          ? dayjs(apiKey.lastUsedAt).format("DD.MM.YYYY HH:mm")
+          : "—"}
       </Table.Td>
       <Table.Td>
         <ActionIcon
@@ -381,11 +414,17 @@ function ApiKeyCard({
         <Text size="sm" ff="monospace">
           Präfix: {apiKey.prefix}
         </Text>
-        <Text size="sm">Erstellt: {dayjs(apiKey.createdAt).format("DD.MM.YYYY")}</Text>
-        <Text size="sm">Gültig bis: {dayjs(apiKey.expiresAt).format("DD.MM.YYYY")}</Text>
+        <Text size="sm">
+          Erstellt: {dayjs(apiKey.createdAt).format("DD.MM.YYYY")}
+        </Text>
+        <Text size="sm">
+          Gültig bis: {dayjs(apiKey.expiresAt).format("DD.MM.YYYY")}
+        </Text>
         <Text size="sm">
           Zuletzt verwendet:{" "}
-          {apiKey.lastUsedAt ? dayjs(apiKey.lastUsedAt).format("DD.MM.YYYY HH:mm") : "—"}
+          {apiKey.lastUsedAt
+            ? dayjs(apiKey.lastUsedAt).format("DD.MM.YYYY HH:mm")
+            : "—"}
         </Text>
       </Stack>
     </Card>
