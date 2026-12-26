@@ -121,8 +121,6 @@ Unlike `BunTimeStack`, this stack **is** part of `cdk deploy --all` (and GitHub 
 
 `WebAppStack` and `MediaStack` each read this SSM parameter directly in `eu-central-1`, after `CloudFrontCertificateStack` has deployed. `DnsStack` does not export the certificate ARN.
 
-An earlier version of this change exported the certificate ARN from `DnsStack`. The deployment workflow runs `bun ./scripts/migrate-cloudfront-certificate-export.ts` before `cdk deploy --all`. If that legacy export exists, the script updates the existing consumer stacks first so they stop importing it; the subsequent full deployment then removes the export. Run the same script before a local deployment of an environment that still has the legacy export.
-
 **Prerequisite:** CDK bootstrap in `us-east-1` for both the prod and dev accounts (in addition to `eu-central-1`):
 
 ```sh
