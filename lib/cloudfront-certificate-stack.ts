@@ -73,7 +73,6 @@ export class CloudFrontCertificateStack extends cdk.Stack {
       .defaultChild as acm.CfnCertificate;
     cfnCertificate.applyRemovalPolicy(cdk.RemovalPolicy.RETAIN);
 
-    // Native SSM in us-east-1 (same region as this stack) for discoverability.
     // Consumers in the app region read the mirrored parameter below.
     new cdk.CfnOutput(this, "CertificateArn", {
       value: this.certificate.certificateArn,
@@ -91,27 +90,23 @@ export class CloudFrontCertificateStack extends cdk.Stack {
         Value: this.certificate.certificateArn,
         Type: "String",
         Overwrite: true,
+        Description: "us-east-1 ACM certificate ARN for CloudFront",
       },
       physicalResourceId: cr.PhysicalResourceId.of(
         `PutCloudFrontCertArn-${props.consumerRegion}`,
       ),
     };
 
+    // Retain the shared SSM parameter together with the retained certificate.
+    // CloudFormation deletes old resources during cleanup, after their
+    // replacements have written the same parameter.
     new cr.AwsCustomResource(this, "PublishCertificateArnToAppRegion", {
       onCreate: putParameterCall,
       onUpdate: putParameterCall,
-      onDelete: {
-        service: "SSM",
-        action: "deleteParameter",
-        region: props.consumerRegion,
-        parameters: {
-          Name: parameterName,
-        },
-        ignoreErrorCodesMatching: "ParameterNotFound",
-      },
+      removalPolicy: cdk.RemovalPolicy.RETAIN,
       policy: cr.AwsCustomResourcePolicy.fromStatements([
         new iam.PolicyStatement({
-          actions: ["ssm:PutParameter", "ssm:DeleteParameter"],
+          actions: ["ssm:PutParameter"],
           resources: [
             `arn:aws:ssm:${props.consumerRegion}:${this.account}:parameter${parameterName}`,
           ],

@@ -55,9 +55,12 @@ describe("CloudFrontCertificateStack", () => {
     const template = Template.fromStack(stack);
     const resources = template.findResources("Custom::AWS");
     const customResource = Object.values(resources)[0] as {
+      DeletionPolicy?: string;
+      UpdateReplacePolicy?: string;
       Properties: {
         Create: { "Fn::Join": [string, unknown[]] };
-        Delete: string;
+        Update: { "Fn::Join": [string, unknown[]] };
+        Delete?: string;
       };
     };
 
@@ -70,9 +73,16 @@ describe("CloudFrontCertificateStack", () => {
     );
     expect(createJoin[1].join("")).toContain('"Overwrite":true');
 
-    expect(customResource.Properties.Delete).toContain("deleteParameter");
-    expect(customResource.Properties.Delete).toContain(
-      CLOUDFRONT_CERTIFICATE_ARN_SSM_NAME,
+    // Updates republish the ARN, and removing this publisher preserves the
+    // shared parameter used by consumer stacks.
+    expect(customResource.Properties.Update).toEqual(
+      customResource.Properties.Create,
+    );
+    expect(customResource.Properties.Delete).toBeUndefined();
+    expect(customResource.DeletionPolicy).toBe("Retain");
+    expect(customResource.UpdateReplacePolicy).toBe("Retain");
+    expect(JSON.stringify(template.toJSON())).not.toContain(
+      "ssm:DeleteParameter",
     );
   });
 
