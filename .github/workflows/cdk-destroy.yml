@@ -60,10 +60,12 @@ jobs:
         env:
           CDK_ENVIRONMENT: dev
           CDK_BRANCH_OVERWRITE: ${{ steps.branch.outputs.branch }}
+          # Excludes account-scoped stacks (CloudFrontCertificateStack, BunTimeStack)
+          # from the synth so shared resources are never torn down with the branch.
           CDK_DESTROY: "true"
           BRANCH_NAME: ${{ steps.branch.outputs.branch }}
         run: |
-          echo "Destroying all stacks for branch: ${BRANCH_NAME}"
+          echo "Destroying branch-scoped stacks for branch: ${BRANCH_NAME}"
           bunx cdk destroy --all --force --concurrency 4
 
       - name: Add destroy summary
@@ -77,7 +79,8 @@ jobs:
           echo "| **Branch** | \`${BRANCH_NAME}\` |" >> $GITHUB_STEP_SUMMARY
           echo "| **Region** | eu-central-1 |" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "All AWS CDK stacks for this branch have been destroyed." >> $GITHUB_STEP_SUMMARY
+          echo "Branch-scoped AWS CDK stacks for this branch have been destroyed." >> $GITHUB_STEP_SUMMARY
+          echo "Account-scoped stacks (CloudFront certificate, Bun runtime layer) were not included and remain." >> $GITHUB_STEP_SUMMARY
 
   comment-on-deployment:
     if: failure()

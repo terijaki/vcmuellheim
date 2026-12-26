@@ -113,6 +113,14 @@ bun run cdk:deploy:buntime:prod
 
 `BunTimeStack` is **not** part of `cdk deploy --all` or GitHub Actions. Feature-branch destroy workflows never include it. The layer ARN is stored in SSM at `/vcmuellheim/lambda/buntime-arn`. After buntime exists, deploy MediaStack and WebAppStack together so the webapp can invoke `vcm-bun-image-processor-*`.
 
+## CloudFront ACM certificate (us-east-1)
+
+CloudFront requires ACM certificates in `us-east-1`. `CloudFrontCertificateStack` creates a DNS-validated certificate (apex + wildcard) for the environment hosted zone and publishes the ARN to app-region SSM at `/vcmuellheim/acm/cloudfront-certificate-arn`. Route 53 hosted zones stay manually created and imported by ID so nameservers remain stable.
+
+- Included in `cdk deploy --all` (account-scoped name: `CloudFrontCertificateStack-Dev` / `-Prod`, termination protection on).
+- Excluded when `CDK_DESTROY=true` so PR/branch cleanup never deletes the shared certificate or its validation CNAMEs.
+- Prerequisite: bootstrap CDK in `us-east-1` once per account (`bunx cdk bootstrap aws://ACCOUNT/us-east-1`).
+
 ## GitHub Actions / CI
 
 ### How deployments work
@@ -122,7 +130,7 @@ bun run cdk:deploy:buntime:prod
 | `main`    | prod        | `AWS_ROLE_ARN_PROD` |
 | any other | dev         | `AWS_ROLE_ARN_DEV`  |
 
-Feature-branch deploys create branch-scoped app stacks only. **Budget** and **Monitoring** stacks are account-baseline resources and deploy for prod and shared dev (`main`) — not per feature branch.
+Feature-branch deploys create branch-scoped app stacks plus the shared **CloudFrontCertificateStack** (account-scoped, never destroyed with the branch). **Budget** and **Monitoring** stacks are account-baseline resources and deploy for prod and shared dev (`main`) — not per feature branch.
 
 Deployments use OIDC — no long-lived access keys. The trust policies are in:
 

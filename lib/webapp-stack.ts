@@ -31,6 +31,7 @@ import * as s3 from "aws-cdk-lib/aws-s3";
 import * as s3deploy from "aws-cdk-lib/aws-s3-deployment";
 import type { Construct } from "constructs";
 import { Club } from "@project.config";
+import { importCloudFrontCertificateFromSsm } from "./cloudfront-certificate";
 import { buildWwwToApexRedirectFunctionCode } from "./cloudfront/www-to-apex-redirect";
 import {
   CONTENT_TABLE_ENV_VAR,
@@ -319,6 +320,12 @@ export class WebAppStack extends cdk.Stack {
     const s3Origin =
       origins.S3BucketOrigin.withOriginAccessControl(assetsBucket);
 
+    // Prefer an explicit cert (tests); otherwise import the account-scoped
+    // CloudFront cert from app-region SSM when a custom domain is used.
+    const cloudFrontCertificate =
+      props.cloudFrontCertificate ??
+      (props.hostedZone ? importCloudFrontCertificateFromSsm(this) : undefined);
+
     this.distribution = new cloudfront.Distribution(
       this,
       "WebAppDistribution",
@@ -446,10 +453,10 @@ export class WebAppStack extends cdk.Stack {
         comment: isProd
           ? "VCM WebApp (Prod)"
           : `VCM WebApp (${environment}${branchSuffix})`,
-        ...(props.cloudFrontCertificate && props.hostedZone
+        ...(cloudFrontCertificate && props.hostedZone
           ? {
               domainNames: webappDomainAliases,
-              certificate: props.cloudFrontCertificate,
+              certificate: cloudFrontCertificate,
             }
           : {}),
       },
@@ -474,7 +481,7 @@ export class WebAppStack extends cdk.Stack {
     }
 
     // ── DNS record ─────────────────────────────────────────────────────────
-    if (props.hostedZone && props.cloudFrontCertificate) {
+    if (props.hostedZone && cloudFrontCertificate) {
       new route53.ARecord(this, "WebAppARecord", {
         zone: props.hostedZone,
         recordName: webappDomain,

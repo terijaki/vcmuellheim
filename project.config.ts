@@ -39,19 +39,17 @@ export const DNS = {
   prod: {
     hostedZoneId: "Z07941341PJZD0BLY5RYX" as const,
     hostedZoneName: "vcmuellheim.de" as const,
+    /** Regional ACM certificate (eu-central-1) for API Gateway — still manual. */
     certificateArn:
       "arn:aws:acm:eu-central-1:041632640830:certificate/049df86f-2947-466c-b967-095e95787365" as const,
-    cloudFrontCertificateArn:
-      "arn:aws:acm:us-east-1:041632640830:certificate/2488548d-c3fd-457c-b12b-79124df49ae6" as const,
   },
   // Development DNS (new.vcmuellheim.de subdomain)
   dev: {
     hostedZoneId: "Z03321631DB0YW48LDV0Z" as const,
     hostedZoneName: "new.vcmuellheim.de" as const,
+    /** Regional ACM certificate (eu-central-1) for API Gateway — still manual. */
     certificateArn:
       "arn:aws:acm:eu-central-1:418553863544:certificate/10ad4348-defc-4490-a8f2-e6a2809536b6" as const,
-    cloudFrontCertificateArn:
-      "arn:aws:acm:us-east-1:418553863544:certificate/6de199cf-4cf8-4833-aa5e-bae58f3fe6a7" as const,
   },
 } as const;
 

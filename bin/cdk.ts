@@ -1,12 +1,20 @@
 import "varlock/auto-load";
 import { ENV } from "varlock/env";
-import { shouldDeployAccountOpsStacks } from "@utils/cdk-deploy";
+import {
+  shouldDeployAccountOpsStacks,
+  shouldDeployCloudFrontCertificateStack,
+} from "@utils/cdk-deploy";
+import {
+  CLOUDFRONT_CERTIFICATE_REGION,
+  getCloudFrontCertificateStackName,
+} from "@utils/cloudfront-certificate";
 import { getSanitizedBranch } from "@utils/git";
 import { getCdkNaming } from "@utils/cdk-naming";
 import * as cdk from "aws-cdk-lib";
 import { DNS } from "@/project.config";
 import { BudgetStack } from "../lib/budget-stack";
 import { BunTimeStack } from "../lib/buntime-stack";
+import { CloudFrontCertificateStack } from "../lib/cloudfront-certificate-stack";
 import { ContentDbStack } from "../lib/content-db-stack";
 import { DnsStack } from "../lib/dns-stack";
 import { MailStack } from "../lib/mail-stack";
@@ -21,13 +29,18 @@ const app = new cdk.App();
 const environment = ENV.CDK_ENVIRONMENT || "dev";
 const isProd = environment === "prod";
 const deployBuntime = process.env.CDK_DEPLOY_BUNTIME === "true";
+const isDestroy = process.env.CDK_DESTROY === "true";
+const appRegion = process.env.CDK_REGION || "eu-central-1";
 
 const branch = getSanitizedBranch();
 const deployAccountOpsStacks = shouldDeployAccountOpsStacks({ isProd, branch });
+const deployCloudFrontCertificate = shouldDeployCloudFrontCertificateStack({
+  isDestroy,
+});
 
 const commonStackProps = {
   env: {
-    region: process.env.CDK_REGION || "eu-central-1",
+    region: appRegion,
   },
   tags: {
     Environment: environment,
@@ -62,17 +75,45 @@ if (deployBuntime) {
   const monitoringStackName = stackName("MonitoringStack");
   const mailStackName = stackName("MailStack");
 
+  const hostedZoneId = isProd ? DNS.prod.hostedZoneId : DNS.dev.hostedZoneId;
+  const hostedZoneName = isProd
+    ? DNS.prod.hostedZoneName
+    : DNS.dev.hostedZoneName;
+
+  let cloudFrontCertificateStack: CloudFrontCertificateStack | undefined;
+  if (deployCloudFrontCertificate) {
+    const cloudFrontCertificateStackName =
+      getCloudFrontCertificateStackName(isProd);
+    cloudFrontCertificateStack = new CloudFrontCertificateStack(
+      app,
+      cloudFrontCertificateStackName,
+      {
+        env: {
+          region: CLOUDFRONT_CERTIFICATE_REGION,
+        },
+        tags: commonStackProps.tags,
+        description: `CloudFront ACM certificate us-east-1 (${environment}, account-scoped)`,
+        hostedZoneId,
+        hostedZoneName,
+        consumerRegion: appRegion,
+        stackProps: { environment },
+        terminationProtection: true,
+      },
+    );
+  } else {
+    console.warn(
+      "⚠️  Skipping CloudFrontCertificateStack during destroy — account-scoped shared certificate must be retained.",
+    );
+  }
+
   const dnsStack = new DnsStack(app, dnsStackName, {
     ...commonStackProps,
     description: `DNS & Route53 (${envLabel})`,
-    hostedZoneId: isProd ? DNS.prod.hostedZoneId : DNS.dev.hostedZoneId,
-    hostedZoneName: isProd ? DNS.prod.hostedZoneName : DNS.dev.hostedZoneName,
+    hostedZoneId,
+    hostedZoneName,
     regionalCertificateArn: isProd
       ? DNS.prod.certificateArn
       : DNS.dev.certificateArn,
-    cloudFrontCertificateArn: isProd
-      ? DNS.prod.cloudFrontCertificateArn
-      : DNS.dev.cloudFrontCertificateArn,
   });
 
   const contentDbStack = new ContentDbStack(app, contentDbStackName, {
@@ -84,7 +125,6 @@ if (deployBuntime) {
     ...commonStackProps,
     description: `Media Storage (S3) (${envLabel})`,
     hostedZone: dnsStack.hostedZone,
-    cloudFrontCertificate: dnsStack.cloudFrontCertificate,
   });
 
   const socialMediaStack = new SocialMediaStack(app, socialMediaStackName, {
@@ -106,9 +146,14 @@ if (deployBuntime) {
     mediaBucketName: mediaStack.bucketName,
     mediaCloudFrontUrl: mediaStack.cloudFrontUrl,
     hostedZone: dnsStack.hostedZone,
-    cloudFrontCertificate: dnsStack.cloudFrontCertificate,
     imageProcessorFunctionName: mediaStack.imageProcessorFunctionName,
   });
+
+  // Ensure CloudFront/Media wait for the shared cert + SSM publish on first deploy.
+  if (cloudFrontCertificateStack) {
+    mediaStack.addStackDependency(cloudFrontCertificateStack);
+    webappStack.addStackDependency(cloudFrontCertificateStack);
+  }
 
   // Budget monitoring - requires email for alerts
   const budgetEmail = ENV.CDK_BUDGET_ALERT_EMAIL;

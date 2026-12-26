@@ -11,6 +11,7 @@ import * as route53Targets from "aws-cdk-lib/aws-route53-targets";
 import * as s3 from "aws-cdk-lib/aws-s3";
 import type { Construct } from "constructs";
 import { Club } from "@/project.config";
+import { importCloudFrontCertificateFromSsm } from "./cloudfront-certificate";
 import { VcmBunFunction } from "./construct/vcm-bun-function";
 import { buildLambdaFunctionName } from "@utils/lambda-names";
 
@@ -89,6 +90,14 @@ export class MediaStack extends cdk.Stack {
     // dev policy would be one more per feature branch.
     const cachePolicy = cloudfront.CachePolicy.CACHING_OPTIMIZED;
 
+    // Prefer an explicit cert (tests); otherwise import the account-scoped
+    // CloudFront cert from app-region SSM when a custom domain is used.
+    const cloudFrontCertificate =
+      props?.cloudFrontCertificate ??
+      (props?.hostedZone
+        ? importCloudFrontCertificateFromSsm(this)
+        : undefined);
+
     this.distribution = new cloudfront.Distribution(this, "MediaDistribution", {
       defaultBehavior: {
         origin: origins.S3BucketOrigin.withOriginAccessControl(this.bucket),
@@ -102,16 +111,16 @@ export class MediaStack extends cdk.Stack {
       comment: isProd
         ? "VCM Media Distribution (Prod)"
         : "VCM Media Distribution (Dev)",
-      ...(props?.cloudFrontCertificate && props?.hostedZone
+      ...(cloudFrontCertificate && props?.hostedZone
         ? {
             domainNames: [mediaDomain],
-            certificate: props.cloudFrontCertificate,
+            certificate: cloudFrontCertificate,
           }
         : {}),
     });
 
     // Create A record for media subdomain if hosted zone provided
-    if (props?.hostedZone && props?.cloudFrontCertificate) {
+    if (props?.hostedZone && cloudFrontCertificate) {
       new route53.ARecord(this, "MediaARecord", {
         zone: props.hostedZone,
         recordName: mediaDomain,
