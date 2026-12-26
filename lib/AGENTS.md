@@ -12,6 +12,7 @@ This file provides instructions specific to the `lib/` directory, which contains
   - `lib/social-media-stack.ts` — Behold Instagram feed sync (Lambda + social DynamoDB table)
   - `lib/media-stack.ts` — S3 bucket + CloudFront distribution for media assets; Bun image processor Lambda
   - `lib/buntime-stack.ts` — Account-scoped Bun 1.4 Lambda runtime layer (deploy once per environment)
+  - `lib/cloudfront-certificate-stack.ts` — Account-scoped us-east-1 ACM cert for CloudFront (DNS-validated via Route 53; included in `cdk deploy --all`, omitted on destroy)
   - `lib/dns-stack.ts` — Route53 hosted zones and DNS records
   - `lib/monitoring-stack.ts` — CloudWatch alarms and SNS topics (production only)
   - `lib/budget-stack.ts` — AWS Billing and cost alerts (prod + shared-dev only)
@@ -21,8 +22,8 @@ This file provides instructions specific to the `lib/` directory, which contains
 ## Key files to reference
 
 - CDK entry: `bin/cdk.ts`
-- Account-baseline stacks: `BudgetStack` deploys for **prod** and **shared dev** (`main` / empty sanitized branch) only — not on feature-branch deploys. `MonitoringStack` deploys for **prod** only. See `shouldDeployAccountOpsStacks` in `utils/cdk-deploy.ts`.
-- Active stacks: `lib/webapp-stack.ts`, `lib/content-db-stack.ts`, `lib/sams-stack.ts`, `lib/social-media-stack.ts`, `lib/media-stack.ts`, `lib/buntime-stack.ts`, `lib/dns-stack.ts`, `lib/monitoring-stack.ts`, `lib/budget-stack.ts`
+- Account-baseline stacks: `BudgetStack` deploys for **prod** and **shared dev** (`main` / empty sanitized branch) only — not on feature-branch deploys. `MonitoringStack` deploys for **prod** only. See `shouldDeployAccountOpsStacks` in `utils/cdk-deploy.ts`. `CloudFrontCertificateStack` is account-scoped (us-east-1), included in every `cdk deploy --all`, and omitted when `CDK_DESTROY=true` — see `shouldDeployCloudFrontCertificateStack`.
+- Active stacks: `lib/webapp-stack.ts`, `lib/content-db-stack.ts`, `lib/sams-stack.ts`, `lib/social-media-stack.ts`, `lib/media-stack.ts`, `lib/buntime-stack.ts`, `lib/cloudfront-certificate-stack.ts`, `lib/dns-stack.ts`, `lib/monitoring-stack.ts`, `lib/budget-stack.ts`
 - DB client: `lib/db/client.ts` (DynamoDB DocumentClient)
 - DB schemas: `lib/db/schemas.ts` (Zod schemas for all entities)
 - DB repositories: `lib/db/repositories.ts` (repository pattern for CRUD + queries)

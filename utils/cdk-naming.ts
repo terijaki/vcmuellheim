@@ -43,3 +43,17 @@ export function getCdkNaming(isProd: boolean, branch: string) {
     envLabel: `dev${devBranchSuffix}` as `dev-${string}`,
   };
 }
+
+/**
+ * Account-scoped stack name (never branch-suffixed).
+ *
+ * Used for shared resources such as BunTime and the CloudFront ACM certificate.
+ */
+export function getAccountScopedStackName<T extends string>(
+  base: T,
+  isProd: boolean,
+): `${T}-Prod` | `${T}-Dev` {
+  return isProd
+    ? (`${base}-Prod` as `${T}-Prod`)
+    : (`${base}-Dev` as `${T}-Dev`);
+}

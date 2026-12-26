@@ -33,25 +33,25 @@ export const Instagram = {
 export const Sentry = {
   dsn: "https://fa39728bab836eac8258598505b891fe@o4509428230979584.ingest.de.sentry.io/4509428234322000" as const,
 };
-/** AWS DNS resources (manually created in AWS Console, environment-specific). */
+/** AWS DNS resources (environment-specific). Hosted zones and regional ACM stay manual. */
 export const DNS = {
   // Production DNS (root domain vcmuellheim.de)
   prod: {
+    accountId: "041632640830" as const,
     hostedZoneId: "Z07941341PJZD0BLY5RYX" as const,
     hostedZoneName: "vcmuellheim.de" as const,
+    /** Regional (eu-central-1) ACM certificate — still created manually. */
     certificateArn:
       "arn:aws:acm:eu-central-1:041632640830:certificate/049df86f-2947-466c-b967-095e95787365" as const,
-    cloudFrontCertificateArn:
-      "arn:aws:acm:us-east-1:041632640830:certificate/2488548d-c3fd-457c-b12b-79124df49ae6" as const,
   },
   // Development DNS (new.vcmuellheim.de subdomain)
   dev: {
+    accountId: "418553863544" as const,
     hostedZoneId: "Z03321631DB0YW48LDV0Z" as const,
     hostedZoneName: "new.vcmuellheim.de" as const,
+    /** Regional (eu-central-1) ACM certificate — still created manually. */
     certificateArn:
       "arn:aws:acm:eu-central-1:418553863544:certificate/10ad4348-defc-4490-a8f2-e6a2809536b6" as const,
-    cloudFrontCertificateArn:
-      "arn:aws:acm:us-east-1:418553863544:certificate/6de199cf-4cf8-4833-aa5e-bae58f3fe6a7" as const,
   },
 } as const;
 

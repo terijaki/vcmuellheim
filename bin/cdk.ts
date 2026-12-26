@@ -1,12 +1,20 @@
 import "varlock/auto-load";
 import { ENV } from "varlock/env";
-import { shouldDeployAccountOpsStacks } from "@utils/cdk-deploy";
+import {
+  shouldDeployAccountOpsStacks,
+  shouldDeployCloudFrontCertificateStack,
+} from "@utils/cdk-deploy";
 import { getSanitizedBranch } from "@utils/git";
-import { getCdkNaming } from "@utils/cdk-naming";
+import { getAccountScopedStackName, getCdkNaming } from "@utils/cdk-naming";
+import {
+  APP_HOME_REGION,
+  CLOUDFRONT_CERTIFICATE_REGION,
+} from "@utils/cloudfront-certificate";
 import * as cdk from "aws-cdk-lib";
 import { DNS } from "@/project.config";
 import { BudgetStack } from "../lib/budget-stack";
 import { BunTimeStack } from "../lib/buntime-stack";
+import { CloudFrontCertificateStack } from "../lib/cloudfront-certificate-stack";
 import { ContentDbStack } from "../lib/content-db-stack";
 import { DnsStack } from "../lib/dns-stack";
 import { MailStack } from "../lib/mail-stack";
@@ -21,13 +29,21 @@ const app = new cdk.App();
 const environment = ENV.CDK_ENVIRONMENT || "dev";
 const isProd = environment === "prod";
 const deployBuntime = process.env.CDK_DEPLOY_BUNTIME === "true";
+const isDestroy = process.env.CDK_DESTROY === "true";
 
 const branch = getSanitizedBranch();
 const deployAccountOpsStacks = shouldDeployAccountOpsStacks({ isProd, branch });
+const deployCloudFrontCertificate = shouldDeployCloudFrontCertificateStack({
+  isDestroy,
+});
+
+const account = isProd ? DNS.prod.accountId : DNS.dev.accountId;
+const dnsConfig = isProd ? DNS.prod : DNS.dev;
 
 const commonStackProps = {
   env: {
-    region: process.env.CDK_REGION || "eu-central-1",
+    account,
+    region: process.env.CDK_REGION || APP_HOME_REGION,
   },
   tags: {
     Environment: environment,
@@ -41,7 +57,7 @@ const commonStackProps = {
 };
 
 if (deployBuntime) {
-  const bunTimeStackName = isProd ? "BunTimeStack-Prod" : "BunTimeStack-Dev";
+  const bunTimeStackName = getAccountScopedStackName("BunTimeStack", isProd);
   new BunTimeStack(app, bunTimeStackName, {
     ...commonStackProps,
     description: `Bun ${environment} Lambda runtime layer (account-scoped)`,
@@ -62,19 +78,43 @@ if (deployBuntime) {
   const monitoringStackName = stackName("MonitoringStack");
   const mailStackName = stackName("MailStack");
 
+  // Account-scoped us-east-1 CloudFront certificate (shared across feature branches).
+  // Skipped on destroy so `cdk destroy --all` never tears it down.
+  let cloudFrontCertificateStack: CloudFrontCertificateStack | undefined;
+  if (deployCloudFrontCertificate) {
+    const cloudFrontCertificateStackName = getAccountScopedStackName(
+      "CloudFrontCertificateStack",
+      isProd,
+    );
+    cloudFrontCertificateStack = new CloudFrontCertificateStack(
+      app,
+      cloudFrontCertificateStackName,
+      {
+        env: {
+          account,
+          region: CLOUDFRONT_CERTIFICATE_REGION,
+        },
+        // Keep shared stack tags identical across branches to avoid unnecessary updates.
+        tags: {
+          Environment: environment,
+          ManagedBy: "AWS CDK",
+        },
+        description: `CloudFront ACM certificate us-east-1 (${environment}, account-scoped)`,
+        hostedZoneId: dnsConfig.hostedZoneId,
+        hostedZoneName: dnsConfig.hostedZoneName,
+        stackProps: { environment },
+        terminationProtection: true,
+      },
+    );
+  }
+
   const dnsStack = new DnsStack(app, dnsStackName, {
     ...commonStackProps,
     description: `DNS & Route53 (${envLabel})`,
-    hostedZoneId: isProd ? DNS.prod.hostedZoneId : DNS.dev.hostedZoneId,
-    hostedZoneName: isProd ? DNS.prod.hostedZoneName : DNS.dev.hostedZoneName,
-    regionalCertificateArn: isProd
-      ? DNS.prod.certificateArn
-      : DNS.dev.certificateArn,
-    cloudFrontCertificateArn: isProd
-      ? DNS.prod.cloudFrontCertificateArn
-      : DNS.dev.cloudFrontCertificateArn,
+    hostedZoneId: dnsConfig.hostedZoneId,
+    hostedZoneName: dnsConfig.hostedZoneName,
+    regionalCertificateArn: dnsConfig.certificateArn,
   });
-
   const contentDbStack = new ContentDbStack(app, contentDbStackName, {
     ...commonStackProps,
     description: `Content Database Tables (${envLabel})`,
@@ -84,8 +124,11 @@ if (deployBuntime) {
     ...commonStackProps,
     description: `Media Storage (S3) (${envLabel})`,
     hostedZone: dnsStack.hostedZone,
-    cloudFrontCertificate: dnsStack.cloudFrontCertificate,
   });
+  mediaStack.addStackDependency(dnsStack);
+  if (cloudFrontCertificateStack) {
+    mediaStack.node.addDependency(cloudFrontCertificateStack);
+  }
 
   const socialMediaStack = new SocialMediaStack(app, socialMediaStackName, {
     ...commonStackProps,
@@ -106,9 +149,12 @@ if (deployBuntime) {
     mediaBucketName: mediaStack.bucketName,
     mediaCloudFrontUrl: mediaStack.cloudFrontUrl,
     hostedZone: dnsStack.hostedZone,
-    cloudFrontCertificate: dnsStack.cloudFrontCertificate,
     imageProcessorFunctionName: mediaStack.imageProcessorFunctionName,
   });
+  webappStack.addStackDependency(dnsStack);
+  if (cloudFrontCertificateStack) {
+    webappStack.node.addDependency(cloudFrontCertificateStack);
+  }
 
   // Budget monitoring - requires email for alerts
   const budgetEmail = ENV.CDK_BUDGET_ALERT_EMAIL;

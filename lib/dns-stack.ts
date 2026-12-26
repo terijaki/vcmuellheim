@@ -8,11 +8,10 @@ export interface DnsStackProps extends cdk.StackProps {
   hostedZoneId: string;
   hostedZoneName: string;
   regionalCertificateArn: string; // Certificate in eu-central-1 for API Gateway
-  cloudFrontCertificateArn?: string; // Certificate in us-east-1 for CloudFront
 }
 
 /**
- * DNS Stack - References manually created Route53 and ACM resources
+ * DNS Stack - References manually created Route53 and regional ACM resources
  *
  * These resources are shared across all environments (prod, dev, dev-feature)
  * and should be created manually in the AWS Console:
@@ -25,7 +24,6 @@ export interface DnsStackProps extends cdk.StackProps {
 export class DnsStack extends cdk.Stack {
   public readonly hostedZone: route53.IHostedZone;
   public readonly regionalCertificate: acm.ICertificate;
-  public readonly cloudFrontCertificate: acm.ICertificate | undefined;
 
   constructor(scope: Construct, id: string, props: DnsStackProps) {
     super(scope, id, props);
@@ -46,14 +44,5 @@ export class DnsStack extends cdk.Stack {
       "RegionalCertificate",
       props.regionalCertificateArn,
     );
-
-    // Import CloudFront certificate if provided (must be in us-east-1)
-    this.cloudFrontCertificate = props.cloudFrontCertificateArn
-      ? acm.Certificate.fromCertificateArn(
-          this,
-          "CloudFrontCertificate",
-          props.cloudFrontCertificateArn,
-        )
-      : undefined;
   }
 }
