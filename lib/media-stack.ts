@@ -11,6 +11,7 @@ import * as route53Targets from "aws-cdk-lib/aws-route53-targets";
 import * as s3 from "aws-cdk-lib/aws-s3";
 import type { Construct } from "constructs";
 import { Club } from "@/project.config";
+import { importCloudFrontCertificateFromSsm } from "./cloudfront-certificate";
 import { VcmBunFunction } from "./construct/vcm-bun-function";
 import { buildLambdaFunctionName } from "@utils/lambda-names";
 
@@ -33,6 +34,7 @@ export interface MediaStackProps extends cdk.StackProps {
     branch?: string;
   };
   hostedZone?: route53.IHostedZone;
+  /** Optional certificate override. With a hosted zone, defaults to the shared certificate in SSM. */
   cloudFrontCertificate?: acm.ICertificate; // Must be from us-east-1
 }
 
@@ -54,6 +56,11 @@ export class MediaStack extends cdk.Stack {
     const envPrefix = isProd ? "" : `${environment}${branchSuffix}-`;
     const baseDomain = isProd ? Club.domain : `new.${Club.domain}`;
     const mediaDomain = `${envPrefix}media.${baseDomain}`;
+    const cloudFrontCertificate =
+      props?.cloudFrontCertificate ??
+      (props?.hostedZone
+        ? importCloudFrontCertificateFromSsm(this)
+        : undefined);
 
     // S3 Bucket for media storage
     this.bucketName = computeMediaBucketName(environment, branch);
@@ -102,16 +109,16 @@ export class MediaStack extends cdk.Stack {
       comment: isProd
         ? "VCM Media Distribution (Prod)"
         : "VCM Media Distribution (Dev)",
-      ...(props?.cloudFrontCertificate && props?.hostedZone
+      ...(cloudFrontCertificate && props?.hostedZone
         ? {
             domainNames: [mediaDomain],
-            certificate: props.cloudFrontCertificate,
+            certificate: cloudFrontCertificate,
           }
         : {}),
     });
 
     // Create A record for media subdomain if hosted zone provided
-    if (props?.hostedZone && props?.cloudFrontCertificate) {
+    if (props?.hostedZone && cloudFrontCertificate) {
       new route53.ARecord(this, "MediaARecord", {
         zone: props.hostedZone,
         recordName: mediaDomain,

@@ -115,11 +115,6 @@ if (deployBuntime) {
     hostedZoneName: dnsConfig.hostedZoneName,
     regionalCertificateArn: dnsConfig.certificateArn,
   });
-  if (cloudFrontCertificateStack) {
-    // Ensure home-region SSM mirror exists before branch stacks resolve it
-    dnsStack.node.addDependency(cloudFrontCertificateStack);
-  }
-
   const contentDbStack = new ContentDbStack(app, contentDbStackName, {
     ...commonStackProps,
     description: `Content Database Tables (${envLabel})`,
@@ -129,8 +124,8 @@ if (deployBuntime) {
     ...commonStackProps,
     description: `Media Storage (S3) (${envLabel})`,
     hostedZone: dnsStack.hostedZone,
-    cloudFrontCertificate: dnsStack.cloudFrontCertificate,
   });
+  mediaStack.addStackDependency(dnsStack);
   if (cloudFrontCertificateStack) {
     mediaStack.node.addDependency(cloudFrontCertificateStack);
   }
@@ -154,9 +149,9 @@ if (deployBuntime) {
     mediaBucketName: mediaStack.bucketName,
     mediaCloudFrontUrl: mediaStack.cloudFrontUrl,
     hostedZone: dnsStack.hostedZone,
-    cloudFrontCertificate: dnsStack.cloudFrontCertificate,
     imageProcessorFunctionName: mediaStack.imageProcessorFunctionName,
   });
+  webappStack.addStackDependency(dnsStack);
   if (cloudFrontCertificateStack) {
     webappStack.node.addDependency(cloudFrontCertificateStack);
   }

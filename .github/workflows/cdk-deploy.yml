@@ -84,6 +84,11 @@ jobs:
       - name: CDK Deploy
         if: github.actor != 'dependabot[bot]'
         run: |
+          # Only dev deployed the legacy DnsStack export. Switch existing consumers
+          # to SSM before DnsStack removes that export.
+          if [ "$CDK_ENVIRONMENT" = "dev" ]; then
+            bun ./scripts/migrate-cloudfront-certificate-export.ts
+          fi
           bunx cdk deploy --require-approval never --all --outputs-file cdk-outputs.json --concurrency 4
 
       - name: Run post-deploy DynamoDB migrations
