@@ -1,5 +1,6 @@
-import { describe, it } from "bun:test";
+import { describe, expect, it } from "bun:test";
 import { Template } from "aws-cdk-lib/assertions";
+import { CLOUDFRONT_CERTIFICATE_SSM_NAME } from "@utils/cloudfront-certificate";
 import { DnsStack } from "./dns-stack";
 import { createTestApp } from "./test-helpers";
 
@@ -11,28 +12,31 @@ describe("DnsStack", () => {
       "arn:aws:acm:eu-central-1:123456789012:certificate/test-cert-id",
   };
 
-  it("should create stack without any new resources", () => {
+  it("should create stack without any new resources when ARN override is provided", () => {
     const app = createTestApp();
-    const stack = new DnsStack(app, "TestStack", testProps);
+    const stack = new DnsStack(app, "TestStack", {
+      ...testProps,
+      cloudFrontCertificateArn:
+        "arn:aws:acm:us-east-1:123456789012:certificate/cloudfront-cert-id",
+    });
 
     const template = Template.fromStack(stack);
 
     // DNS stack only imports existing resources, creates no new ones
-    // It should have no Route53 HostedZone resources (only imports)
     template.resourceCountIs("AWS::Route53::HostedZone", 0);
-
-    // It should have no ACM Certificate resources (only imports)
     template.resourceCountIs("AWS::CertificateManager::Certificate", 0);
   });
 
   it("should import hosted zone correctly", () => {
     const app = createTestApp();
-    const stack = new DnsStack(app, "TestStack", testProps);
+    const stack = new DnsStack(app, "TestStack", {
+      ...testProps,
+      cloudFrontCertificateArn:
+        "arn:aws:acm:us-east-1:123456789012:certificate/cloudfront-cert-id",
+    });
 
-    // Access the imported hosted zone
     const hostedZone = stack.hostedZone;
 
-    // Verify hosted zone attributes
     if (hostedZone.hostedZoneId !== "Z1234567890ABC") {
       throw new Error(
         `Expected hosted zone ID Z1234567890ABC, got ${hostedZone.hostedZoneId}`,
@@ -46,14 +50,16 @@ describe("DnsStack", () => {
     }
   });
 
-  it("should import certificate correctly", () => {
+  it("should import regional certificate correctly", () => {
     const app = createTestApp();
-    const stack = new DnsStack(app, "TestStack", testProps);
+    const stack = new DnsStack(app, "TestStack", {
+      ...testProps,
+      cloudFrontCertificateArn:
+        "arn:aws:acm:us-east-1:123456789012:certificate/cloudfront-cert-id",
+    });
 
-    // Access the imported certificate
     const certificate = stack.regionalCertificate;
 
-    // Verify certificate ARN
     if (certificate.certificateArn !== testProps.regionalCertificateArn) {
       throw new Error(
         `Expected certificate ARN ${testProps.regionalCertificateArn}, got ${certificate.certificateArn}`,
@@ -61,7 +67,7 @@ describe("DnsStack", () => {
     }
   });
 
-  it("should import CloudFront certificate when provided", () => {
+  it("should import CloudFront certificate from an explicit ARN override", () => {
     const app = createTestApp();
     const cloudFrontCertArn =
       "arn:aws:acm:us-east-1:123456789012:certificate/cloudfront-cert-id";
@@ -70,12 +76,7 @@ describe("DnsStack", () => {
       cloudFrontCertificateArn: cloudFrontCertArn,
     });
 
-    // Access the imported CloudFront certificate
     const cloudFrontCertificate = stack.cloudFrontCertificate;
-
-    if (!cloudFrontCertificate) {
-      throw new Error("Expected CloudFront certificate to be imported");
-    }
 
     if (cloudFrontCertificate.certificateArn !== cloudFrontCertArn) {
       throw new Error(
@@ -84,14 +85,30 @@ describe("DnsStack", () => {
     }
   });
 
-  it("should not import CloudFront certificate when not provided", () => {
+  it("should resolve CloudFront certificate ARN from SSM when no override is provided", () => {
     const app = createTestApp();
     const stack = new DnsStack(app, "TestStack", testProps);
+    const template = Template.fromStack(stack);
 
-    // CloudFront certificate should be undefined
-    if (stack.cloudFrontCertificate !== undefined) {
-      throw new Error("Expected CloudFront certificate to be undefined");
-    }
+    // Dynamic SSM reference — no Certificate resource is created
+    template.resourceCountIs("AWS::CertificateManager::Certificate", 0);
+
+    // valueForStringParameter creates a CFN parameter typed as AWS::SSM::Parameter::Value<String>
+    const parameters = template.toJSON().Parameters ?? {};
+    const ssmParams = Object.values(parameters).filter(
+      (param): param is { Type: string; Default: string } =>
+        typeof param === "object" &&
+        param !== null &&
+        "Type" in param &&
+        "Default" in param,
+    );
+    expect(
+      ssmParams.some(
+        (param) =>
+          param.Type === "AWS::SSM::Parameter::Value<String>" &&
+          param.Default === CLOUDFRONT_CERTIFICATE_SSM_NAME,
+      ),
+    ).toBe(true);
   });
 
   it("should create no stack outputs", () => {
@@ -104,7 +121,6 @@ describe("DnsStack", () => {
 
     const template = Template.fromStack(stack);
 
-    // DNS stack only imports resources, it creates no CloudFormation outputs
     const outputs = template.findOutputs("*");
     const outputKeys = Object.keys(outputs);
 

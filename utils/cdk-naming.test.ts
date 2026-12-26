@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { getCdkNaming } from "./cdk-naming";
+import { getAccountScopedStackName, getCdkNaming } from "./cdk-naming";
 
 describe("getCdkNaming", () => {
   describe("prod", () => {
@@ -43,5 +43,19 @@ describe("getCdkNaming", () => {
       const { envLabel } = getCdkNaming(false, "");
       expect(envLabel).toBe("dev-main");
     });
+  });
+});
+
+describe("getAccountScopedStackName", () => {
+  it("never includes a branch suffix", () => {
+    expect(getAccountScopedStackName("CloudFrontCertificateStack", true)).toBe(
+      "CloudFrontCertificateStack-Prod",
+    );
+    expect(getAccountScopedStackName("CloudFrontCertificateStack", false)).toBe(
+      "CloudFrontCertificateStack-Dev",
+    );
+    expect(getAccountScopedStackName("BunTimeStack", false)).toBe(
+      "BunTimeStack-Dev",
+    );
   });
 });

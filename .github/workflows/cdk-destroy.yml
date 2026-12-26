@@ -56,6 +56,8 @@ jobs:
           fi
           echo "branch=${BRANCH}" >> $GITHUB_OUTPUT
 
+      # CDK_DESTROY=true omits account-scoped stacks (CloudFrontCertificateStack)
+      # from the app so `cdk destroy --all` only removes branch-scoped stacks.
       - name: Destroy CDK Stacks
         env:
           CDK_ENVIRONMENT: dev

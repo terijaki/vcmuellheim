@@ -1,5 +1,8 @@
 import { describe, expect, it } from "bun:test";
-import { shouldDeployAccountOpsStacks } from "./cdk-deploy";
+import {
+  shouldDeployAccountOpsStacks,
+  shouldDeployCloudFrontCertificateStack,
+} from "./cdk-deploy";
 
 describe("shouldDeployAccountOpsStacks", () => {
   it("deploys for production regardless of branch", () => {
@@ -21,5 +24,19 @@ describe("shouldDeployAccountOpsStacks", () => {
     expect(
       shouldDeployAccountOpsStacks({ isProd: false, branch: "feat-foo" }),
     ).toBe(false);
+  });
+});
+
+describe("shouldDeployCloudFrontCertificateStack", () => {
+  it("deploys on normal cdk deploy --all (including feature branches)", () => {
+    expect(shouldDeployCloudFrontCertificateStack({ isDestroy: false })).toBe(
+      true,
+    );
+  });
+
+  it("skips when CDK_DESTROY so branch cleanup never tears it down", () => {
+    expect(shouldDeployCloudFrontCertificateStack({ isDestroy: true })).toBe(
+      false,
+    );
   });
 });
