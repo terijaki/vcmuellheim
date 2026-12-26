@@ -94,7 +94,11 @@ if (deployBuntime) {
           account,
           region: CLOUDFRONT_CERTIFICATE_REGION,
         },
-        tags: commonStackProps.tags,
+        // Keep shared stack tags identical across branches to avoid unnecessary updates.
+        tags: {
+          Environment: environment,
+          ManagedBy: "AWS CDK",
+        },
         description: `CloudFront ACM certificate us-east-1 (${environment}, account-scoped)`,
         hostedZoneId: dnsConfig.hostedZoneId,
         hostedZoneName: dnsConfig.hostedZoneName,
