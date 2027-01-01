@@ -110,6 +110,10 @@ export class VcmBunFunction extends cdk.Resource {
         ...BUN_LAMBDA_WRITABLE_ENV,
       },
       code: lambda.Code.fromAsset(path.dirname(entryPath), {
+        // Default SOURCE hashing only fingerprints the entry directory and
+        // JSON-serialized bundling options (tryBundle is dropped). Handler
+        // imports, runtime.ts, and bundleMode would not change the asset key.
+        assetHashType: cdk.AssetHashType.OUTPUT,
         bundling: {
           image: cdk.DockerImage.fromRegistry(BUN_DOCKER_IMAGE),
           local: {
