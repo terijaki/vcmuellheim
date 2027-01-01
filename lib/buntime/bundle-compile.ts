@@ -10,9 +10,49 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { BUN_LAMBDA_COMPILE_TARGET } from "@utils/buntime";
+import { BUN_LAMBDA_COMPILE_TARGET, BUN_VERSION } from "@utils/buntime";
 
 const runtimeEntryPath = path.join(__dirname, "runtime.ts");
+
+/** Read `bun --version` from the local Bun used for CDK bundling. */
+export function readLocalBunVersion(bunExecutable = "bun"): string {
+  return execFileSync(bunExecutable, ["--version"], {
+    encoding: "utf8",
+  }).trim();
+}
+
+/**
+ * Compile packaging must use the pinned Bun version (`.bun-version` /
+ * `package.json` packageManager, exposed as {@link BUN_VERSION}).
+ */
+export function assertLocalBunMatchesPinnedVersion(
+  bunVersionOutput: string,
+  expectedVersion: string = BUN_VERSION,
+): void {
+  const actual = bunVersionOutput.trim();
+  if (actual !== expectedVersion) {
+    throw new Error(
+      `Bun compile requires bun ${expectedVersion} (pinned for Lambda packaging), but \`bun --version\` reported ${actual}. Install the pinned Bun from .bun-version before synthesizing.`,
+    );
+  }
+}
+
+/** Generated compile entry that links the handler into the Runtime API loop. */
+export function compiledLambdaEntrySource(
+  entryPath: string,
+  runtimePath: string = runtimeEntryPath,
+): string {
+  return [
+    `import { handler } from ${JSON.stringify(entryPath)};`,
+    `import { startCompiledLambdaRuntime } from ${JSON.stringify(runtimePath)};`,
+    "",
+    "startCompiledLambdaRuntime(handler).catch((error: unknown) => {",
+    "  console.error(error);",
+    "  process.exit(1);",
+    "});",
+    "",
+  ].join("\n");
+}
 
 /**
  * Build a standalone Lambda `bootstrap` binary with the handler and Runtime API
@@ -26,6 +66,8 @@ export function bundleCompiledBunLambda(options: {
   const { entryPath, outputDir, repoRoot } = options;
   mkdirSync(outputDir, { recursive: true });
 
+  assertLocalBunMatchesPinnedVersion(readLocalBunVersion());
+
   const compileScratch = mkdtempSync(
     path.join(tmpdir(), "bun-lambda-compile-"),
   );
@@ -35,13 +77,7 @@ export function bundleCompiledBunLambda(options: {
   try {
     writeFileSync(
       compileEntryPath,
-      [
-        `import { handler } from ${JSON.stringify(entryPath)};`,
-        `import { startCompiledLambdaRuntime } from ${JSON.stringify(runtimeEntryPath)};`,
-        "",
-        "void startCompiledLambdaRuntime(handler);",
-        "",
-      ].join("\n"),
+      compiledLambdaEntrySource(entryPath, runtimeEntryPath),
     );
 
     execFileSync(

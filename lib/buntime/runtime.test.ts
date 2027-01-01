@@ -173,9 +173,8 @@ describe("startCompiledLambdaRuntime", () => {
     try {
       await expect(
         startCompiledLambdaRuntime(
-          undefined as unknown as Parameters<
-            typeof startCompiledLambdaRuntime
-          >[0],
+          // @ts-expect-error intentional non-function for the init-error path
+          "not-a-handler",
         ),
       ).rejects.toThrow("handler function");
 
