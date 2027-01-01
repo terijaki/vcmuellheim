@@ -257,12 +257,12 @@ describe("MediaStack", () => {
         FunctionName: "vcm-bun-image-processor-dev",
         Runtime: "provided.al2023",
         Architectures: ["x86_64"],
-        Handler: "index.handler",
+        Handler: "bootstrap",
         Timeout: 300,
       });
     });
 
-    it("does not attach an ImageMagick layer", () => {
+    it("compile mode ships without a Bun or ImageMagick layer", () => {
       const app = createTestApp();
       const stack = new MediaStack(app, "TestStack", {
         stackProps: {
@@ -283,8 +283,8 @@ describe("MediaStack", () => {
       const layers =
         (imageProcessor as { Properties: { Layers?: string[] } }).Properties
           .Layers ?? [];
-      expect(layers).toHaveLength(1);
-      expect(JSON.stringify(layers)).not.toContain("image-magick");
+      expect(layers).toHaveLength(0);
+      expect(JSON.stringify(imageProcessor)).not.toContain("image-magick");
     });
 
     it("does not configure S3 upload notifications", () => {

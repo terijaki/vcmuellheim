@@ -140,6 +140,7 @@ export class MediaStack extends cdk.Stack {
         namespace: "media",
         name: "bun-image-processor",
         entry: "lambda/content/image-processor.ts",
+        bundleMode: "compile",
         timeout: cdk.Duration.minutes(5),
         environment: {
           CDK_ENVIRONMENT: environment,

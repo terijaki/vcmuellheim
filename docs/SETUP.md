@@ -99,9 +99,11 @@ bun run cdk:deploy:all  # Deploy all stacks (dev)
 bun run cdk:deploy:prod # Deploy all stacks (prod, requires vcm-prod credentials)
 ```
 
-## Bun runtime layer (image processing)
+## Bun image processor (compiled binary)
 
-Image processing uses `Bun.Image` on a custom Lambda runtime. The Bun binary is published as an account-scoped layer via `BunTimeStack` — deploy **once per AWS account** before MediaStack can deploy:
+Image processing uses `Bun.Image` on `provided.al2023`. `MediaStack` packages `vcm-bun-image-processor-*` as a standalone Linux x64 binary (`bun build --compile --target=bun-linux-x64`) via `VcmBunFunction` `bundleMode: "compile"`. The deployment package is a single `bootstrap` executable (handler `bootstrap`, no Lambda layer).
+
+`VcmBunFunction` still defaults to `bundleMode: "layer"` for compatibility. That path uses the account-scoped Bun runtime layer from `BunTimeStack` (SSM `/vcmuellheim/lambda/buntime-arn`). Deploy the layer only if you still need layer-mode functions:
 
 ```sh
 # Dev account (418553863544)
@@ -111,7 +113,7 @@ bun run cdk:deploy:buntime
 bun run cdk:deploy:buntime:prod
 ```
 
-`BunTimeStack` is **not** part of `cdk deploy --all` or GitHub Actions. Feature-branch destroy workflows never include it. The layer ARN is stored in SSM at `/vcmuellheim/lambda/buntime-arn`. After buntime exists, deploy MediaStack and WebAppStack together so the webapp can invoke `vcm-bun-image-processor-*`.
+`BunTimeStack` is **not** part of `cdk deploy --all` or GitHub Actions. Feature-branch destroy workflows never include it. After MediaStack deploys, deploy WebAppStack so the webapp can invoke `vcm-bun-image-processor-*`.
 
 ## CloudFront ACM certificate (us-east-1)
 

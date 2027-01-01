@@ -10,8 +10,8 @@ This file provides instructions specific to the `lib/` directory, which contains
 - `migrations/` — DynamoDB migration modules and runner (`bun run db:migrate`)
 - `lib/sams-stack.ts` — SAMS provider consumer (SQS + processor Lambda + DynamoDB projections)
   - `lib/social-media-stack.ts` — Behold Instagram feed sync (Lambda + social DynamoDB table)
-  - `lib/media-stack.ts` — S3 bucket + CloudFront distribution for media assets; Bun image processor Lambda
-  - `lib/buntime-stack.ts` — Account-scoped Bun 1.4 Lambda runtime layer (deploy once per environment)
+  - `lib/media-stack.ts` — S3 bucket + CloudFront distribution for media assets; Bun image processor Lambda (`VcmBunFunction` with `bundleMode: "compile"`)
+  - `lib/buntime-stack.ts` — Account-scoped Bun Lambda runtime layer (still used by `bundleMode: "layer"`; image processor no longer attaches it)
   - `lib/cloudfront-certificate-stack.ts` — Account-scoped us-east-1 ACM cert for CloudFront (DNS-validated via Route 53; included in `cdk deploy --all`, omitted on destroy)
   - `lib/dns-stack.ts` — Route53 hosted zones and DNS records
   - `lib/monitoring-stack.ts` — CloudWatch alarms and SNS topics (production only)

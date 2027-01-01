@@ -1,7 +1,15 @@
 import type { Context, Handler } from "aws-lambda";
+import { mkdirSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+import { BUN_LAMBDA_WRITABLE_ENV } from "./lambda-env";
 
 const RUNTIME_API_VERSION = "2018-06-01";
+
+const WRITABLE_CACHE_DIRS = [
+  BUN_LAMBDA_WRITABLE_ENV.XDG_CACHE_HOME,
+  BUN_LAMBDA_WRITABLE_ENV.BUN_INSTALL_CACHE_DIR,
+  BUN_LAMBDA_WRITABLE_ENV.BUN_RUNTIME_TRANSPILER_CACHE_PATH,
+] as const;
 
 export function parseHandlerName(handlerName: string): {
   fileName: string;
@@ -138,7 +146,14 @@ export async function handleInvocation(
   }
 }
 
+export function ensureBunWritableCacheDirs(): void {
+  for (const dir of WRITABLE_CACHE_DIRS) {
+    mkdirSync(dir, { recursive: true });
+  }
+}
+
 export async function startLambdaRuntime(): Promise<void> {
+  ensureBunWritableCacheDirs();
   const baseUrl = runtimeBaseUrl();
   let handler: Handler<unknown, unknown>;
   try {
@@ -149,6 +164,28 @@ export async function startLambdaRuntime(): Promise<void> {
     }
     handler = await loadHandler(taskRoot, handlerName);
   } catch (error) {
+    await postInitError(baseUrl, error);
+    throw error;
+  }
+
+  for (;;) {
+    await handleInvocation(baseUrl, handler);
+  }
+}
+
+/**
+ * Runtime loop for `bun build --compile` binaries where the handler is already
+ * linked into the executable (no dynamic `index.js` load, no `/opt` layer).
+ */
+export async function startCompiledLambdaRuntime(
+  handler: Handler<unknown, unknown>,
+): Promise<void> {
+  ensureBunWritableCacheDirs();
+  const baseUrl = runtimeBaseUrl();
+  if (!isLambdaHandler(handler)) {
+    const error = new Error(
+      "Compiled Lambda entry did not provide a handler function",
+    );
     await postInitError(baseUrl, error);
     throw error;
   }
