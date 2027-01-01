@@ -101,25 +101,13 @@ bun run cdk:deploy:prod # Deploy all stacks (prod, requires vcm-prod credentials
 
 ## Bun image processor (compiled binary)
 
-Image processing uses `Bun.Image` on `provided.al2023`. `MediaStack` packages `vcm-bun-image-processor-*` as a standalone Linux x64 binary (`bun build --compile --target=bun-linux-x64`) via `VcmBunFunction` `bundleMode: "compile"`. The deployment package is a single `bootstrap` executable (handler `bootstrap`, no Lambda layer).
-
-`VcmBunFunction` still defaults to `bundleMode: "layer"` for compatibility. That path uses the account-scoped Bun runtime layer from `BunTimeStack` (SSM `/vcmuellheim/lambda/buntime-arn`). Deploy the layer only if you still need layer-mode functions:
-
-```sh
-# Dev account (418553863544)
-bun run cdk:deploy:buntime
-
-# Prod account (041632640830)
-bun run cdk:deploy:buntime:prod
-```
-
-`BunTimeStack` is **not** part of `cdk deploy --all` or GitHub Actions. Feature-branch destroy workflows never include it. After MediaStack deploys, deploy WebAppStack so the webapp can invoke `vcm-bun-image-processor-*`.
+Image processing uses `Bun.Image` on `provided.al2023`. `MediaStack` packages `vcm-bun-image-processor-*` as a standalone Linux x64 binary (`bun build --compile --target=bun-linux-x64`) via `VcmBunFunction`. The deployment package is a single `bootstrap` executable (handler `bootstrap`, no Lambda layer). After MediaStack deploys, deploy WebAppStack so the webapp can invoke `vcm-bun-image-processor-*`.
 
 ## CloudFront ACM certificate (us-east-1)
 
 CloudFront requires ACM certificates in `us-east-1`. `CloudFrontCertificateStack` creates a DNS-validated certificate (apex + wildcard) in that region, writes validation CNAMEs into the manually created Route 53 hosted zone, and publishes the ARN to SSM at `/vcmuellheim/acm/cloudfront-certificate-arn` (mirrored into `eu-central-1` for consumers).
 
-Unlike `BunTimeStack`, this stack **is** part of `cdk deploy --all` (and GitHub Actions). It is account-scoped (`CloudFrontCertificateStack-Dev` / `-Prod`), has termination protection, and is omitted when `CDK_DESTROY=true` so feature-branch cleanup never destroys it.
+This stack **is** part of `cdk deploy --all` (and GitHub Actions). It is account-scoped (`CloudFrontCertificateStack-Dev` / `-Prod`), has termination protection, and is omitted when `CDK_DESTROY=true` so feature-branch cleanup never destroys it.
 
 `WebAppStack` and `MediaStack` each read this SSM parameter directly in `eu-central-1`, after `CloudFrontCertificateStack` has deployed. `DnsStack` does not export the certificate ARN.
 

@@ -58,24 +58,9 @@ afterEach(() => {
 });
 
 describe("VcmBunFunction", () => {
-  it("defaults to layer mode on provided.al2023 with a Bun layer reference", () => {
+  it("uses Handler bootstrap on provided.al2023 with no Layers", () => {
     const template = createTemplate();
     template.resourceCountIs("AWS::Lambda::Function", 1);
-    template.hasResourceProperties("AWS::Lambda::Function", {
-      FunctionName: "vcm-bun-image-processor-dev",
-      Runtime: "provided.al2023",
-      Architectures: ["x86_64"],
-      Handler: "index.handler",
-    });
-
-    const functions = template.findResources("AWS::Lambda::Function");
-    const fn = Object.values(functions)[0]!;
-    const layers = (fn.Properties as { Layers?: unknown[] }).Layers ?? [];
-    expect(layers).toHaveLength(1);
-  });
-
-  it("compile mode uses Handler bootstrap with no Layers", () => {
-    const template = createTemplate({ bundleMode: "compile" });
     template.hasResourceProperties("AWS::Lambda::Function", {
       FunctionName: "vcm-bun-image-processor-dev",
       Runtime: "provided.al2023",
@@ -100,15 +85,6 @@ describe("VcmBunFunction", () => {
 
   it("sets writable temp paths for the Bun runtime on Lambda", () => {
     const template = createTemplate();
-    template.hasResourceProperties("AWS::Lambda::Function", {
-      Environment: {
-        Variables: BUN_LAMBDA_WRITABLE_ENV,
-      },
-    });
-  });
-
-  it("keeps writable Bun cache paths in compile mode", () => {
-    const template = createTemplate({ bundleMode: "compile" });
     template.hasResourceProperties("AWS::Lambda::Function", {
       Environment: {
         Variables: BUN_LAMBDA_WRITABLE_ENV,
@@ -142,16 +118,6 @@ describe("VcmBunFunction", () => {
     });
   });
 
-  it("uses different OUTPUT asset hashes for layer and compile mode", () => {
-    const layerKey = imageProcessorAssetKey(
-      createBundledTemplate({ bundleMode: "layer" }),
-    );
-    const compileKey = imageProcessorAssetKey(
-      createBundledTemplate({ bundleMode: "compile" }),
-    );
-    expect(layerKey).not.toBe(compileKey);
-  }, 60_000);
-
   it("changes the OUTPUT asset hash when the bundled handler output changes", () => {
     const scratch = mkdtempSync(path.join(tmpdir(), "bun-asset-hash-"));
     try {
@@ -167,10 +133,10 @@ describe("VcmBunFunction", () => {
       );
 
       const firstKey = imageProcessorAssetKey(
-        createBundledTemplate({ bundleMode: "compile", entry: firstEntry }),
+        createBundledTemplate({ entry: firstEntry }),
       );
       const secondKey = imageProcessorAssetKey(
-        createBundledTemplate({ bundleMode: "compile", entry: secondEntry }),
+        createBundledTemplate({ entry: secondEntry }),
       );
       expect(firstKey).not.toBe(secondKey);
     } finally {

@@ -5,7 +5,6 @@ import {
   createLambdaContext,
   ensureBunWritableCacheDirs,
   handleInvocation,
-  parseHandlerName,
   postInitError,
   runtimeBaseUrl,
   startCompiledLambdaRuntime,
@@ -13,26 +12,6 @@ import {
 
 afterEach(() => {
   vi.unstubAllGlobals();
-});
-
-describe("parseHandlerName", () => {
-  it("splits file and export", () => {
-    expect(parseHandlerName("index.handler")).toEqual({
-      fileName: "index",
-      exportName: "handler",
-    });
-  });
-
-  it("rejects names without a separator", () => {
-    expect(() => parseHandlerName("handler")).toThrow("Invalid Lambda handler");
-  });
-
-  it("splits on the last separator so nested files work", () => {
-    expect(parseHandlerName("dir/index.handler")).toEqual({
-      fileName: "dir/index",
-      exportName: "handler",
-    });
-  });
 });
 
 describe("runtimeBaseUrl", () => {

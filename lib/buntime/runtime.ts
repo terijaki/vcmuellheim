@@ -1,6 +1,5 @@
 import type { Context, Handler } from "aws-lambda";
 import { mkdirSync } from "node:fs";
-import { pathToFileURL } from "node:url";
 import { BUN_LAMBDA_WRITABLE_ENV } from "./lambda-env";
 
 const RUNTIME_API_VERSION = "2018-06-01";
@@ -10,22 +9,6 @@ const WRITABLE_CACHE_DIRS = [
   BUN_LAMBDA_WRITABLE_ENV.BUN_INSTALL_CACHE_DIR,
   BUN_LAMBDA_WRITABLE_ENV.BUN_RUNTIME_TRANSPILER_CACHE_PATH,
 ] as const;
-
-export function parseHandlerName(handlerName: string): {
-  fileName: string;
-  exportName: string;
-} {
-  const separator = handlerName.lastIndexOf(".");
-  if (separator <= 0 || separator === handlerName.length - 1) {
-    throw new Error(
-      `Invalid Lambda handler "${handlerName}". Expected "file.export".`,
-    );
-  }
-  return {
-    fileName: handlerName.slice(0, separator),
-    exportName: handlerName.slice(separator + 1),
-  };
-}
 
 export function runtimeBaseUrl(
   runtimeApi = process.env.AWS_LAMBDA_RUNTIME_API,
@@ -59,22 +42,6 @@ export function createLambdaContext(
     fail: () => undefined,
     succeed: () => undefined,
   };
-}
-
-export async function loadHandler(
-  taskRoot: string,
-  handlerName: string,
-): Promise<Handler<unknown, unknown>> {
-  const { fileName, exportName } = parseHandlerName(handlerName);
-  const moduleUrl = pathToFileURL(`${taskRoot}/${fileName}.js`).href;
-  const mod: Record<string, unknown> = await import(moduleUrl);
-  const handler = mod[exportName];
-  if (!isLambdaHandler(handler)) {
-    throw new Error(
-      `${fileName}.js does not export a function named "${exportName}"`,
-    );
-  }
-  return handler;
 }
 
 function isLambdaHandler(value: unknown): value is Handler<unknown, unknown> {
@@ -152,27 +119,6 @@ export function ensureBunWritableCacheDirs(): void {
   }
 }
 
-export async function startLambdaRuntime(): Promise<void> {
-  ensureBunWritableCacheDirs();
-  const baseUrl = runtimeBaseUrl();
-  let handler: Handler<unknown, unknown>;
-  try {
-    const taskRoot = process.env.LAMBDA_TASK_ROOT;
-    const handlerName = process.env._HANDLER;
-    if (!taskRoot || !handlerName) {
-      throw new Error("LAMBDA_TASK_ROOT and _HANDLER must be set");
-    }
-    handler = await loadHandler(taskRoot, handlerName);
-  } catch (error) {
-    await postInitError(baseUrl, error);
-    throw error;
-  }
-
-  for (;;) {
-    await handleInvocation(baseUrl, handler);
-  }
-}
-
 /**
  * Runtime loop for `bun build --compile` binaries where the handler is already
  * linked into the executable (no dynamic `index.js` load, no `/opt` layer).
@@ -193,14 +139,4 @@ export async function startCompiledLambdaRuntime(
   for (;;) {
     await handleInvocation(baseUrl, handler);
   }
-}
-
-if (
-  process.argv[1]?.endsWith("runtime.ts") ||
-  process.argv[1]?.endsWith("runtime.js")
-) {
-  startLambdaRuntime().catch((error: unknown) => {
-    console.error(error);
-    process.exit(1);
-  });
 }
