@@ -11,7 +11,3 @@ export const BUN_LAMBDA_WRITABLE_ENV = {
   BUN_INSTALL_CACHE_DIR: "/tmp/.bun-install-cache",
   BUN_RUNTIME_TRANSPILER_CACHE_PATH: "/tmp/.bun-transpiler-cache",
 } as const satisfies Record<string, string>;
-
-export const BUN_LAMBDA_TASK_ROOT_BUNFIG = `[install]
-auto = "disable"
-`;

@@ -47,7 +47,7 @@ export function getCdkNaming(isProd: boolean, branch: string) {
 /**
  * Account-scoped stack name (never branch-suffixed).
  *
- * Used for shared resources such as BunTime and the CloudFront ACM certificate.
+ * Used for shared resources such as the CloudFront ACM certificate.
  */
 export function getAccountScopedStackName<T extends string>(
   base: T,

@@ -132,7 +132,7 @@ export class MediaStack extends cdk.Stack {
       this.cloudFrontUrl = `https://${this.distribution.distributionDomainName}`;
     }
 
-    // === Image Processing Lambda (Bun.Image on custom runtime) ===
+    // === Image Processing Lambda (Bun.Image compiled bootstrap) ===
     const imageProcessorFunction = new VcmBunFunction(
       this,
       "BunImageProcessor",
@@ -140,7 +140,6 @@ export class MediaStack extends cdk.Stack {
         namespace: "media",
         name: "bun-image-processor",
         entry: "lambda/content/image-processor.ts",
-        bundleMode: "compile",
         timeout: cdk.Duration.minutes(5),
         environment: {
           CDK_ENVIRONMENT: environment,

@@ -70,8 +70,8 @@ export class CloudFrontCertificateStack extends cdk.Stack {
     });
 
     // Mirror into the app home region so eu-central-1 stacks can resolve the ARN
-    // with valueForStringParameter (same pattern as BunTime), including during
-    // CDK_DESTROY synth when this stack is not in the app.
+    // with valueForStringParameter, including during CDK_DESTROY synth when this
+    // stack is not in the app.
     const homeRegionParameterArn = `arn:aws:ssm:${APP_HOME_REGION}:${this.account}:parameter${CLOUDFRONT_CERTIFICATE_SSM_NAME}`;
     const putParameterCall: cr.AwsSdkCall = {
       service: "SSM",

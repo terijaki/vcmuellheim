@@ -54,8 +54,5 @@ describe("getAccountScopedStackName", () => {
     expect(getAccountScopedStackName("CloudFrontCertificateStack", false)).toBe(
       "CloudFrontCertificateStack-Dev",
     );
-    expect(getAccountScopedStackName("BunTimeStack", false)).toBe(
-      "BunTimeStack-Dev",
-    );
   });
 });

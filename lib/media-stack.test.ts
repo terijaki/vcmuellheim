@@ -262,7 +262,7 @@ describe("MediaStack", () => {
       });
     });
 
-    it("compile mode ships without a Bun or ImageMagick layer", () => {
+    it("ships without a Bun or ImageMagick layer", () => {
       const app = createTestApp();
       const stack = new MediaStack(app, "TestStack", {
         stackProps: {
