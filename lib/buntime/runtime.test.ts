@@ -1,10 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "bun:test";
+import { existsSync } from "node:fs";
+import { BUN_LAMBDA_WRITABLE_ENV } from "./lambda-env";
 import {
   createLambdaContext,
+  ensureBunWritableCacheDirs,
   handleInvocation,
   parseHandlerName,
   postInitError,
   runtimeBaseUrl,
+  startCompiledLambdaRuntime,
 } from "./runtime";
 
 afterEach(() => {
@@ -141,5 +145,49 @@ describe("postInitError", () => {
     expect(String(fetchMock.mock.calls[0]?.[0])).toContain(
       "/runtime/init/error",
     );
+  });
+});
+
+describe("ensureBunWritableCacheDirs", () => {
+  it("creates the writable Bun cache directories under /tmp", () => {
+    ensureBunWritableCacheDirs();
+    expect(existsSync(BUN_LAMBDA_WRITABLE_ENV.XDG_CACHE_HOME)).toBe(true);
+    expect(existsSync(BUN_LAMBDA_WRITABLE_ENV.BUN_INSTALL_CACHE_DIR)).toBe(
+      true,
+    );
+    expect(
+      existsSync(BUN_LAMBDA_WRITABLE_ENV.BUN_RUNTIME_TRANSPILER_CACHE_PATH),
+    ).toBe(true);
+  });
+});
+
+describe("startCompiledLambdaRuntime", () => {
+  it("posts init error when the compiled entry is not a function", async () => {
+    const fetchMock = vi.fn(
+      async (_input: string | URL) => new Response(null, { status: 202 }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const previous = process.env.AWS_LAMBDA_RUNTIME_API;
+    process.env.AWS_LAMBDA_RUNTIME_API = "127.0.0.1:9001";
+
+    try {
+      await expect(
+        startCompiledLambdaRuntime(
+          undefined as unknown as Parameters<
+            typeof startCompiledLambdaRuntime
+          >[0],
+        ),
+      ).rejects.toThrow("handler function");
+
+      expect(String(fetchMock.mock.calls[0]?.[0])).toContain(
+        "/runtime/init/error",
+      );
+    } finally {
+      if (previous === undefined) {
+        Reflect.deleteProperty(process.env, "AWS_LAMBDA_RUNTIME_API");
+      } else {
+        process.env.AWS_LAMBDA_RUNTIME_API = previous;
+      }
+    }
   });
 });

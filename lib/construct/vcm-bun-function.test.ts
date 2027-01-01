@@ -30,7 +30,7 @@ afterEach(() => {
 });
 
 describe("VcmBunFunction", () => {
-  it("creates a Lambda function on provided.al2023 with a Bun layer reference", () => {
+  it("defaults to layer mode on provided.al2023 with a Bun layer reference", () => {
     const template = createTemplate();
     template.resourceCountIs("AWS::Lambda::Function", 1);
     template.hasResourceProperties("AWS::Lambda::Function", {
@@ -46,6 +46,22 @@ describe("VcmBunFunction", () => {
     expect(layers).toHaveLength(1);
   });
 
+  it("compile mode uses Handler bootstrap with no Layers", () => {
+    const template = createTemplate({ bundleMode: "compile" });
+    template.hasResourceProperties("AWS::Lambda::Function", {
+      FunctionName: "vcm-bun-image-processor-dev",
+      Runtime: "provided.al2023",
+      Architectures: ["x86_64"],
+      Handler: "bootstrap",
+    });
+
+    const functions = template.findResources("AWS::Lambda::Function");
+    const fn = Object.values(functions)[0]!;
+    expect((fn.Properties as { Layers?: unknown[] }).Layers ?? []).toHaveLength(
+      0,
+    );
+  });
+
   it("creates a log group with the expected name", () => {
     const template = createTemplate();
     template.hasResourceProperties("AWS::Logs::LogGroup", {
@@ -56,6 +72,15 @@ describe("VcmBunFunction", () => {
 
   it("sets writable temp paths for the Bun runtime on Lambda", () => {
     const template = createTemplate();
+    template.hasResourceProperties("AWS::Lambda::Function", {
+      Environment: {
+        Variables: BUN_LAMBDA_WRITABLE_ENV,
+      },
+    });
+  });
+
+  it("keeps writable Bun cache paths in compile mode", () => {
+    const template = createTemplate({ bundleMode: "compile" });
     template.hasResourceProperties("AWS::Lambda::Function", {
       Environment: {
         Variables: BUN_LAMBDA_WRITABLE_ENV,
